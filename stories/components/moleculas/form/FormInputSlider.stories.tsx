@@ -31,7 +31,7 @@ export default {
   },
 } as Meta
 
-const Template: StoryFn<typeof FormInputSlider> = (args) => {
+const Template: StoryFn = (args) => {
   const { control, setValue, watch } = useForm<PersonaType>({
     defaultValues: {
       id: 12,
@@ -52,10 +52,12 @@ const Template: StoryFn<typeof FormInputSlider> = (args) => {
   return (
     <>
       <FormInputSlider
-        {...args}
+        id={args.id}
+        label={args.label}
         control={control}
         setValue={setValue}
-        name={args.name as Path<PersonaType>}
+        name={args.name}
+        {...args}
       />
       <Typography>{watch(args.name as Path<PersonaType>)}</Typography>
     </>

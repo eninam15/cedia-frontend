@@ -13,12 +13,18 @@ import ProgresoLineal from '../../../common/components/ui/progreso/ProgresoLinea
 import { Icono } from '../../../common/components/ui'
 import { NivelSeguridadPass } from '../../../common/components/ui/utils/NivelSeguridadPass'
 import { CrearCuentaType } from '../types/nuevaPassPeticionTypes'
+import { useRouter } from 'next/router'
+import { useFullScreenLoading } from '../../../context/ui'
 
-const RegistroContainer = ({ mostrarLogin }: { mostrarLogin: () => void }) => {
+const RegistroContainer = () => {
   const [indicadorCarga, setIndicadorCarga] = useState<boolean>(false)
 
   const [indicadorCreacionCuenta, setIndicadorCreacionCuenta] =
     useState<boolean>(false)
+
+  const router = useRouter()
+
+  const { mostrarFullScreen, ocultarFullScreen } = useFullScreenLoading()
 
   // Hook para mostrar alertas
   const { Alerta } = useAlerts()
@@ -39,7 +45,7 @@ const RegistroContainer = ({ mostrarLogin }: { mostrarLogin: () => void }) => {
       await delay(1000)
       const respuesta = await Servicios.peticion({
         url: `${Constantes.baseUrl}/usuarios/crear-cuenta`,
-        tipo: 'post',
+        method: 'post',
         body: { ...cuenta, contrasenaNueva: cuenta.newPassword1 },
       })
       setIndicadorCreacionCuenta(true)
@@ -51,6 +57,14 @@ const RegistroContainer = ({ mostrarLogin }: { mostrarLogin: () => void }) => {
       setIndicadorCarga(false)
     }
   }
+  const redireccionarInicio = async () => {
+    mostrarFullScreen()
+    await delay(500)
+    await router.replace({
+      pathname: '/login',
+    })
+    ocultarFullScreen()
+  }
 
   return (
     <Box>
@@ -61,7 +75,7 @@ const RegistroContainer = ({ mostrarLogin }: { mostrarLogin: () => void }) => {
               check_circle
             </Icono>
             <Box height={'15px'} />
-            <Typography sx={{ fontWeight: 'medium' }} variant={'subtitle2'}>
+            <Typography sx={{ fontWeight: '600' }} variant={'subtitle2'}>
               ¡Tu cuenta ha sido registrada!
             </Typography>
             <Box height={'15px'} />
@@ -73,21 +87,36 @@ const RegistroContainer = ({ mostrarLogin }: { mostrarLogin: () => void }) => {
               type="submit"
               variant="contained"
               fullWidth
-              onClick={() => {
+              onClick={async () => {
                 reset()
                 setIndicadorCreacionCuenta(false)
-                mostrarLogin()
+                //mostrarLogin()
+                await router.replace({
+                  pathname: '/login',
+                })
               }}
             >
-              <Typography sx={{ fontWeight: 'medium' }}>Entendido</Typography>
+              <Typography sx={{ fontWeight: '600' }}>Entendido</Typography>
             </Button>
           </Box>
         </Fade>
       )}
       {!indicadorCreacionCuenta && (
         <form onSubmit={handleSubmit(guardarActualizarCuenta)}>
-          <Grid>
+          <Box display={'flex'} flexDirection={'column'} alignItems={'center'}>
+            <Icono fontSize={'large'}> person_add</Icono>
+            <Box height={'10px'} />
             <Typography sx={{ fontWeight: 'medium' }} variant={'subtitle2'}>
+              Formulario de Registro
+            </Typography>
+          </Box>
+          <Box height={'20px'} />
+          <Typography variant="body2" color="text.secondary">
+            Por favor, ingresa tus datos para registrar tu cuenta.
+          </Typography>
+          <Box height={'20px'} />
+          <Grid>
+            <Typography sx={{ fontWeight: '600' }} variant={'subtitle2'}>
               Datos de usuario
             </Typography>
             <Box height={'20px'} />
@@ -129,7 +158,7 @@ const RegistroContainer = ({ mostrarLogin }: { mostrarLogin: () => void }) => {
                   id={'newPassword1'}
                   control={control}
                   name="newPassword1"
-                  label="Nueva contraseña"
+                  label="Contraseña"
                   disabled={indicadorCarga}
                   type={'password'}
                   rules={{ required: 'Este campo es requerido' }}
@@ -146,7 +175,7 @@ const RegistroContainer = ({ mostrarLogin }: { mostrarLogin: () => void }) => {
                   id={'newPassword2'}
                   control={control}
                   name="newPassword2"
-                  label="Repita su nueva contraseña"
+                  label="Repita su contraseña"
                   disabled={indicadorCarga}
                   type={'password'}
                   rules={{
@@ -169,7 +198,17 @@ const RegistroContainer = ({ mostrarLogin }: { mostrarLogin: () => void }) => {
             fullWidth
             disabled={indicadorCarga}
           >
-            <Typography sx={{ fontWeight: 'medium' }}>Crear cuenta</Typography>
+            <Typography sx={{ fontWeight: '600' }}>Crear cuenta</Typography>
+          </Button>
+          <Box height={'10px'} />
+          <Button
+            type="button"
+            variant="outlined"
+            disabled={indicadorCarga}
+            onClick={redireccionarInicio}
+            fullWidth
+          >
+            <Typography sx={{ fontWeight: '400' }}>Cancelar</Typography>
           </Button>
         </form>
       )}

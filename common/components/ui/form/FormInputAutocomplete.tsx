@@ -1,8 +1,8 @@
 import {
   Control,
   Controller,
+  FieldPath,
   FieldValues,
-  Path,
   PathValue,
 } from 'react-hook-form'
 import {
@@ -27,17 +27,24 @@ import { imprimir } from '../../../utils/imprimir'
 
 export type CustomOptionType<K> = K & { key: string }
 
-type FormInputDropdownAutocompleteProps<K, T extends FieldValues> = {
+type FormInputDropdownAutocompleteProps<
+  K,
+  TFieldValues extends FieldValues,
+  TName extends FieldPath<TFieldValues>,
+> = {
   id: string
-  name: Path<T>
-  control: Control<T, object>
+  name: TName
+  control: Control<TFieldValues>
   label: string
   multiple?: boolean
   freeSolo?: boolean
   forcePopupIcon?: boolean
   searchIcon?: boolean
   size?: 'small' | 'medium'
-  rules?: RegisterOptions
+  rules?: Omit<
+    RegisterOptions<TFieldValues, TName>,
+    'valueAsNumber' | 'valueAsDate' | 'setValueAs' | 'disabled'
+  >
   disabled?: boolean
   onChange?: (keys: AutocompleteValue<unknown, false, false, false>) => void
   InputProps?: Partial<OutlinedInputProps>
@@ -65,7 +72,11 @@ type FormInputDropdownAutocompleteProps<K, T extends FieldValues> = {
   labelVariant?: Variant
 }
 
-export const FormInputAutocomplete = <K, T extends FieldValues>({
+export const FormInputAutocomplete = <
+  K,
+  TFieldValues extends FieldValues,
+  TName extends FieldPath<TFieldValues>,
+>({
   id,
   name,
   control,
@@ -90,7 +101,7 @@ export const FormInputAutocomplete = <K, T extends FieldValues>({
   loading,
   selectOnFocus,
   labelVariant = 'subtitle2',
-}: FormInputDropdownAutocompleteProps<K, T>) => {
+}: FormInputDropdownAutocompleteProps<K, TFieldValues, TName>) => {
   const [value, setValue] = React.useState<string>('')
 
   return (
@@ -98,7 +109,7 @@ export const FormInputAutocomplete = <K, T extends FieldValues>({
       <InputLabel htmlFor={id}>
         <Typography
           variant={labelVariant}
-          sx={{ pb: 0, fontWeight: 'fontWeightMedium', color: 'text.primary' }}
+          sx={{ color: 'text.primary', fontWeight: '500' }}
         >
           {label}
         </Typography>
@@ -128,7 +139,7 @@ export const FormInputAutocomplete = <K, T extends FieldValues>({
                 setValue(newInputValue)
               }}
               isOptionEqualToValue={isOptionEqualToValue}
-              onChange={(event, newValue) => {
+              onChange={(_event, newValue) => {
                 if (onChange) {
                   onChange(newValue)
                 }
@@ -236,7 +247,7 @@ export const FormInputAutocomplete = <K, T extends FieldValues>({
             {!!error && <FormHelperText error>{error?.message}</FormHelperText>}
           </>
         )}
-        defaultValue={[] as PathValue<T, Path<T>>}
+        defaultValue={[] as PathValue<TFieldValues, TName>}
         rules={rules}
       />
     </>

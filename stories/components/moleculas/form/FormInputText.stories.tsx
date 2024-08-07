@@ -4,7 +4,7 @@ import { Meta, StoryFn } from '@storybook/react'
 
 import { action } from '@storybook/addon-actions'
 import { FormInputText } from '../../../../common/components/ui/form'
-import { Path, useForm } from 'react-hook-form'
+import { useForm } from 'react-hook-form'
 
 export interface PersonaType {
   id: number
@@ -40,14 +40,7 @@ export default {
   // },
 } as Meta
 
-// const eventsFromNames = actions('accion')
-
-// click en componenete
-// storiesOf('Form/FormInputText', module).add('Click', () => (
-//   <FormInputText id={'123123'} name="apellido" control={}></FormInputText>
-// ))
-// replica del componente
-const Template: StoryFn<typeof FormInputText> = (args) => {
+const Template: StoryFn = (args) => {
   const { control } = useForm<PersonaType>({
     defaultValues: {
       id: 12,
@@ -61,9 +54,11 @@ const Template: StoryFn<typeof FormInputText> = (args) => {
 
   return (
     <FormInputText
-      {...args}
+      id={args.id}
+      label={args.label}
       control={control}
-      name={args.name as Path<PersonaType>}
+      name={args.name}
+      {...args}
     />
   )
 }

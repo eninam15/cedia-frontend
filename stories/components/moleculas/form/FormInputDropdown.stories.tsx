@@ -3,7 +3,7 @@
 import { Meta, StoryFn } from '@storybook/react'
 
 import { action } from '@storybook/addon-actions'
-import { Path, useForm } from 'react-hook-form'
+import { useForm } from 'react-hook-form'
 import { FormInputDropdown } from '../../../../common/components/ui/form'
 
 export interface PersonaType {
@@ -43,11 +43,7 @@ const Template: StoryFn<typeof FormInputDropdown> = (args) => {
   })
 
   return (
-    <FormInputDropdown
-      {...args}
-      control={control}
-      name={args.name as Path<PersonaType>}
-    />
+    <FormInputDropdown {...args} control={control as any} name={args.name} />
   )
 }
 

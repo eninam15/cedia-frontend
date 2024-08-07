@@ -1,8 +1,8 @@
 import {
   Control,
   Controller,
+  FieldPath,
   FieldValues,
-  Path,
   PathValue,
 } from 'react-hook-form'
 import {
@@ -21,13 +21,19 @@ import { RegisterOptions } from 'react-hook-form/dist/types/validator'
 import React from 'react'
 import { Variant } from '@mui/material/styles/createTypography'
 
-type FormInputDropdownMultipleProps<T extends FieldValues> = {
+type FormInputDropdownMultipleProps<
+  TFieldValues extends FieldValues,
+  TName extends FieldPath<TFieldValues>,
+> = {
   id: string
-  name: Path<T>
-  control: Control<T, object>
+  name: TName
+  control: Control<TFieldValues>
   label: string
   size?: 'small' | 'medium'
-  rules?: RegisterOptions
+  rules?: Omit<
+    RegisterOptions<TFieldValues, TName>,
+    'valueAsNumber' | 'valueAsDate' | 'setValueAs' | 'disabled'
+  >
   disabled?: boolean
   onChange?: (event: SelectChangeEvent<string[]>) => void
   variant?: 'standard' | 'outlined' | 'filled'
@@ -36,7 +42,10 @@ type FormInputDropdownMultipleProps<T extends FieldValues> = {
   labelVariant?: Variant
 }
 
-export const FormInputDropdownMultiple = <T extends FieldValues>({
+export const FormInputDropdownMultiple = <
+  TFieldValues extends FieldValues,
+  TName extends FieldPath<TFieldValues>,
+>({
   id,
   name,
   control,
@@ -49,7 +58,7 @@ export const FormInputDropdownMultiple = <T extends FieldValues>({
   bgcolor,
   options,
   labelVariant = 'subtitle2',
-}: FormInputDropdownMultipleProps<T>) => {
+}: FormInputDropdownMultipleProps<TFieldValues, TName>) => {
   const generateSelectOptions = (value: string[]) =>
     options.map((option) => (
       <MenuItem key={option.key} value={option.value}>
@@ -63,7 +72,7 @@ export const FormInputDropdownMultiple = <T extends FieldValues>({
       <InputLabel htmlFor={id}>
         <Typography
           variant={labelVariant}
-          sx={{ pb: 1, fontWeight: 'fontWeightMedium', color: 'text.primary' }}
+          sx={{ pb: 1, color: 'text.primary', fontWeight: '600' }}
         >
           {label}
         </Typography>
@@ -113,7 +122,7 @@ export const FormInputDropdownMultiple = <T extends FieldValues>({
             {!!error && <FormHelperText error>{error?.message}</FormHelperText>}
           </>
         )}
-        defaultValue={[] as PathValue<T, Path<T>>}
+        defaultValue={[] as PathValue<TFieldValues, TName>}
         rules={rules}
       />
     </div>

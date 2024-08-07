@@ -70,7 +70,7 @@ export const Paginacion: FC<Props> = ({
       direction="row"
       justifyContent="space-between"
       alignItems="center"
-      sx={{ pt: 1, pb: 0 }}
+      sx={{ pt: 1, pb: 0, px: 2 }}
     >
       <Grid>
         <Box
@@ -93,6 +93,7 @@ export const Paginacion: FC<Props> = ({
             <MenuItem value={10}>10</MenuItem>
             <MenuItem value={20}>20</MenuItem>
             <MenuItem value={30}>30</MenuItem>
+            <MenuItem value={50}>50</MenuItem>
           </Select>
         </Box>
       </Grid>

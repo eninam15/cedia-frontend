@@ -4,20 +4,26 @@ import { Variant } from '@mui/material/styles/createTypography'
 import {
   Control,
   Controller,
+  FieldPath,
   FieldValues,
-  Path,
   PathValue,
 } from 'react-hook-form'
 import { RegisterOptions } from 'react-hook-form/dist/types/validator'
 import Tiptap from './TipTap'
 
-type FormInputWysiwygProps<T extends FieldValues> = {
+type FormInputWysiwygProps<
+  TFieldValues extends FieldValues,
+  TName extends FieldPath<TFieldValues>,
+> = {
   id: string
-  name: Path<T>
-  control: Control<T, object>
+  name: TName
+  control: Control<TFieldValues>
   label: string
   textoAyuda?: string
-  rules?: RegisterOptions
+  rules?: Omit<
+    RegisterOptions<TFieldValues, TName>,
+    'valueAsNumber' | 'valueAsDate' | 'setValueAs' | 'disabled'
+  >
   editable?: boolean
   onChange?: (contenido: string) => void
   labelVariant?: Variant
@@ -30,7 +36,10 @@ type FormInputWysiwygProps<T extends FieldValues> = {
   mostrarOpcionesHistorial?: boolean
 }
 
-export const FormInputWysiwyg = <T extends FieldValues>({
+export const FormInputWysiwyg = <
+  TFieldValues extends FieldValues,
+  TName extends FieldPath<TFieldValues>,
+>({
   id,
   name,
   control,
@@ -46,13 +55,13 @@ export const FormInputWysiwyg = <T extends FieldValues>({
   mostrarOpcionesURL,
   mostrarOpcionesTabla,
   mostrarOpcionesHistorial,
-}: FormInputWysiwygProps<T>) => {
+}: FormInputWysiwygProps<TFieldValues, TName>) => {
   return (
     <div>
       <InputLabel htmlFor={id}>
         <Typography
           variant={labelVariant}
-          sx={{ pb: 1, fontWeight: 'fontWeightMedium', color: 'text.primary' }}
+          sx={{ color: 'text.primary', fontWeight: '500' }}
         >
           {label}
         </Typography>
@@ -93,7 +102,7 @@ export const FormInputWysiwyg = <T extends FieldValues>({
           },
           ...rules,
         }}
-        defaultValue={'' as PathValue<T, Path<T>>}
+        defaultValue={'' as PathValue<TFieldValues, TName>}
       />
     </div>
   )

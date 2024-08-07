@@ -33,7 +33,7 @@ export default {
   },
 } as Meta
 
-const Template: StoryFn<typeof FormInputMultiCheckbox> = (args) => {
+const Template: StoryFn = (args) => {
   const { control, setValue, watch } = useForm<PersonaType>({
     defaultValues: {
       id: 12,
@@ -53,10 +53,13 @@ const Template: StoryFn<typeof FormInputMultiCheckbox> = (args) => {
 
   return (
     <FormInputMultiCheckbox
-      {...args}
+      id={args.id}
+      label={args.label}
       control={control}
       setValue={setValue}
-      name={args.name as Path<PersonaType>}
+      name={args.name}
+      options={args.options}
+      {...args}
     />
   )
 }

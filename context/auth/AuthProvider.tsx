@@ -163,18 +163,26 @@ export const AuthProvider = ({ children }: AuthContextType) => {
     }
   }
 
-  const CambiarRol = async ({ idRol }: idRolType) => {
-    imprimir(`Cambiando rol 👮‍♂️: ${idRol}`)
-    await actualizarRol({ idRol })
-    await obtenerPermisos()
-    await router.replace({
-      pathname: '/admin/home',
-    })
+  const cambiarRol = async ({ idRol }: idRolType) => {
+    try {
+      imprimir(`Cambiando rol 👮‍♂️: ${idRol}`)
+      await actualizarRol({ idRol })
+      await obtenerPermisos()
+      await router.replace({
+        pathname: '/admin/home',
+      })
+    } catch (error) {
+      imprimir(`Error al cambiar de rol 🚨`, typeof error, error)
+      borrarSesionUsuario()
+      await router.replace({
+        pathname: '/login',
+      })
+    }
   }
 
   const actualizarRol = async ({ idRol }: idRolType) => {
     const respuestaUsuario = await sesionPeticion({
-      tipo: 'patch',
+      method: 'patch',
       url: `${Constantes.baseUrl}/cambiarRol`,
       body: {
         idRol,
@@ -218,7 +226,7 @@ export const AuthProvider = ({ children }: AuthContextType) => {
         estaAutenticado: !!user && !loading,
         usuario: user,
         rolUsuario: rolUsuario(),
-        setRolUsuario: CambiarRol,
+        setRolUsuario: cambiarRol,
         ingresar: login,
         progresoLogin: loading,
         permisoUsuario: (routerName: string) =>

@@ -12,18 +12,21 @@ import {
 } from '@mui/material'
 import { Variant } from '@mui/material/styles/createTypography'
 import { useEffect, useState } from 'react'
-import { Control, FieldValues, Path, useController } from 'react-hook-form'
+import { Control, FieldPath, FieldValues, useController } from 'react-hook-form'
 import { IconoTooltip } from '../botones/IconoTooltip'
 import ImagenPreview from '../preview/ImagenPreview'
 import { SubirArchivo } from '../archivos/SubirArchivo'
 import { filesToArray, mergeFilesList } from '../../../utils'
 import { ArchivoType } from '../../../types/fileType'
 
-export interface FormInputImageProps<T extends FieldValues> {
+export interface FormInputImageProps<
+  TFieldValues extends FieldValues,
+  TName extends FieldPath<TFieldValues>,
+> {
   id: string
   index?: number
-  name: Path<T>
-  control: Control<T, object>
+  name: TName
+  control: Control<TFieldValues>
   tiposPermitidos?: Array<string>
   limite?: number
   multiple?: boolean
@@ -31,7 +34,10 @@ export interface FormInputImageProps<T extends FieldValues> {
   labelVariant?: Variant
 }
 
-const FormInputImage = <T extends FieldValues>({
+const FormInputImage = <
+  TFieldValues extends FieldValues,
+  TName extends FieldPath<TFieldValues>,
+>({
   id,
   name,
   control,
@@ -40,7 +46,7 @@ const FormInputImage = <T extends FieldValues>({
   tiposPermitidos = ['png', 'jpg', 'jpeg', 'svg'],
   label,
   labelVariant = 'subtitle2',
-}: FormInputImageProps<T>) => {
+}: FormInputImageProps<TFieldValues, TName>) => {
   const [archivosCargados, setArchivosCargados] = useState<ArchivoType[]>([])
   const { field } = useController({ name, control })
   const theme = useTheme()
@@ -92,7 +98,10 @@ const FormInputImage = <T extends FieldValues>({
   return (
     <Box id={id}>
       <InputLabel htmlFor={id}>
-        <Typography variant={labelVariant} sx={{ color: 'text.primary' }}>
+        <Typography
+          variant={labelVariant}
+          sx={{ color: 'text.primary', fontWeight: '500' }}
+        >
           {label}
         </Typography>
       </InputLabel>

@@ -1,7 +1,7 @@
 // import React from 'react'
 
 import { Meta, StoryFn } from '@storybook/react'
-import { Path, useForm } from 'react-hook-form'
+import { useForm } from 'react-hook-form'
 import { FormInputWysiwyg } from '../../../../common/components/ui/form/FormInputWysiwyg'
 
 export interface PersonaType {
@@ -37,7 +37,7 @@ export default {
 } as Meta
 
 // replica del componente
-const Template: StoryFn<typeof FormInputWysiwyg> = (args) => {
+const Template: StoryFn = (args) => {
   let auxHistorial = `Pedro Picapiedra es el personaje principal de la serie animada Los Picapiedra. Es un hombre prehistórico trabajador en una cantera de piedra, esposo de Vilma y padre de Pebbles. Es conocido por su personalidad apasionada y sentido del humor, y por su famoso grito "¡Yabba-Dabba-Doo!".`
   if (args.label == 'Marcas') {
     auxHistorial = `<p><strong>Lorem ipsum dolor sit amet, consectetur </strong></p><p><em>adipiscing elit. Duis pretium maximus sem, in </em></p><p>volutpat dui sodales sit amet. Quisque et elit odio. <strong>Sed quam nunc</strong>, molestie at massa eget, posuere sagittis augue. <em>Ut augue lorem, mollis </em>dapibus massa vel, rutrum rhoncus nulla. </p>`
@@ -63,9 +63,11 @@ const Template: StoryFn<typeof FormInputWysiwyg> = (args) => {
 
   return (
     <FormInputWysiwyg
-      {...args}
+      id={args.id}
+      label={args.label}
       control={control}
-      name={args.name as Path<PersonaType>}
+      name={args.name}
+      {...args}
     />
   )
 }

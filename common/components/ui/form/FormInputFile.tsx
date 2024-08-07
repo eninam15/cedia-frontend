@@ -9,7 +9,7 @@ import {
 } from '@mui/material'
 import { Variant } from '@mui/material/styles/createTypography'
 import { useEffect, useState } from 'react'
-import { Control, FieldValues, Path, useController } from 'react-hook-form'
+import { Control, FieldPath, FieldValues, useController } from 'react-hook-form'
 import {
   CustomDialog,
   Icono,
@@ -20,11 +20,14 @@ import { filesToArray, mergeFilesList } from '../../../utils'
 import PdfPreview from '../preview/PdfPreview'
 import { ArchivoType } from '../../../types/fileType'
 
-export interface FormInputFileProps<T extends FieldValues> {
+export interface FormInputFileProps<
+  TFieldValues extends FieldValues,
+  TName extends FieldPath<TFieldValues>,
+> {
   id: string
   index?: number
-  name: Path<T>
-  control: Control<T, object>
+  name: TName
+  control: Control<TFieldValues>
   tiposPermitidos?: Array<string>
   limite?: number
   multiple?: boolean
@@ -37,7 +40,10 @@ interface CardFileProps {
   quitarArchivo: () => void
 }
 
-const FormInputFile = <T extends FieldValues>({
+const FormInputFile = <
+  TFieldValues extends FieldValues,
+  TName extends FieldPath<TFieldValues>,
+>({
   id,
   name,
   control,
@@ -46,7 +52,7 @@ const FormInputFile = <T extends FieldValues>({
   tiposPermitidos,
   label,
   labelVariant = 'subtitle2',
-}: FormInputFileProps<T>) => {
+}: FormInputFileProps<TFieldValues, TName>) => {
   const [archivosCargados, setArchivosCargados] = useState<ArchivoType[]>([])
 
   const { field } = useController({ name, control })
@@ -199,7 +205,10 @@ const FormInputFile = <T extends FieldValues>({
       </CustomDialog>
       <Box id={id}>
         <InputLabel htmlFor={id}>
-          <Typography variant={labelVariant} sx={{ color: 'text.primary' }}>
+          <Typography
+            variant={labelVariant}
+            sx={{ color: 'text.primary', fontWeight: '500' }}
+          >
             {label}
           </Typography>
         </InputLabel>

@@ -3,8 +3,8 @@ import React, { useEffect } from 'react'
 import {
   Control,
   Controller,
+  FieldPath,
   FieldValues,
-  Path,
   PathValue,
 } from 'react-hook-form'
 import { InputLabel, Slider, Typography } from '@mui/material'
@@ -12,18 +12,27 @@ import { RegisterOptions } from 'react-hook-form/dist/types/validator'
 import { Variant } from '@mui/material/styles/createTypography'
 import { UseFormSetValue } from 'react-hook-form/dist/types/form'
 
-type FormInputSliderProps<T extends FieldValues> = {
+type FormInputSliderProps<
+  TFieldValues extends FieldValues,
+  TName extends FieldPath<TFieldValues>,
+> = {
   id: string
-  name: Path<T>
-  control: Control<T, object>
+  name: TName
+  control: Control<TFieldValues>
   label: string
-  setValue: UseFormSetValue<T>
+  setValue: UseFormSetValue<TFieldValues>
   size?: 'small' | 'medium'
-  rules?: RegisterOptions
+  rules?: Omit<
+    RegisterOptions<TFieldValues, TName>,
+    'valueAsNumber' | 'valueAsDate' | 'setValueAs' | 'disabled'
+  >
   labelVariant?: Variant
 }
 
-export const FormInputSlider = <T extends FieldValues>({
+export const FormInputSlider = <
+  TFieldValues extends FieldValues,
+  TName extends FieldPath<TFieldValues>,
+>({
   id,
   name,
   control,
@@ -32,11 +41,12 @@ export const FormInputSlider = <T extends FieldValues>({
   size = 'small',
   rules,
   labelVariant = 'subtitle2',
-}: FormInputSliderProps<T>) => {
+}: FormInputSliderProps<TFieldValues, TName>) => {
   const [sliderValue, setSliderValue] = React.useState(0)
 
   useEffect(() => {
-    if (sliderValue) setValue(name, sliderValue as PathValue<T, Path<T>>)
+    if (sliderValue)
+      setValue(name, sliderValue as PathValue<TFieldValues, TName>)
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [sliderValue])
 
@@ -49,7 +59,7 @@ export const FormInputSlider = <T extends FieldValues>({
       <InputLabel htmlFor={id}>
         <Typography
           variant={labelVariant}
-          sx={{ fontWeight: 'fontWeightMedium', color: 'text.primary' }}
+          sx={{ color: 'text.primary', fontWeight: '500' }}
         >
           {label}
         </Typography>

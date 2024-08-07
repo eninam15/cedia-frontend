@@ -1,8 +1,8 @@
 import {
   Control,
   Controller,
+  FieldPath,
   FieldValues,
-  Path,
   PathValue,
 } from 'react-hook-form'
 import {
@@ -25,13 +25,19 @@ export interface optionType {
   label: string
 }
 
-type FormInputDropdownProps<T extends FieldValues> = {
+type FormInputDropdownProps<
+  TFieldValues extends FieldValues,
+  TName extends FieldPath<TFieldValues>,
+> = {
   id: string
-  name: Path<T>
-  control: Control<T, object>
+  name: TName
+  control: Control<TFieldValues>
   label: string
   size?: 'small' | 'medium'
-  rules?: RegisterOptions
+  rules?: Omit<
+    RegisterOptions<TFieldValues, TName>,
+    'valueAsNumber' | 'valueAsDate' | 'setValueAs' | 'disabled'
+  >
   disabled?: boolean
   onChange?: (event: SelectChangeEvent) => void
   clearable?: boolean
@@ -40,7 +46,10 @@ type FormInputDropdownProps<T extends FieldValues> = {
   labelVariant?: Variant
 }
 
-export const FormInputDropdown = <T extends FieldValues>({
+export const FormInputDropdown = <
+  TFieldValues extends FieldValues,
+  TName extends FieldPath<TFieldValues>,
+>({
   id,
   name,
   control,
@@ -53,7 +62,7 @@ export const FormInputDropdown = <T extends FieldValues>({
   clearable,
   bgcolor,
   labelVariant = 'subtitle2',
-}: FormInputDropdownProps<T>) => {
+}: FormInputDropdownProps<TFieldValues, TName>) => {
   const generateSelectOptions = () =>
     options.map((option) => (
       <MenuItem key={option.key} value={option.value}>
@@ -66,7 +75,7 @@ export const FormInputDropdown = <T extends FieldValues>({
       <InputLabel htmlFor={id}>
         <Typography
           variant={labelVariant}
-          sx={{ pb: 1, fontWeight: 'fontWeightMedium', color: 'text.primary' }}
+          sx={{ pb: 1, color: 'text.primary', fontWeight: '600' }}
         >
           {label}
         </Typography>
@@ -117,7 +126,7 @@ export const FormInputDropdown = <T extends FieldValues>({
             {!!error && <FormHelperText error>{error?.message}</FormHelperText>}
           </>
         )}
-        defaultValue={'' as PathValue<T, Path<T>>}
+        defaultValue={'' as PathValue<TFieldValues, TName>}
         rules={rules}
       />
     </div>

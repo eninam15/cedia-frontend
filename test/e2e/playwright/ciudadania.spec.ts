@@ -65,18 +65,20 @@ test('Ciudadanía - Inicio de sesión', async ({ page, isMobile }) => {
   // en caso de ser móvil
   if (isMobile) await page.getByRole('button', { name: 'menu' }).click()
 
-  await page
+  /* await page
     .getByRole('button', {
       name: 'Perfil',
       exact: true,
     })
-    .click()
+    .click() */
+  await page.click("[id='/admin/perfil']")
   const locator = page.getByText(`CI ${algunCiudadano.ci}`)
   await expect(locator).toContainText(`CI ${algunCiudadano.ci}`)
   if (isMobile) {
     await page.getByRole('banner').getByRole('button').nth(2).click()
   } else {
-    await page.getByRole('button', { name: `${algunCiudadano.nombre}` }).click()
+    await page.getByRole('banner').getByRole('button').nth(3).click()
+    //await page.getByRole('button', { name: `${algunCiudadano.nombre}` }).click()
   }
   await page.getByText('Cerrar sesión').click()
   await page.getByRole('button', { name: 'Aceptar' }).click()

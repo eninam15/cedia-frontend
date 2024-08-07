@@ -2,8 +2,8 @@ import TextField from '@mui/material/TextField'
 import {
   Control,
   Controller,
+  FieldPath,
   FieldValues,
-  Path,
   PathValue,
 } from 'react-hook-form'
 import Typography from '@mui/material/Typography'
@@ -21,14 +21,20 @@ import { InputBaseProps } from '@mui/material/InputBase'
 import { Icono } from '../Icono'
 import { OutlinedInputProps } from '@mui/material/OutlinedInput'
 
-type FormInputTextProps<T extends FieldValues> = {
+type FormInputTextProps<
+  TFieldValues extends FieldValues,
+  TName extends FieldPath<TFieldValues>,
+> = {
   id: string
-  name: Path<T>
-  control: Control<T, object>
+  name: TName
+  control: Control<TFieldValues>
   label: string
   size?: 'small' | 'medium'
   type?: InputHTMLAttributes<unknown>['type']
-  rules?: RegisterOptions
+  rules?: Omit<
+    RegisterOptions<TFieldValues, TName>,
+    'valueAsNumber' | 'valueAsDate' | 'setValueAs' | 'disabled'
+  >
   disabled?: boolean
   onChange?: StandardInputProps['onChange']
   InputProps?: Partial<OutlinedInputProps>
@@ -42,7 +48,10 @@ type FormInputTextProps<T extends FieldValues> = {
   labelVariant?: Variant
 }
 
-export const FormInputText = <T extends FieldValues>({
+export const FormInputText = <
+  TFieldValues extends FieldValues,
+  TName extends FieldPath<TFieldValues>,
+>({
   id,
   name,
   control,
@@ -61,7 +70,7 @@ export const FormInputText = <T extends FieldValues>({
   multiline = false,
   bgcolor,
   labelVariant = 'subtitle2',
-}: FormInputTextProps<T>) => {
+}: FormInputTextProps<TFieldValues, TName>) => {
   // Add these variables to your component to track the state
   const [showPassword, setShowPassword] = useState(false)
   const handleClickShowPassword = () => setShowPassword(!showPassword)
@@ -69,7 +78,10 @@ export const FormInputText = <T extends FieldValues>({
   return (
     <div>
       <InputLabel htmlFor={id}>
-        <Typography variant={labelVariant} sx={{ color: 'text.primary' }}>
+        <Typography
+          variant={labelVariant}
+          sx={{ color: 'text.primary', fontWeight: '500' }}
+        >
           {label}
         </Typography>
       </InputLabel>
@@ -137,7 +149,7 @@ export const FormInputText = <T extends FieldValues>({
             {!!error && <FormHelperText error>{error?.message}</FormHelperText>}
           </>
         )}
-        defaultValue={'' as PathValue<T, Path<T>>}
+        defaultValue={'' as PathValue<TFieldValues, TName>}
         rules={rules}
       />
     </div>

@@ -1,8 +1,8 @@
 import {
   Control,
   Controller,
+  FieldPath,
   FieldValues,
-  Path,
   PathValue,
 } from 'react-hook-form'
 import {
@@ -21,19 +21,28 @@ export interface multiOptionType {
   label: string
 }
 
-type FormInputMultiCheckboxProps<T extends FieldValues> = {
+type FormInputMultiCheckboxProps<
+  TFieldValues extends FieldValues,
+  TName extends FieldPath<TFieldValues>,
+> = {
   id: string
-  name: Path<T>
-  control: Control<T, object>
+  name: TName
+  control: Control<TFieldValues>
   label: string
-  setValue: UseFormSetValue<T>
+  setValue: UseFormSetValue<TFieldValues>
   options: multiOptionType[]
   size?: 'small' | 'medium'
-  rules?: RegisterOptions
+  rules?: Omit<
+    RegisterOptions<TFieldValues, TName>,
+    'valueAsNumber' | 'valueAsDate' | 'setValueAs' | 'disabled'
+  >
   disabled?: boolean
 }
 
-export const FormInputMultiCheckbox = <T extends FieldValues>({
+export const FormInputMultiCheckbox = <
+  TFieldValues extends FieldValues,
+  TName extends FieldPath<TFieldValues>,
+>({
   id,
   name,
   control,
@@ -43,7 +52,7 @@ export const FormInputMultiCheckbox = <T extends FieldValues>({
   options,
   rules,
   disabled,
-}: FormInputMultiCheckboxProps<T>) => {
+}: FormInputMultiCheckboxProps<TFieldValues, TName>) => {
   return (
     <FormControl size={'small'} variant={'outlined'}>
       <FormLabel component="legend">{label}</FormLabel>
@@ -71,7 +80,7 @@ export const FormInputMultiCheckbox = <T extends FieldValues>({
                         } else {
                           setValue(name, [
                             ...new Set([...field.value, option.value]),
-                          ] as PathValue<T, Path<T>>)
+                          ] as PathValue<TFieldValues, TName>)
                         }
                       }}
                     />

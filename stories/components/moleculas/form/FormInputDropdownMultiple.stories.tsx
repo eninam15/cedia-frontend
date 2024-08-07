@@ -1,7 +1,7 @@
 // import React from 'react'
 
 import { Meta, StoryFn } from '@storybook/react'
-import { Path, useForm } from 'react-hook-form'
+import { useForm } from 'react-hook-form'
 import { FormInputDropdownMultiple } from '../../../../common/components/ui/form'
 
 export interface PersonaType {
@@ -36,7 +36,7 @@ export default {
   // },
 } as Meta
 
-const Template: StoryFn<typeof FormInputDropdownMultiple> = (args) => {
+const Template: StoryFn = (args) => {
   const { control } = useForm<PersonaType>({
     defaultValues: {
       id: 12,
@@ -50,9 +50,12 @@ const Template: StoryFn<typeof FormInputDropdownMultiple> = (args) => {
 
   return (
     <FormInputDropdownMultiple
-      {...args}
+      options={args.options}
+      id={args.id}
+      label={args.label}
       control={control}
-      name={args.name as Path<PersonaType>}
+      name={args.name}
+      {...args}
     />
   )
 }
