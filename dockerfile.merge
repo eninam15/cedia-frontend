@@ -1,0 +1,24 @@
+FROM hub.gob.bo/dockerhub-proxy/library/node:20-alpine AS base
+# Check https://github.com/nodejs/docker-node/tree/b4117f9333da4138b03a546ec926ef50a31506c3#nodealpine to understand why libc6-compat might be needed.
+RUN apk add --no-cache libc6-compat
+WORKDIR /home/node/app
+
+RUN mkdir -p node_modules && \
+    chown -R node:node /home/node/app
+
+COPY --chown=node:node package*.json ./
+
+USER node
+RUN npm set registry https://registry.gob.bo/ && \
+    npm set strict-ssl false
+ENV NEXT_TELEMETRY_DISABLED 1
+
+# ENV NODE_ENV production
+# ENV NEXT_SHARP_PATH /home/node/app/node_modules/sharp
+
+RUN npm ci --progress=false --no-audit --ignore-scripts --legacy-peer-deps
+
+FROM base AS merge
+COPY --chown=node:node . .
+RUN npm run format-check
+RUN npm run build
