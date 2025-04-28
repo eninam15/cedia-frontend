@@ -6,11 +6,9 @@ import {
   DefaultLabelFormatterCallbackParams,
 } from 'echarts'
 import { Box } from '@mui/material'
-import {
-  ChartDataType,
-  datosMuestraPorCategoria,
-} from '../../../../../modules/admin/graficos/types/graficosType'
 import { useThemeContext } from '../../../../../context/ui/ThemeContext'
+import { ChartDataType } from '../../../../types/graficoType'
+import { datosMuestraPorCategoria } from '../datosMuestra/datosMuestraGraficos'
 
 interface categoryBarType {
   id: string

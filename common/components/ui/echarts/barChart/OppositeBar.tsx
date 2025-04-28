@@ -5,12 +5,9 @@ import {
   DefaultLabelFormatterCallbackParams,
 } from 'echarts'
 import { Box } from '@mui/material'
-import {
-  ChartDataType,
-  datosMuestraBarrasOpuestas,
-} from '../../../../../modules/admin/graficos/types/graficosType'
 import { useThemeContext } from '../../../../../context/ui/ThemeContext'
-import { sorted } from 'zxcvbn-typescript/lib/matching/support'
+import { ChartDataType } from '../../../../types/graficoType'
+import { datosMuestraBarrasOpuestas } from '../datosMuestra/datosMuestraGraficos'
 
 interface OppositeBarChartType {
   id: string

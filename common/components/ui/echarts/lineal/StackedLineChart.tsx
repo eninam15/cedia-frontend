@@ -1,12 +1,11 @@
-import { FC, useEffect, useRef, useState, useLayoutEffect } from 'react'
+import { FC, useEffect } from 'react'
 import { EChartsOption, init } from 'echarts'
 
-import { Box, Typography } from '@mui/material'
-import {
-  ChartDataType,
-  datosMuestraAgrupado,
-} from '../../../../../modules/admin/graficos/types/graficosType'
+import { Box } from '@mui/material'
+
 import { useThemeContext } from '../../../../../context/ui/ThemeContext'
+import { ChartDataType } from '../../../../types/graficoType'
+import { datosMuestraAgrupado } from '../datosMuestra/datosMuestraGraficos'
 
 interface ChartLineProps {
   id: string

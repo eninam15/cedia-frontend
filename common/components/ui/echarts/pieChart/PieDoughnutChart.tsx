@@ -1,11 +1,10 @@
 import { FC, useEffect } from 'react'
 import { init, EChartsOption } from 'echarts'
 import { Box } from '@mui/material'
-import {
-  ChartDataType,
-  datosMuestraSimple,
-} from '../../../../../modules/admin/graficos/types/graficosType'
+
 import { useThemeContext } from '../../../../../context/ui/ThemeContext'
+import { ChartDataType } from '../../../../types/graficoType'
+import { datosMuestraSimple } from '../datosMuestra/datosMuestraGraficos'
 
 interface PieDoughnutChartType {
   id: string
@@ -21,8 +20,7 @@ const PieDoughnutChart: FC<PieDoughnutChartType> = ({
   subTitulo,
   datos,
   muestra = false,
-}) => 
-  {
+}) => {
   const { themeMode } = useThemeContext()
 
   if (muestra) {
@@ -32,7 +30,7 @@ const PieDoughnutChart: FC<PieDoughnutChartType> = ({
 
   const option: EChartsOption = {
     backgroundColor: 'transparent',
-
+    
     title: {
       text: titulo.toUpperCase(),
       subtext: subTitulo,

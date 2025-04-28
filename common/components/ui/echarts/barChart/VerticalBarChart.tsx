@@ -1,8 +1,12 @@
 import { FC, useEffect } from 'react'
 import { init, EChartsOption } from 'echarts'
 import { Box, useMediaQuery, useTheme } from '@mui/material'
-import { ChartDataType, datosMuestraAgrupado, datosMuestraSimple } from '../../../../../modules/admin/graficos/types/graficosType'
 import { useThemeContext } from '../../../../../context/ui/ThemeContext'
+import { ChartDataType } from '../../../../types/graficoType'
+import {
+  datosMuestraAgrupado,
+  datosMuestraSimple,
+} from '../datosMuestra/datosMuestraGraficos'
 
 interface VerticalBarChartType {
   id: string

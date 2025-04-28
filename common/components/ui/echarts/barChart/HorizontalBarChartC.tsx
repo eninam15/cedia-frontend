@@ -1,11 +1,11 @@
 import { FC, useEffect } from 'react'
-import { init, EChartsOption} from 'echarts'
+import { init, EChartsOption } from 'echarts'
 import { Box } from '@mui/material'
+import { ChartDataType } from '../../../../types/graficoType'
 import {
-  ChartDataType,
   datosMuestraAgrupado,
   datosMuestraSimple,
-} from '../../../../../modules/admin/graficos/types/graficosType'
+} from '../datosMuestra/datosMuestraGraficos'
 import { useThemeContext } from '../../../../../context/ui/ThemeContext'
 
 interface HorizontalBarChartType {

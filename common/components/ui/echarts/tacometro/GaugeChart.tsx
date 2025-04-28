@@ -2,10 +2,8 @@ import { FC, useEffect } from 'react'
 import { EChartsOption, init, SeriesOption } from 'echarts'
 import { Box } from '@mui/material'
 import { useThemeContext } from '../../../../../context/ui/ThemeContext'
-import {
-  ChartDataType,
-  datosMuestraReloj,
-} from '../../../../../modules/admin/graficos/types/graficosType'
+import { ChartDataType } from '../../../../types/graficoType'
+import { datosMuestraReloj } from '../datosMuestra/datosMuestraGraficos'
 
 interface GaugeChartProps {
   id: string
