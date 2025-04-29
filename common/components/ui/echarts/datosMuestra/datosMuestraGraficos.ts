@@ -124,3 +124,21 @@ export const datosMuestraBarrasOpuestas: ChartDataType[] = [
     ],
   },
 ]
+
+export const datosIconosDetallados: ChartDataType[] = [
+  {
+    nombre: 'ESTABLECIMIENTOS DE SALUD',
+    datos: [
+      { nombre: '2011', valor: 78 },
+      { nombre: '2015', valor: 98 },
+      { nombre: '2015', valor: 98 },
+    ],
+  },
+  {
+    nombre: 'NÚMERO UNIDADES EDUCATIVA',
+    datos: [
+      { nombre: '2011', valor: 58 },
+      { nombre: '2015', valor: 28 },
+    ],
+  },
+]

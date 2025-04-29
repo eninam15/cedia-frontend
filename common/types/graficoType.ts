@@ -1,4 +1,4 @@
-interface DataType {
+export interface DataType {
   nombre: string
   valor: number
   color?: string
