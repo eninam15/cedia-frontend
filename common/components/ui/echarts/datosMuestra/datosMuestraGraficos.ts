@@ -1,4 +1,5 @@
 import { ChartDataType } from '../../../../types/graficoType'
+import { CoordenadasType } from '../dispersion/ScatterChart'
 
 export const datosMuestraSimple = [
   {
@@ -221,5 +222,28 @@ export const datosAutoridades = [
         ],
       },
     ],
+  },
+]
+
+export const datosDispersión: CoordenadasType[] = [
+  {
+    entidad: 'A',
+    coordenadas: [5, 60],
+  },
+  {
+    entidad: 'B',
+    coordenadas: [7, 71],
+  },
+  {
+    entidad: 'C',
+    coordenadas: [4, 50],
+  },
+  {
+    entidad: 'D',
+    coordenadas: [6, 40],
+  },
+  {
+    entidad: 'E',
+    coordenadas: [8, 35],
   },
 ]

@@ -10,3 +10,8 @@ export interface ChartDataType {
   icono?: string
   datos: DataType[]
 }
+
+export interface SkaterChart {
+  entidad: string
+  coordenadas: [number, number]
+}
