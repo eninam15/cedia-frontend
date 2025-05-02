@@ -142,3 +142,84 @@ export const datosIconosDetallados: ChartDataType[] = [
     ],
   },
 ]
+
+export const datosTabla = [
+  { nombre: 'Valor A', valor: 'Descripcion' },
+  { nombre: 'Valor B', valor: 'Descripcion' },
+  { nombre: 'Valor C', valor: 'Descripcion' },
+  { nombre: 'Valor D', valor: 'Descripcion' },
+]
+
+export const datosAutoridades = [
+  {
+    nombre: 'MAS',
+    datos: [
+      {
+        autoridad: [
+          { nombre: 'Nombre', valor: 'A' },
+          { nombre: 'Cargo', valor: 'Alcalde' },
+          { nombre: 'Genero', valor: 'F' },
+        ],
+      },
+      {
+        autoridad: [
+          { nombre: 'Nombre', valor: 'B' },
+          { nombre: 'Cargo', valor: 'Concejal' },
+          { nombre: 'Genero', valor: 'M' },
+        ],
+      },
+      {
+        autoridad: [
+          { nombre: 'Nombre', valor: 'C' },
+          { nombre: 'Cargo', valor: 'Secretario' },
+          { nombre: 'Genero', valor: 'F' },
+        ],
+      },
+    ],
+  },
+  {
+    nombre: 'SUMATE',
+    datos: [
+      {
+        autoridad: [
+          { nombre: 'Nombre', valor: 'B' },
+          { nombre: 'Cargo', valor: 'Concejal' },
+          { nombre: 'Genero', valor: 'M' },
+        ],
+      },
+      {
+        autoridad: [
+          { nombre: 'Nombre', valor: 'C' },
+          { nombre: 'Cargo', valor: 'Secretario' },
+          { nombre: 'Genero', valor: 'F' },
+        ],
+      },
+    ],
+  },
+  {
+    nombre: 'OTRO',
+    datos: [
+      {
+        autoridad: [
+          { nombre: 'Nombre', valor: 'B' },
+          { nombre: 'Cargo', valor: 'Concejal' },
+          { nombre: 'Genero', valor: 'M' },
+        ],
+      },
+      {
+        autoridad: [
+          { nombre: 'Nombre', valor: 'C' },
+          { nombre: 'Cargo', valor: 'Secretario' },
+          { nombre: 'Genero', valor: 'F' },
+        ],
+      },
+      {
+        autoridad: [
+          { nombre: 'Nombre', valor: 'A' },
+          { nombre: 'Cargo', valor: 'Alcalde' },
+          { nombre: 'Genero', valor: 'F' },
+        ],
+      },
+    ],
+  },
+]

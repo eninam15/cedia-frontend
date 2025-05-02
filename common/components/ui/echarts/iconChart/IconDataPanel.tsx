@@ -22,9 +22,12 @@ export const IconDataPanel = ({
       alignItems="center"
       width="100%"
       height="80%"
-      sx={{ px: 4 }}
+      pt={1}
     >
-      <Icono color={color} width="120" height="120" />
+      <Box sx={{ border: '2px solid', borderColor: color, px: 2 }} ml={4}>
+        <Icono color={color} width="120" height="100%" />
+      </Box>
+
       <Box
         display="flex"
         flexDirection="column"
@@ -34,7 +37,7 @@ export const IconDataPanel = ({
         height="100%"
       >
         {datos.map((detalle, index) => (
-          <Typography key={index} sx={{ fontSize: 12 }}>
+          <Typography key={index} sx={{ fontSize: 13 }}>
             <span style={{ fontWeight: 600 }}>{detalle.nombre} →</span>
             <span
               style={{

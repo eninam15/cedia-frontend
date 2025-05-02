@@ -1,4 +1,4 @@
-import { Box, Grid, lighten, Typography } from '@mui/material'
+import { Box, lighten, Typography } from '@mui/material'
 import { IconoGrifo } from '../../iconos/IconoGrifo'
 import { IconoPapel } from '../../iconos/IconoPapel'
 import { IconoCasa } from '../../iconos/IconoCasa'
@@ -37,6 +37,16 @@ const IndicatorIconChart = ({
   }
 
   const colorClaro = lighten(rgbColor(color), 0.7)
+
+  const estilosIconos = {
+    position: 'absolute',
+    backgroundColor: colorClaro,
+    borderRadius: '50%',
+    padding: 1,
+    boxShadow: 2,
+    border: 1,
+  }
+
   return (
     <Box
       id={id}
@@ -75,6 +85,8 @@ const IndicatorIconChart = ({
                 justifyContent: 'center',
                 borderRadius: '50%',
                 backgroundColor: color,
+                border: 1,
+                boxShadow: 2,
               }}
             >
               <Box sx={{ fontSize: 25, fontWeight: 'bold', zIndex: 2 }}>
@@ -83,14 +95,10 @@ const IndicatorIconChart = ({
 
               <Box
                 sx={{
-                  position: 'absolute',
+                  ...estilosIconos,
                   top: 0,
                   left: '50%',
                   transform: 'translate(-50%, -90%)',
-                  backgroundColor: colorClaro,
-                  borderRadius: '50%',
-                  padding: 1,
-                  boxShadow: 2,
                 }}
               >
                 <IconoGrifo width="60px" />
@@ -98,14 +106,11 @@ const IndicatorIconChart = ({
 
               <Box
                 sx={{
-                  position: 'absolute',
+                  ...estilosIconos,
                   bottom: 0,
                   left: '50%',
                   transform: 'translate(-50%, 90%)',
                   backgroundColor: colorClaro,
-                  borderRadius: '50%',
-                  padding: 1,
-                  boxShadow: 2,
                 }}
               >
                 <IconoCasa width="60px" />
@@ -113,14 +118,10 @@ const IndicatorIconChart = ({
 
               <Box
                 sx={{
-                  position: 'absolute',
+                  ...estilosIconos,
                   left: 0,
                   top: '50%',
                   transform: 'translate(-90%, -50%)',
-                  backgroundColor: colorClaro,
-                  borderRadius: '50%',
-                  padding: 1,
-                  boxShadow: 2,
                 }}
               >
                 <IconoDoctor width="60px" />
@@ -128,17 +129,13 @@ const IndicatorIconChart = ({
 
               <Box
                 sx={{
-                  position: 'absolute',
+                  ...estilosIconos,
                   right: 0,
                   top: '50%',
                   transform: 'translate(90%, -50%)',
                   backgroundColor: colorClaro,
-                  borderRadius: '50%',
-                  padding: 1,
-                  boxShadow: 2,
                 }}
               >
-                {' '}
                 <IconoPapel width="60px" />
               </Box>
             </Box>
