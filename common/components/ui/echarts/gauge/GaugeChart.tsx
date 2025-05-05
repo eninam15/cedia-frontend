@@ -4,6 +4,7 @@ import { Box } from '@mui/material'
 import { useThemeContext } from '../../../../../context/ui/ThemeContext'
 import { ChartDataType } from '../../../../types/graficoType'
 import { datosMuestraReloj } from '../datosMuestra/datosMuestraGraficos'
+import { coloresParaGraficos } from '../../../../../config'
 
 interface GaugeChartProps {
   id: string
@@ -11,7 +12,6 @@ interface GaugeChartProps {
   subTitulo?: string
   muestra?: Boolean
   datos?: ChartDataType[]
-  colores: string[]
 }
 
 const GaugeChart: FC<GaugeChartProps> = ({
@@ -20,13 +20,13 @@ const GaugeChart: FC<GaugeChartProps> = ({
   subTitulo,
   muestra = false,
   datos,
-  colores,
 }) => {
   const { themeMode } = useThemeContext()
+  const colores = coloresParaGraficos
   if (muestra) {
     datos = datosMuestraReloj
   }
-  const columnas = datos ? Math.min(datos?.length, 3) : 1
+  const columnas = Math.max(1, Math.min(datos?.length ?? 0, 3))
 
   const series = datos?.map((dato, index) => {
     return {
@@ -41,7 +41,7 @@ const GaugeChart: FC<GaugeChartProps> = ({
       type: 'gauge',
       center: [
         `${(index % columnas) * (100 / columnas) + 100 / (columnas * 2)}%`,
-        `${Math.floor(index / columnas) * 50 + 40}%`,
+        `${Math.floor(index / columnas) * 50 + 50}%`,
       ],
       radius: `${75 - columnas * 10}%`,
       max: 100,
@@ -102,7 +102,7 @@ const GaugeChart: FC<GaugeChartProps> = ({
           for (let i = 0; i < dato.datos.length; i++) {
             richStyles[`valores${i}`] = {
               fontSize: 11,
-              color: colores[i % colores.length],
+              color: colores[i % colores?.length],
               fontWeight: 'bold',
               lineHeight: 20,
               backgroundColor: '#d5dbdb',
@@ -124,41 +124,41 @@ const GaugeChart: FC<GaugeChartProps> = ({
     }
   })
 
-  const option: EChartsOption = {
-    backgroundColor: 'transparent',
-    title: {
-      text: titulo,
-      subtext: subTitulo,
-      left: 'center',
-      top: '2%',
-      textStyle: {
-        fontSize: 16,
-        fontWeight: 'bold',
-        overflow: 'truncate',
-      },
-    },
-    tooltip: {
-      trigger: 'item',
-      formatter: '{b} : {c}',
-    },
-    series: series as SeriesOption[],
-    graphic:
-      datos?.length === 0
-        ? [
-            {
-              type: 'text',
-              left: 'center',
-              top: 'center',
-              style: {
-                text: 'No hay datos disponibles',
-                fontSize: 20,
-                fontWeight: 'bold',
-                fill: '#999',
-              },
+  const option: EChartsOption =
+    !datos || datos?.length == 0
+      ? {
+          backgroundColor: 'transparent',
+          graphic: {
+            type: 'text',
+            left: 'center',
+            top: 'center',
+            style: {
+              text: 'No hay datos disponibles',
+              fontSize: 20,
+              fontWeight: 'bold',
+              fill: '#999',
             },
-          ]
-        : [],
-  }
+          },
+        }
+      : {
+          backgroundColor: 'transparent',
+          title: {
+            text: titulo,
+            subtext: subTitulo,
+            left: 'center',
+            top: '2%',
+            textStyle: {
+              fontSize: 16,
+              fontWeight: 'bold',
+              overflow: 'truncate',
+            },
+          },
+          tooltip: {
+            trigger: 'item',
+            formatter: '{b} : {c}',
+          },
+          series: series as SeriesOption[],
+        }
 
   useEffect(() => {
     const chartDom = document.getElementById(id)

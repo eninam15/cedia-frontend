@@ -1,6 +1,5 @@
 import { Box, Tooltip, Typography } from '@mui/material'
-import { datosAutoridades } from '../datosMuestra/datosMuestraGraficos'
-import { Icono } from '../../Icono'
+import { Icono } from '../Icono'
 
 export interface DatoAutoridad {
   nombre: string
@@ -19,18 +18,13 @@ export interface AutoridadesType {
 export interface TablaAutoridadesType {
   datos: AutoridadesType[]
   colorTerciario: string
-  muestra?: Boolean
 }
 
 export const BloqueAutoridades = ({
   datos,
-  muestra = false,
+
   colorTerciario,
 }: TablaAutoridadesType) => {
-  if (muestra) {
-    datos = datosAutoridades
-  }
-
   return (
     <Box width="100%" height="100%">
       {datos.map((dato, index) => (

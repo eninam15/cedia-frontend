@@ -17,8 +17,9 @@ interface VerticalBarChartType {
   labelY?: string
   muestra?: Boolean
   muestraAgrupada?: Boolean
-  lineal?: Boolean
+  tendencia?: Boolean
   stack?: Boolean
+  colores?: string[]
 }
 
 const VerticalBarChart: FC<VerticalBarChartType> = ({
@@ -27,10 +28,11 @@ const VerticalBarChart: FC<VerticalBarChartType> = ({
   titulo,
   subTitulo,
   labelX,
-  lineal = false,
+  tendencia = false,
   muestra = false,
   muestraAgrupada = false,
   stack = false,
+  colores,
 }) => {
   const { themeMode } = useThemeContext()
   const theme = useTheme()
@@ -43,136 +45,129 @@ const VerticalBarChart: FC<VerticalBarChartType> = ({
     datos = datosMuestraAgrupado
   }
 
-  const option: EChartsOption = {
-    backgroundColor: 'transparent',
-    title: {
-      text:
-        muestra || muestraAgrupada
-          ? 'GRAFICO DE BARRAS BASICO'
-          : titulo?.toUpperCase(),
-      subtext: subTitulo,
-      left: 'center',
-      textStyle: {
-        fontSize: 12,
-        fontWeight: 600,
-      },
-    },
-    barCategoryGap: '20%',
-    barGap: '10%',
-    toolbox: {
-      show: true,
-      feature: {
-        saveAsImage: { show: true, title: 'Guardar imagen' },
-      },
-    },
-    tooltip: {
-      trigger: 'axis',
-      axisPointer: {
-        type: 'shadow',
-      },
-    },
-
-    xAxis: {
-      type: 'category',
-      name: muestra || muestraAgrupada ? 'Categorias' : datos ? labelX : '',
-      data:
-        datos && datos.length > 0
-          ? datos[0].datos.map((dato) => dato.nombre)
-          : [],
-      nameLocation: 'middle',
-      nameGap: 30,
-      nameTextStyle: {
-        align: 'center',
-        fontSize: 14,
-        fontWeight: 500,
-      },
-      axisLabel: {
-        fontSize: 9,
-        formatter: (params: string) =>
-          xs
-            ? params
-                .split(' ')
-                .map((palabra) => palabra.slice(0, 4))
-                .join('\n')
-            : params.split(' ').join('\n'),
-      },
-      axisLine: {
-        show: datos ? true : false,
-      },
-    },
-
-    yAxis: {
-      type: 'value',
-      name: muestra || muestraAgrupada ? 'Cantidad' : '',
-      nameLocation: 'middle',
-      nameGap: 30,
-      position: 'left',
-      nameRotate: 90,
-      nameTextStyle: {
-        fontSize: 12,
-        fontWeight: 500,
-      },
-    },
-    grid: {
-      left: '20',
-      right: '15',
-      bottom: '30',
-      containLabel: true,
-    },
-    series: [
-      ...(datos?.map((serie) => ({
-        name: serie?.nombre,
-        type: 'bar' as const,
-        stack: stack ? 'total' : serie.nombre,
-        data: serie?.datos?.map((dato) => ({
-          value: dato.valor,
-          itemStyle: {
-            color: dato.color,
+  const option: EChartsOption =
+    !datos || datos?.length == 0
+      ? {
+          backgroundColor: 'transparent',
+          graphic: {
+            type: 'text',
+            left: 'center',
+            top: 'center',
+            style: {
+              text: 'No hay datos disponibles',
+              fontSize: 20,
+              fontWeight: 'bold',
+              fill: '#999',
+            },
           },
-        })),
-        showBackground: true,
-        backgroundStyle: {
-          color: 'rgba(135, 26, 26, 0.2)',
-        },
-        label: {
-          show: true,
-          position: 'inside' as const,
-          color: '#000',
-          fontSize: 10,
-        },
-      })) || []),
-
-      ...(datos && lineal && datos.length === 1
-        ? [
-            {
-              name: 'Línea total',
-              type: 'line' as const,
-              smooth: true,
-              color: '#2979ff',
-              tooltip: { show: false },
-              data: datos[0].datos.map((dato) => dato.valor),
+        }
+      : {
+          backgroundColor: 'transparent',
+          title: {
+            text:
+              muestra || muestraAgrupada
+                ? 'GRAFICO DE BARRAS VERTICAL'
+                : titulo?.toUpperCase(),
+            subtext: subTitulo,
+            left: 'center',
+            textStyle: {
+              fontSize: 12,
+              fontWeight: 600,
             },
-          ]
-        : []),
-    ],
+          },
+          barCategoryGap: '20%',
+          barGap: '10%',
+          toolbox: {
+            show: true,
+            feature: {
+              saveAsImage: { show: true, title: 'Guardar imagen' },
+            },
+          },
+          tooltip: {
+            trigger: 'axis',
+            axisPointer: {
+              type: 'shadow',
+            },
+          },
 
-    graphic:
-      !muestra && !datos
-        ? [
-            {
-              type: 'text',
-              left: 'center',
-              top: 'center',
-              style: {
-                text: 'No hay datos disponibles',
-                fontSize: 20,
-                fontWeight: 'bold',
-                fill: '#999',
+          xAxis: {
+            type: 'category',
+            name: muestra || muestraAgrupada ? 'Categorias' : '',
+            data: datos[0].datos.map((dato) => dato.nombre),
+            nameLocation: 'middle',
+            nameGap: 30,
+            nameTextStyle: {
+              align: 'center',
+              fontSize: 14,
+              fontWeight: 500,
+            },
+            axisLabel: {
+              fontSize: 9,
+              formatter: (params: string) =>
+                xs
+                  ? params
+                      .split(' ')
+                      .map((palabra) => palabra.slice(0, 4))
+                      .join('\n')
+                  : params.split(' ').join('\n'),
+            },
+          },
+
+          yAxis: {
+            type: 'value',
+            name: muestra || muestraAgrupada ? 'Cantidad' : '',
+            nameLocation: 'middle',
+            nameGap: 30,
+            position: 'left',
+            nameRotate: 90,
+            nameTextStyle: {
+              fontSize: 12,
+              fontWeight: 500,
+            },
+          },
+          grid: {
+            left: '20',
+            right: '15',
+            bottom: '30',
+            containLabel: true,
+          },
+          series: [
+            ...(datos?.map((serie) => ({
+              name: serie?.nombre,
+              type: 'bar' as const,
+              stack: stack ? 'total' : serie.nombre,
+              data: serie?.datos?.map((dato, index) => ({
+                value: dato.valor,
+                itemStyle: {
+                  color: colores && colores[index],
+                },
+              })),
+              showBackground: true,
+              backgroundStyle: {
+                color: 'rgba(135, 26, 26, 0.2)',
               },
-            },
-          ]
-        : [],
-  }
+              label: {
+                show: true,
+                position: 'inside' as const,
+                color: '#000',
+                fontSize: 10,
+              },
+            })) || []),
+
+            ...(tendencia && datos.length === 1
+              ? [
+                  {
+                    name: 'Línea total',
+                    type: 'line' as const,
+                    smooth: true,
+                    color: '#cc0007',
+                    tooltip: { show: false },
+                    data: datos[0].datos.map((dato) => dato.valor),
+                  },
+                ]
+              : []),
+          ],
+        }
 
   useEffect(() => {
     const chartDom = document.getElementById(id)

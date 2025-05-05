@@ -16,7 +16,7 @@ interface DetailedIconType {
 
 const DetailedIconChart = ({
   id,
-  titulo = 'Grafico de iconos detallados',
+  titulo = 'GRAFICO DE ICONOS DETALLADOS',
   subTitulo,
   muestra = false,
   datos,
@@ -25,7 +25,31 @@ const DetailedIconChart = ({
   if (muestra) {
     datos = datosIconosDetallados
   }
-  const [primerDato, segundoDato] = datos || []
+
+  if (!datos || datos.length === 0) {
+    return (
+      <Box
+        sx={{
+          display: 'flex',
+          height: '100%',
+          justifyContent: 'center',
+          alignItems: 'center',
+        }}
+      >
+        <Typography
+          align="center"
+          sx={{
+            fontSize: 20,
+            fontWeight: 600,
+            color: '#999',
+          }}
+        >
+          No hay datos disponibles
+        </Typography>
+      </Box>
+    )
+  }
+  const [primerDato, segundoDato] = datos
 
   return (
     <Box
@@ -45,42 +69,21 @@ const DetailedIconChart = ({
         <Typography align="center" fontSize="0.7rem" fontWeight="400">
           {subTitulo}
         </Typography>
-        {datos && datos.length > 1 ? (
-          <Grid container height="100%" width="100%" pt={2}>
-            <IconDataPanel
-              nombre={primerDato.nombre}
-              datos={primerDato.datos}
-              color={color}
-              Icono={IconoEscuela}
-            />
-            <IconDataPanel
-              nombre={segundoDato.nombre}
-              datos={segundoDato.datos}
-              color={color}
-              Icono={IconoHospital}
-            />
-          </Grid>
-        ) : (
-          <Box
-            sx={{
-              display: 'flex',
-              height: '80%',
-              justifyContent: 'center',
-              alignItems: 'center',
-            }}
-          >
-            <Typography
-              align="center"
-              sx={{
-                fontSize: 20,
-                fontWeight: 600,
-                color: '#999',
-              }}
-            >
-              No hay datos disponibles
-            </Typography>
-          </Box>
-        )}
+
+        <Grid container height="100%" width="100%" py={2}>
+          <IconDataPanel
+            nombre={primerDato.nombre}
+            datos={primerDato.datos}
+            color={color}
+            Icono={IconoEscuela}
+          />
+          <IconDataPanel
+            nombre={segundoDato.nombre}
+            datos={segundoDato.datos}
+            color={color}
+            Icono={IconoHospital}
+          />
+        </Grid>
       </>
     </Box>
   )

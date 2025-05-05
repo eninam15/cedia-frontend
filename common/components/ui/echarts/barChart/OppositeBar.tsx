@@ -14,7 +14,6 @@ interface OppositeBarChartType {
   titulo?: string
   subTitulo?: string
   datos?: ChartDataType[]
-
   muestraAgrupada?: Boolean
 }
 
@@ -32,112 +31,102 @@ const OppositeBarChart: FC<OppositeBarChartType> = ({
   }
 
   const option: EChartsOption =
-    (datos && {
-      backgroundColor: 'transparent',
-
-      title: {
-        text: muestraAgrupada
-          ? 'GRAFICO DE BARRAS HORIZONTAL'
-          : titulo?.toUpperCase(),
-        subtext: subTitulo,
-        left: 'center',
-        textStyle: {
-          fontSize: 14,
-          fontWeight: 600,
-        },
-      },
-      toolbox: {
-        show: true,
-        feature: {
-          saveAsImage: { show: true, title: 'Guardar imagen' },
-        },
-      },
-      tooltip: {
-        trigger: 'axis',
-        axisPointer: {
-          type: 'shadow',
-        },
-      },
-
-      grid: {
-        left: '3%',
-        right: '4%',
-        bottom: '10%',
-        containLabel: true,
-      },
-
-      legend: { bottom: 0, textStyle: { fontSize: 10 } },
-
-      barGap: '5%',
-
-      xAxis: {
-        type: 'value',
-        show: true,
-        nameLocation: 'middle',
-        nameGap: 20,
-        nameTextStyle: {
-          align: 'center',
-          fontSize: 10,
-          fontWeight: 500,
-        },
-        axisLabel: {
-          formatter: (value: number) => `${Math.abs(value)}`,
-        },
-      },
-
-      yAxis: {
-        type: 'category',
-        data:
-          datos && datos.length > 0
-            ? datos[0].datos.map((dato) => dato.nombre)
-            : [],
-        axisLabel: {
-          fontSize: 9,
-          formatter: (params: string) => params.split(' ').join('\n'),
-        },
-        axisLine: {
-          show: datos?.length ? true : false,
-        },
-      },
-      series: [
-        ...(datos?.map((serie, index) => ({
-          name: serie?.nombre,
-          stack: Math.floor(index / 2) + '',
-          type: 'bar' as const,
-          data: serie?.datos?.map((item) => ({
-            value: index % 2 == 0 ? -item.valor : item.valor,
-          })),
-          label: {
-            show: true,
-            position: 'inside' as const,
-            color: '#000',
-            fontSize: 10,
-            formatter: (params: DefaultLabelFormatterCallbackParams) => {
-              const value = params.value as number
-              return `${Math.abs(value)}`
+    !datos || datos?.length == 0
+      ? {
+          backgroundColor: 'transparent',
+          graphic: {
+            type: 'text',
+            left: 'center',
+            top: 'center',
+            style: {
+              text: 'No hay datos disponibles',
+              fontSize: 20,
+              fontWeight: 'bold',
+              fill: '#999',
             },
           },
-        })) || []),
-      ],
+        }
+      : {
+          backgroundColor: 'transparent',
+          title: {
+            text: muestraAgrupada
+              ? 'GRAFICO DE BARRAS OPUESTAS'
+              : titulo?.toUpperCase(),
+            subtext: subTitulo,
+            left: 'center',
+            textStyle: {
+              fontSize: 14,
+              fontWeight: 600,
+            },
+          },
+          toolbox: {
+            show: true,
+            feature: {
+              saveAsImage: { show: true, title: 'Guardar imagen' },
+            },
+          },
+          tooltip: {
+            trigger: 'axis',
+            axisPointer: {
+              type: 'shadow',
+            },
+          },
 
-      graphic:
-        datos?.length === 0
-          ? [
-              {
-                type: 'text',
-                left: 'center',
-                top: 'center',
-                style: {
-                  text: 'No hay datos disponibles',
-                  fontSize: 20,
-                  fontWeight: 'bold',
-                  fill: '#999',
+          grid: {
+            left: '3%',
+            right: '4%',
+            bottom: '10%',
+            containLabel: true,
+          },
+
+          legend: { bottom: 0, textStyle: { fontSize: 10 } },
+
+          barGap: '5%',
+
+          xAxis: {
+            type: 'value',
+            show: true,
+            nameLocation: 'middle',
+            nameGap: 20,
+            nameTextStyle: {
+              align: 'center',
+              fontSize: 10,
+              fontWeight: 500,
+            },
+            axisLabel: {
+              formatter: (value: number) => `${Math.abs(value)}`,
+            },
+          },
+
+          yAxis: {
+            type: 'category',
+            data: datos[0].datos.map((dato) => dato.nombre),
+            axisLabel: {
+              fontSize: 9,
+              formatter: (params: string) => params.split(' ').join('\n'),
+            },
+          },
+          series: [
+            ...(datos?.map((serie, index) => ({
+              name: serie?.nombre,
+              stack: Math.floor(index / 2) + '',
+              type: 'bar' as const,
+              data: serie?.datos?.map((item) => ({
+                value: index % 2 == 0 ? -item.valor : item.valor,
+              })),
+              label: {
+                show: true,
+                position: 'inside' as const,
+                color: '#000',
+                fontSize: 10,
+                formatter: (params: DefaultLabelFormatterCallbackParams) => {
+                  const value = params.value as number
+                  return `${Math.abs(value)}`
                 },
               },
-            ]
-          : [],
-    }) ||
-    {}
+            })) || []),
+          ],
+        }
 
   useEffect(() => {
     const chartDom = document.getElementById(id)

@@ -15,7 +15,7 @@ interface IndicatorIconType {
 
 const IndicatorIconChart = ({
   id,
-  titulo = 'Grafico indicador ',
+  titulo = 'GRAFICO INDICADOR',
   subTitulo,
   muestra = false,
   valor,
@@ -47,6 +47,30 @@ const IndicatorIconChart = ({
     border: 1,
   }
 
+  if (!valor) {
+    return (
+      <Box
+        sx={{
+          display: 'flex',
+          height: '100%',
+          justifyContent: 'center',
+          alignItems: 'center',
+        }}
+      >
+        <Typography
+          align="center"
+          sx={{
+            fontSize: 20,
+            fontWeight: 600,
+            color: '#999',
+          }}
+        >
+          No hay datos disponibles
+        </Typography>
+      </Box>
+    )
+  }
+
   return (
     <Box
       id={id}
@@ -65,102 +89,81 @@ const IndicatorIconChart = ({
         <Typography align="center" fontSize="0.7rem" fontWeight="400">
           {subTitulo}
         </Typography>
-        {valor ? (
+
+        <Box
+          sx={{
+            width: '100%',
+            height: '90%',
+            display: 'flex',
+            justifyContent: 'center',
+            alignItems: 'center',
+          }}
+        >
           <Box
             sx={{
-              width: '100%',
-              height: '90%',
+              width: '80px',
+              height: '80px',
+              position: 'relative',
               display: 'flex',
-              justifyContent: 'center',
               alignItems: 'center',
+              justifyContent: 'center',
+              borderRadius: '50%',
+              backgroundColor: color,
+              border: 1,
+              boxShadow: 2,
             }}
           >
+            <Box sx={{ fontSize: 25, fontWeight: 'bold', zIndex: 2 }}>
+              {valor + ''}%
+            </Box>
+
             <Box
               sx={{
-                width: '80px',
-                height: '80px',
-                position: 'relative',
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-                borderRadius: '50%',
-                backgroundColor: color,
-                border: 1,
-                boxShadow: 2,
+                ...estilosIconos,
+                top: 0,
+                left: '50%',
+                transform: 'translate(-50%, -90%)',
               }}
             >
-              <Box sx={{ fontSize: 25, fontWeight: 'bold', zIndex: 2 }}>
-                {valor + ''}%
-              </Box>
+              <IconoGrifo width="60px" />
+            </Box>
 
-              <Box
-                sx={{
-                  ...estilosIconos,
-                  top: 0,
-                  left: '50%',
-                  transform: 'translate(-50%, -90%)',
-                }}
-              >
-                <IconoGrifo width="60px" />
-              </Box>
+            <Box
+              sx={{
+                ...estilosIconos,
+                bottom: 0,
+                left: '50%',
+                transform: 'translate(-50%, 90%)',
+                backgroundColor: colorClaro,
+              }}
+            >
+              <IconoCasa width="60px" />
+            </Box>
 
-              <Box
-                sx={{
-                  ...estilosIconos,
-                  bottom: 0,
-                  left: '50%',
-                  transform: 'translate(-50%, 90%)',
-                  backgroundColor: colorClaro,
-                }}
-              >
-                <IconoCasa width="60px" />
-              </Box>
+            <Box
+              sx={{
+                ...estilosIconos,
+                left: 0,
+                top: '50%',
+                transform: 'translate(-90%, -50%)',
+              }}
+            >
+              <IconoDoctor width="60px" />
+            </Box>
 
-              <Box
-                sx={{
-                  ...estilosIconos,
-                  left: 0,
-                  top: '50%',
-                  transform: 'translate(-90%, -50%)',
-                }}
-              >
-                <IconoDoctor width="60px" />
-              </Box>
-
-              <Box
-                sx={{
-                  ...estilosIconos,
-                  right: 0,
-                  top: '50%',
-                  transform: 'translate(90%, -50%)',
-                  backgroundColor: colorClaro,
-                }}
-              >
-                <IconoPapel width="60px" />
-              </Box>
+            <Box
+              sx={{
+                ...estilosIconos,
+                right: 0,
+                top: '50%',
+                transform: 'translate(90%, -50%)',
+                backgroundColor: colorClaro,
+              }}
+            >
+              <IconoPapel width="60px" />
             </Box>
           </Box>
-        ) : (
-          <Box
-            sx={{
-              display: 'flex',
-              height: '80%',
-              justifyContent: 'center',
-              alignItems: 'center',
-            }}
-          >
-            <Typography
-              align="center"
-              sx={{
-                fontSize: 20,
-                fontWeight: 600,
-                color: '#999',
-              }}
-            >
-              No hay datos disponibles
-            </Typography>
-          </Box>
-        )}
+        </Box>
       </>
     </Box>
   )

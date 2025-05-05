@@ -28,66 +28,10 @@ const PieDoughnutChart: FC<PieDoughnutChartType> = ({
   }
   const suma = datos?.datos.reduce((acc, dato) => acc + dato.valor, 0)
 
-  const option: EChartsOption = {
-    backgroundColor: 'transparent',
-    
-    title: {
-      text: titulo.toUpperCase(),
-      subtext: subTitulo,
-      left: 'center',
-      textStyle: {
-        fontSize: 14,
-        fontWeight: 600,
-      },
-    },
-    toolbox: {
-      show: true,
-      feature: {
-        saveAsImage: { show: true, title: 'Guardar imagen' },
-      },
-    },
-    tooltip: {
-      trigger: 'item',
-    },
-    grid: {
-      containLabel: true,
-    },
-    legend: {
-      bottom: 0,
-    },
-    series: datos
-      ? [
-          {
-            name: titulo,
-            type: 'pie',
-            radius: ['35%', '70%'],
-            avoidLabelOverlap: false,
-            itemStyle: {
-              borderRadius: 8,
-              borderColor: themeMode == 'light' ? '#fff' : '#023d4f',
-              borderWidth: 1,
-            },
-            label: {
-              show: true,
-              position: 'outside',
-              fontSize: 13,
-              fontWeight: 500,
-              color: themeMode == 'dark' ? '#FFF' : '#404040',
-              formatter: '{b}: {c} \n({d}%)',
-            },
-
-            data: datos.datos.map((dato) => ({
-              value: dato.valor,
-              name: dato.nombre,
-              itemStyle: {
-                color: dato.color,
-              },
-            })),
-          },
-        ]
-      : [],
-    graphic: !datos
-      ? {
+  const option: EChartsOption = !datos
+    ? {
+        backgroundColor: 'transparent',
+        graphic: {
           type: 'text',
           left: 'center',
           top: 'center',
@@ -97,20 +41,60 @@ const PieDoughnutChart: FC<PieDoughnutChartType> = ({
             fontWeight: 'bold',
             fill: '#999',
           },
-        }
-      : {
-          type: 'text',
-          left: 'center',
-          top: 'center',
+        },
+      }
+    : {
+        backgroundColor: 'transparent',
 
-          style: {
-            text: 'Total\n' + suma,
-            fontSize: 20,
-            fontWeight: 'bold',
-            fill: themeMode == 'dark' ? '#FFF' : '#404040',
+        title: {
+          text: titulo.toUpperCase(),
+          subtext: subTitulo,
+          left: 'center',
+          textStyle: {
+            fontSize: 14,
+            fontWeight: 600,
           },
         },
-  }
+        toolbox: {
+          show: true,
+          feature: {
+            saveAsImage: { show: true, title: 'Guardar imagen' },
+          },
+        },
+        tooltip: {
+          trigger: 'item',
+        },
+        grid: {
+          containLabel: true,
+        },
+        legend: {
+          bottom: 0,
+        },
+        series: {
+          name: titulo,
+          type: 'pie',
+          radius: ['35%', '70%'],
+          avoidLabelOverlap: false,
+          itemStyle: {
+            borderRadius: 8,
+            borderColor: themeMode == 'light' ? '#fff' : '#023d4f',
+            borderWidth: 1,
+          },
+          label: {
+            show: true,
+            position: 'outside',
+            fontSize: 13,
+            fontWeight: 500,
+            color: themeMode == 'dark' ? '#FFF' : '#404040',
+            formatter: '{b}: {c} \n({d}%)',
+          },
+
+          data: datos?.datos.map((dato) => ({
+            value: dato.valor,
+            name: dato.nombre,
+          })),
+        },
+      }
 
   useEffect(() => {
     const chartDom = document.getElementById(id)

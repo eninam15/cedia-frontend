@@ -1,6 +1,6 @@
 import { Box, useMediaQuery, useTheme } from '@mui/material'
 import dayjs from 'dayjs'
-import TableChart from './TableChart'
+import TableChart from './TablaInformativa'
 import { BloqueAutoridades, AutoridadesType } from './BloqueAutoridades'
 
 interface InformacionType {
