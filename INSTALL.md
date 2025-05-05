@@ -19,8 +19,8 @@ El anterior archivo debe contener las siguientes variables cuyos valores van a v
 
 ```bash
 NEXT_PUBLIC_APP_ENV=development
-NEXT_PUBLIC_SITE_NAME="Frontend base"
-NEXT_PUBLIC_BASE_URL="https://proyecto-base.test.gtic.gob.bo/ws/api"
+NEXT_PUBLIC_SITE_NAME="CEDIA"
+NEXT_PUBLIC_BASE_URL="http://localhost:3000/api"
 ```
 
 - **NEXT_PUBLIC_APP_ENV**: Entorno donde se está ejecutando el proyecto, puede ser `development`, `test`, `production`
@@ -55,7 +55,7 @@ npm run dev
 
    ```
    NEXT_PUBLIC_APP_ENV=production # importante
-   NEXT_PUBLIC_SITE_NAME="Frontend base - Nombre de producción"
+   NEXT_PUBLIC_SITE_NAME="Nombre de producción"
    NEXT_PUBLIC_PATH=""
    NEXT_PUBLIC_BASE_URL="URL de producción"
    ```
@@ -75,7 +75,7 @@ npm run dev
            listen 80 default_server;
                listen [::]:80 default_server;
 
-           root /home/usuario/next-base-frontend; #Make sure your using the full path
+           root /home/usuario/cedia-front; #Make sure your using the full path
 
            index index.html index.htm;
 
@@ -84,7 +84,7 @@ npm run dev
 
            # Serve any static assets with NGINX
            location /_next/static {
-               alias /home/usuario/next-base-frontend/.next/static;
+               alias /home/usuario/cedia-front/.next/static;
                add_header Cache-Control "public, max-age=3600, immutable";
            }
 
