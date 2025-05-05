@@ -11,7 +11,6 @@ import GroupedBarChart from '../../common/components/ui/echarts/barChart/Grouped
 import OppositeBarChart from '../../common/components/ui/echarts/barChart/OppositeBar'
 import IndicatorIconChart from '../../common/components/ui/echarts/iconChart/IndicatorIconChart'
 import DetailedIconChart from '../../common/components/ui/echarts/iconChart/DetailedIconChart'
-import { coloresParaGraficos } from '../../config'
 import GaugeChart from '../../common/components/ui/echarts/gauge/GaugeChart'
 import InformacionGeneral from '../../common/components/ui/tables/InformacionGeneral'
 import LineStackedChart from '../../common/components/ui/echarts/linealChart/LineChart'
@@ -298,14 +297,12 @@ const Sector: NextPage = () => {
             id="vertical-bar-chart"
             titulo="Gráfico de Barras Verticales"
             subTitulo="Comparación de categorías"
-            labelX="Categorías"
             labelY="Valores"
             // datos={datosAgrupados}
             tendencia
             stack
             muestraAgrupada
             // muestra
-            // colores={coloresParaGraficos}
           />
         </Card>
 

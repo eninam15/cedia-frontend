@@ -7,19 +7,19 @@ import {
   datosMuestraAgrupado,
   datosMuestraSimple,
 } from '../datosMuestra/datosMuestraGraficos'
+import { coloresParaGraficos } from '../../../../../config'
 
 interface VerticalBarChartType {
   id: string
   datos?: ChartDataType[]
   titulo?: string
   subTitulo?: string
-  labelX?: string
   labelY?: string
   muestra?: Boolean
   muestraAgrupada?: Boolean
   tendencia?: Boolean
   stack?: Boolean
-  colores?: string[]
+  colores?: Boolean
 }
 
 const VerticalBarChart: FC<VerticalBarChartType> = ({
@@ -27,7 +27,6 @@ const VerticalBarChart: FC<VerticalBarChartType> = ({
   datos,
   titulo,
   subTitulo,
-  labelX,
   tendencia = false,
   muestra = false,
   muestraAgrupada = false,
@@ -139,7 +138,7 @@ const VerticalBarChart: FC<VerticalBarChartType> = ({
               data: serie?.datos?.map((dato, index) => ({
                 value: dato.valor,
                 itemStyle: {
-                  color: colores && colores[index],
+                  color: colores && coloresParaGraficos[index],
                 },
               })),
               showBackground: true,

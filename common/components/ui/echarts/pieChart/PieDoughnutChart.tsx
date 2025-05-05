@@ -94,6 +94,18 @@ const PieDoughnutChart: FC<PieDoughnutChartType> = ({
             name: dato.nombre,
           })),
         },
+        graphic: {
+          type: 'text',
+          left: 'center',
+          top: 'center',
+
+          style: {
+            text: 'Total\n' + suma,
+            fontSize: 20,
+            fontWeight: 'bold',
+            fill: themeMode == 'dark' ? '#FFF' : '#404040',
+          },
+        },
       }
 
   useEffect(() => {
