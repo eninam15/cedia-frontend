@@ -142,6 +142,19 @@ export const FormInputText = <
                         )}
                       </IconButton>
                     </InputAdornment>
+                  ) : type === 'color' ? (
+                    <input
+                      type="color"
+                      value={field.value}
+                      onChange={(color) => field.onChange(color)}
+                      style={{
+                        padding: 0,
+                        maxWidth: '25px',
+                        maxHeight: '25px',
+                        border: 'none',
+                        background: 'transparent',
+                      }}
+                    ></input>
                   ) : undefined,
                 ...InputProps,
               }}
