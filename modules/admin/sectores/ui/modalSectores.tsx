@@ -6,12 +6,10 @@ import { delay, InterpreteMensajes } from '../../../../common/utils'
 import { Constantes } from '../../../../config'
 import { imprimir } from '../../../../common/utils/imprimir'
 import {
-  Box,
   Button,
   DialogActions,
   DialogContent,
   Grid,
-  Typography,
 } from '@mui/material'
 import { FormInputText } from '../../../../common/components/ui/form'
 
@@ -26,18 +24,15 @@ export const VistaModalSector = ({
   accionCorrecta,
   accionCancelar,
 }: ModalSectorType) => {
-  // Flag que indica que hay un proceso en ventana modal cargando visualmente
   const [loadingModal, setLoadingModal] = useState<boolean>(false)
-
   const { Alerta } = useAlerts()
   const { sesionPeticion } = useSession()
-
   const { handleSubmit, control } = useForm<CrearEditarSectorType>({
     defaultValues: {
       id: sector?.id,
-      colorPrimario: sector?.colorPrimario || '#000',
-      colorSecundario: sector?.colorSecundario || '#000',
-      colorTerciario: sector?.colorTerciario || '#000',
+      colorPrimario: sector?.colorPrimario || '#FFFFFF',
+      colorSecundario: sector?.colorSecundario || '#FFFFFF',
+      colorTerciario: sector?.colorTerciario || '#FFFFFF',
       nombre: sector?.nombre || '',
     },
   })
@@ -46,19 +41,18 @@ export const VistaModalSector = ({
     await guardarActualizarSectoresPeticion(data)
   }
 
-  // Función para hacer la petición de guardar o actualizar
   const guardarActualizarSectoresPeticion = async (
     sector: CrearEditarSectorType
   ) => {
     try {
       setLoadingModal(true)
       await delay(500)
-      //console.log('=========', sector)
-      const { id, ...otros } = sector
+      const { id, ...informacion } = sector
       const respuesta = await sesionPeticion({
+        // TODO: Cuando se arregle en la parte de backend cambiar "sector2" a "sector"
         url: `${Constantes.baseUrl}/sector2${id ? `/${id}` : ''}`,
         method: id ? 'patch' : 'post',
-        body: { ...otros },
+        body: { ...informacion },
       })
 
       Alerta({
@@ -80,16 +74,11 @@ export const VistaModalSector = ({
   return (
     <form onSubmit={handleSubmit(guardarActualizarSector)}>
       <DialogContent dividers>
-        <Grid container direction={'column'} justifyContent={'space-evenly'}>
-          <Box height={'5px'} />
-          <Typography sx={{ fontWeight: '600' }} variant={'subtitle2'}>
-            Datos del Sector
-          </Typography>
-          <Box height={'20px'} />
+        <Grid container direction="column" justifyContent="space-evenly">
           <Grid container direction="row" spacing={{ xs: 2, sm: 1, md: 2 }}>
             <Grid item xs={12} sm={12} md={12}>
               <FormInputText
-                id={'nombre'}
+                id="nombre"
                 name="nombre"
                 label="Nombre"
                 control={control}
@@ -102,7 +91,6 @@ export const VistaModalSector = ({
                 }}
               />
             </Grid>
-
             <Grid item xs={12} sm={12} md={4}>
               <FormInputText
                 id="colorPrimario"
@@ -152,13 +140,13 @@ export const VistaModalSector = ({
         }}
       >
         <Button
-          variant={'outlined'}
+          variant="outlined"
           disabled={loadingModal}
           onClick={accionCancelar}
         >
           Cancelar
         </Button>
-        <Button variant={'contained'} disabled={loadingModal} type="submit">
+        <Button variant="contained" disabled={loadingModal} type="submit">
           Guardar
         </Button>
       </DialogActions>
