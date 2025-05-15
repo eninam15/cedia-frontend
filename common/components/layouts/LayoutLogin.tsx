@@ -21,10 +21,14 @@ export const LayoutLogin: FC<PropsWithChildren<Props>> = ({
           <Head>
             <title>{title}</title>
           </Head>
-
-          <NavbarLogin />
-
-          <Box component="main" sx={{ flexGrow: 1, p: 2 }}>
+          
+          <Box
+            component="main"
+            height="100vh"
+            width="100%"
+            sx={{ flexGrow: 1, p: 2 }}
+          >
+            <NavbarLogin />
             <Toolbar />
             {children}
           </Box>
