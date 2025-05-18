@@ -12,7 +12,7 @@ import {
   CustomDialog,
   IconoTooltip,
 } from '../../common/components/ui'
-import { Constantes, estadoSector } from '../../config'
+import { Constantes, EstadoSector } from '../../config'
 import {
   delay,
   InterpreteMensajes,
@@ -33,7 +33,7 @@ const Sectores: NextPage = () => {
   const [errorData, setErrorData] = useState<any>()
   const [modalSector, setModalSector] = useState<boolean>(false)
   const [mostrarAlertaEstadoSector, setMostrarAlertaEstadoSector] =
-    useState(false)
+    useState<boolean>(false)
 
   const [sectorEdicion, setSectorEdicion] = useState<
     SectorCRUDType | undefined | null
@@ -87,7 +87,7 @@ const Sectores: NextPage = () => {
             '&:hover': {
               opacity: 1,
             },
-            position: 'absolute',
+            padding: 2,
           }}
         >
           {sectorData.colorPrimario}
@@ -118,7 +118,7 @@ const Sectores: NextPage = () => {
             '&:hover': {
               opacity: 1,
             },
-            position: 'absolute',
+            padding: 2
           }}
         >
           {sectorData.colorSecundario}
@@ -150,6 +150,7 @@ const Sectores: NextPage = () => {
               opacity: 1,
             },
             position: 'absolute',
+            padding: 2,
           }}
         >
           {sectorData.colorTerciario}
@@ -164,9 +165,9 @@ const Sectores: NextPage = () => {
           titulo={sectorData.estado}
           descripcion={sectorData.estado}
           color={
-            sectorData.estado === estadoSector.ACTIVO
+            sectorData.estado === EstadoSector.ACTIVO
               ? 'success'
-              : sectorData.estado === estadoSector.INACTIVO
+              : sectorData.estado === EstadoSector.INACTIVO
                 ? 'error'
                 : 'info'
           }
@@ -179,15 +180,19 @@ const Sectores: NextPage = () => {
       >
         <CustomSwitch
           id={`cambiarEstadoSector-${sectorData.id}`}
-          titulo={sectorData.estado === estadoSector.ACTIVO ? 'Inactivar' : 'Activar'}
+          titulo={
+            sectorData.estado === EstadoSector.ACTIVO ? 'Inactivar' : 'Activar'
+          }
           accion={() => {
             editarEstadoSectorModal(sectorData)
           }}
-          desactivado={sectorData.estado === 'PENDIENTE'}
-          color={sectorData.estado === estadoSector.ACTIVO ? 'success' : 'error'}
-          marcado={sectorData.estado === estadoSector.ACTIVO}
+          desactivado={sectorData.estado === 'INACTIVO'}
+          color={
+            sectorData.estado === EstadoSector.ACTIVO ? 'success' : 'error'
+          }
+          marcado={sectorData.estado === EstadoSector.ACTIVO}
           name={
-            sectorData.estado === estadoSector.ACTIVO
+            sectorData.estado === EstadoSector.ACTIVO
               ? 'Inactivar Sector'
               : 'Activar Sector'
           }
@@ -255,7 +260,7 @@ const Sectores: NextPage = () => {
     try {
       // TODO: Cuando se arregle en la parte de backend cambiar "sector2" a "sector"
       const url = `${Constantes.baseUrl}/sector2/${sector.id}/${
-        sector.estado === estadoSector.ACTIVO ? 'Inactivacion' : 'Activacion'
+        sector.estado === EstadoSector.ACTIVO ? 'Inactivacion' : 'Activacion'
       }`
       const respuesta = await sesionPeticion({
         url: url,
@@ -313,7 +318,7 @@ const Sectores: NextPage = () => {
         isOpen={mostrarAlertaEstadoSector}
         titulo="Alerta"
         texto={`¿Está seguro de ${
-          sectorEdicion?.estado === estadoSector.ACTIVO
+          sectorEdicion?.estado === EstadoSector.ACTIVO
             ? 'Inactivar'
             : 'Activar'
         } a ${titleCase(sectorEdicion?.nombre ?? '')} ?`}

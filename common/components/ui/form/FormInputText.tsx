@@ -46,6 +46,7 @@ type FormInputTextProps<
   multiline?: boolean
   bgcolor?: string
   labelVariant?: Variant
+  placeholder?: string
 }
 
 export const FormInputText = <
@@ -69,6 +70,7 @@ export const FormInputText = <
   rows = 1,
   multiline = false,
   bgcolor,
+  placeholder = '',
   labelVariant = 'subtitle2',
 }: FormInputTextProps<TFieldValues, TName>) => {
   // Add these variables to your component to track the state
@@ -80,7 +82,11 @@ export const FormInputText = <
       <InputLabel htmlFor={id}>
         <Typography
           variant={labelVariant}
-          sx={{ color: 'text.primary', fontWeight: '500' }}
+          sx={{
+            color: 'text.primary',
+            fontWeight: '500',
+            placeholder: { placeholder },
+          }}
         >
           {label}
         </Typography>
@@ -142,19 +148,26 @@ export const FormInputText = <
                         )}
                       </IconButton>
                     </InputAdornment>
-                  ) : type === 'color' ? (
+                  ) : type === 'colorPicker' ? (
                     <input
                       type="color"
-                      value={field.value}
-                      onChange={(color) => field.onChange(color)}
-                      style={{
-                        padding: 0,
-                        maxWidth: '25px',
-                        maxHeight: '25px',
-                        border: 'none',
-                        background: 'transparent',
+                      value={(() => {
+                        const colorFormateado = `#${(field.value || '').replace(/#/g, '')}`
+                        const esColorHexValido =
+                          /^#([0-9A-F]{3}|[0-9A-F]{6})$/i.test(colorFormateado)
+                        return esColorHexValido ? colorFormateado : '#FFFFFF'
+                      })()}
+                      onChange={(e) => {
+                        const colorSeleccionado = e.target.value.toUpperCase()
+                        field.onChange(colorSeleccionado)
                       }}
-                    ></input>
+                      style={{
+                        width: 120,
+                        height: 30,
+                        border: 'none',
+                        cursor: 'pointer',
+                      }}
+                    />
                   ) : undefined,
                 ...InputProps,
               }}

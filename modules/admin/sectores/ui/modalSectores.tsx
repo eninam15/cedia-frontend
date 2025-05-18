@@ -47,12 +47,12 @@ export const VistaModalSector = ({
     try {
       setLoadingModal(true)
       await delay(500)
-      const { id, ...informacion } = sector
+      const { id, ...datosSector } = sector
       const respuesta = await sesionPeticion({
         // TODO: Cuando se arregle en la parte de backend cambiar "sector2" a "sector"
         url: `${Constantes.baseUrl}/sector2${id ? `/${id}` : ''}`,
         method: id ? 'patch' : 'post',
-        body: { ...informacion },
+        body: { ...datosSector },
       })
 
       Alerta({
@@ -96,9 +96,10 @@ export const VistaModalSector = ({
                 id="colorPrimario"
                 name="colorPrimario"
                 label="Color Primario"
+                placeholder='#FFFFFF'
                 control={control}
                 disabled={loadingModal}
-                type="color"
+                type="colorPicker"
                 rules={{ required: 'Este campo es requerido' }}
               />
             </Grid>
@@ -109,7 +110,7 @@ export const VistaModalSector = ({
                 label="Color Secundario"
                 control={control}
                 disabled={loadingModal}
-                type="color"
+                type="colorPicker"
                 rules={{ required: 'Este campo es requerido' }}
               />
             </Grid>
@@ -120,7 +121,7 @@ export const VistaModalSector = ({
                 label="Color Terciario"
                 control={control}
                 disabled={loadingModal}
-                type="color"
+                type="colorPicker"
                 rules={{ required: 'Este campo es requerido' }}
               />
             </Grid>
