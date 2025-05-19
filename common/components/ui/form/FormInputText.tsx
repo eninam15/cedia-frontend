@@ -46,7 +46,6 @@ type FormInputTextProps<
   multiline?: boolean
   bgcolor?: string
   labelVariant?: Variant
-  placeholder?: string
 }
 
 export const FormInputText = <
@@ -70,7 +69,6 @@ export const FormInputText = <
   rows = 1,
   multiline = false,
   bgcolor,
-  placeholder = '',
   labelVariant = 'subtitle2',
 }: FormInputTextProps<TFieldValues, TName>) => {
   // Add these variables to your component to track the state
@@ -85,7 +83,6 @@ export const FormInputText = <
           sx={{
             color: 'text.primary',
             fontWeight: '500',
-            placeholder: { placeholder },
           }}
         >
           {label}
@@ -151,13 +148,8 @@ export const FormInputText = <
                   ) : type === 'colorPicker' ? (
                     <input
                       type="color"
-                      value={(() => {
-                        const colorFormateado = `#${(field.value || '').replace(/#/g, '')}`
-                        const esColorHexValido =
-                          /^#([0-9A-F]{3}|[0-9A-F]{6})$/i.test(colorFormateado)
-                        return esColorHexValido ? colorFormateado : '#FFFFFF'
-                      })()}
-                      onChange={(e) => {
+                      value= {field.value}
+                      onChange= {(e) => {
                         const colorSeleccionado = e.target.value.toUpperCase()
                         field.onChange(colorSeleccionado)
                       }}

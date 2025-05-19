@@ -24,6 +24,9 @@ import { LayoutUser } from '../../common/components/layouts'
 import { Paginacion } from '../../common/components/ui/datatable/Paginacion'
 import { SectorCRUDType } from '../../modules/admin/sectores/types/sectorCRUDTypes'
 import { VistaModalSector } from '../../modules/admin/sectores/ui/modalSectores'
+import { CustomToggleButton } from '../../common/components/ui/botones/CustomToogleButton'
+import { FiltroSectores } from '../../modules/admin/sectores/ui/FiltroSectores'
+import { ordenFiltrado } from '../../common/components/ui/datatable/utils'
 
 const Sectores: NextPage = () => {
   const [sectoresData, setSectoresData] = useState<SectorCRUDType[]>([])
@@ -35,6 +38,8 @@ const Sectores: NextPage = () => {
   const [mostrarAlertaEstadoSector, setMostrarAlertaEstadoSector] =
     useState<boolean>(false)
 
+  const [filtroSector, setFiltroSector] = useState<string>('')
+  const [mostrarFiltroSectores, setMostrarFiltroSectores] = useState<boolean>(false)
   const [sectorEdicion, setSectorEdicion] = useState<
     SectorCRUDType | undefined | null
   >()
@@ -118,7 +123,7 @@ const Sectores: NextPage = () => {
             '&:hover': {
               opacity: 1,
             },
-            padding: 2
+            padding: 2,
           }}
         >
           {sectorData.colorSecundario}
@@ -212,6 +217,13 @@ const Sectores: NextPage = () => {
   )
 
   const acciones: Array<ReactNode> = [
+    <CustomToggleButton
+      id="accionFiltrarSectorToggle"
+      key="accionFiltrarSectorToggle"
+      icono="search"
+      seleccionado={mostrarFiltroSectores}
+      cambiar={setMostrarFiltroSectores}
+    />,
     <IconoTooltip
       id="actualizarSector"
       titulo="Actualizar"
@@ -243,6 +255,12 @@ const Sectores: NextPage = () => {
         params: {
           pagina: pagina,
           limite: limite,
+          ...(!filtroSector.length ? {} : { nombre: filtroSector }),
+          ...(ordenFiltrado(ordenCriterios).length == 0
+            ? {}
+            : {
+                orden: ordenFiltrado(ordenCriterios).join(','),
+              }),
         },
       })
       setSectoresData(respuesta.datos?.filas)
@@ -306,11 +324,18 @@ const Sectores: NextPage = () => {
     await delay(500)
     setSectorEdicion(null)
   }
-
   useEffect(() => {
     obtenerSectoresPeticion()
+      .catch(() => {})
+      .finally(() => {})
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [])
+  }, [pagina, limite, JSON.stringify(ordenCriterios), filtroSector])
+
+  useEffect(() => {
+    if (!mostrarFiltroSectores) {
+      setFiltroSector('')
+    }
+  }, [mostrarFiltroSectores])
 
   return (
     <>
@@ -353,6 +378,19 @@ const Sectores: NextPage = () => {
           columnas={ordenCriterios}
           cambioOrdenCriterios={setOrdenCriterios}
           contenidoTabla={contenidoTabla}
+          filtros={
+            mostrarFiltroSectores && (
+              <FiltroSectores
+                filtroSector={filtroSector}
+                accionCorrecta={(filtros) => {
+                  setPagina(1)
+                  setLimite(10)
+                  setFiltroSector(filtros.sector)
+                }}
+                accionCerrar={() => {}}
+              />
+            )
+          }
           paginacion={
             <Paginacion
               pagina={pagina}

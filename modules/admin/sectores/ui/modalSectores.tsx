@@ -5,12 +5,7 @@ import { useForm } from 'react-hook-form'
 import { delay, InterpreteMensajes } from '../../../../common/utils'
 import { Constantes } from '../../../../config'
 import { imprimir } from '../../../../common/utils/imprimir'
-import {
-  Button,
-  DialogActions,
-  DialogContent,
-  Grid,
-} from '@mui/material'
+import { Button, DialogActions, DialogContent, Grid } from '@mui/material'
 import { FormInputText } from '../../../../common/components/ui/form'
 
 export interface ModalSectorType {
@@ -96,11 +91,21 @@ export const VistaModalSector = ({
                 id="colorPrimario"
                 name="colorPrimario"
                 label="Color Primario"
-                placeholder='#FFFFFF'
                 control={control}
                 disabled={loadingModal}
                 type="colorPicker"
-                rules={{ required: 'Este campo es requerido' }}
+                rules={{
+                  required: 'Este campo es requerido',
+                  validate: (value) => {
+                    if (value) {
+                      const isHexColor = /^#([0-9A-Fa-f]{6})$/
+                      return (
+                        isHexColor.test(value) ||
+                        'Debe ser un color hexadecimal válido ej: "#FFFFFF"'
+                      )
+                    }
+                  },
+                }}
               />
             </Grid>
             <Grid item xs={12} sm={12} md={4}>
@@ -111,7 +116,18 @@ export const VistaModalSector = ({
                 control={control}
                 disabled={loadingModal}
                 type="colorPicker"
-                rules={{ required: 'Este campo es requerido' }}
+                rules={{
+                  required: 'Este campo es requerido',
+                  validate: (value) => {
+                    if (value) {
+                      const isHexColor = /^#([0-9A-Fa-f]{6})$/
+                      return (
+                        isHexColor.test(value) ||
+                        'Debe ser un color hexadecimal válido ej: "#FFFFFF"'
+                      )
+                    }
+                  },
+                }}
               />
             </Grid>
             <Grid item xs={12} sm={12} md={4}>
@@ -122,7 +138,18 @@ export const VistaModalSector = ({
                 control={control}
                 disabled={loadingModal}
                 type="colorPicker"
-                rules={{ required: 'Este campo es requerido' }}
+                rules={{
+                  required: 'Este campo es requerido',
+                  validate: (value) => {
+                    if (value) {
+                      const isHexColor = /^#([0-9A-Fa-f]{6})$/
+                      return (
+                        isHexColor.test(value) ||
+                        'Debe ser un color hexadecimal válido ej: "#FFFFFF"'
+                      )
+                    }
+                  },
+                }}
               />
             </Grid>
           </Grid>
