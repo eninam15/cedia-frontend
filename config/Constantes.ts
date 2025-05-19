@@ -31,3 +31,8 @@ export const coloresParaGraficos = [
   '#9fe6b8',
   '#67e0e3',
 ]
+
+export const EstadoSector = {
+  ACTIVO: 'ACTIVO',
+  INACTIVO: 'INACTIVO',
+};
