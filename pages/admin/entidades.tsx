@@ -6,6 +6,7 @@ import { CasbinTypes } from '../../common/types'
 import { usePathname } from 'next/navigation'
 import {
   Button,
+  Collapse,
   Stack,
   Typography,
   useMediaQuery,
@@ -40,6 +41,7 @@ import {
   NivelType,
 } from '../../modules/admin/entidades/types/entidadesCRUDTypes'
 import { ModalEntidad } from '../../modules/admin/entidades/ui/ModalEntidad'
+import { FiltroEntidades } from '../../modules/admin/entidades/ui/FiltroEntidades'
 
 const Entidades: NextPage = () => {
   const [entidadData, setEntidadData] = useState<EntidadCRUDType[]>([])
@@ -51,13 +53,13 @@ const Entidades: NextPage = () => {
   const [loading, setLoading] = useState<boolean>(true)
   const { Alerta } = useAlerts()
   const [errorData, setErrorData] = useState<any>()
-  const [modalEntidad, setModalEntidad] = useState(false)
+  const [modalEntidad, setModalEntidad] = useState<boolean>(false)
 
   const [mostrarAlertaEstadoEntidad, setMostrarAlertaEstadoEntidad] =
-    useState(false)
+    useState<boolean>(false)
 
   const [mostrarAlertaEliminarEntidad, setMostrarAlertaEliminarEntidad] =
-    useState(false)
+    useState<boolean>(false)
 
   const [entidadEdicion, setEntidadEdicion] = useState<
     EntidadCRUDType | undefined | null
@@ -67,14 +69,18 @@ const Entidades: NextPage = () => {
   const [pagina, setPagina] = useState<number>(1)
   const [total, setTotal] = useState<number>(0)
 
-  const [filtroEntidad, setFiltroEntidad] = useState<string>('')
+  const [filtroCodigoMefp, setFiltroCodigoMefp] = useState<string>('')
+  const [filtroNombre, setFiltroNombre] = useState<string>('')
+  const [filtroNivel, setFiltroNivel] = useState<Array<string>>([])
+  const [filtroDepartamento, setFiltroDepartamento] = useState<Array<string>>(
+    []
+  )
 
   const [mostrarFiltroEntidad, setMostrarFiltroEntidad] =
     useState<boolean>(false)
 
-  // Proveedor de la sesión
   const { sesionPeticion } = useSession()
-  const { permisoUsuario } = useAuth()
+  const { permisoUsuario, estaAutenticado } = useAuth()
 
   const [, setPermisos] = useState<CasbinTypes>({
     read: false,
@@ -234,13 +240,15 @@ const Entidades: NextPage = () => {
   const obtenerEntidadPeticion = async () => {
     try {
       setLoading(true)
-
       const respuesta = await sesionPeticion({
         url: `${Constantes.baseUrl}/entidad2`,
         params: {
           pagina: pagina,
           limite: limite,
-          ...(filtroEntidad.length == 0 ? {} : { filtro: filtroEntidad }),
+          ...(filtroCodigoMefp.length == 0 ? {} : { codigoMefp: filtroCodigoMefp }),
+          ...(filtroNombre.length == 0 ? {} : { nombre: filtroCodigoMefp }),
+          ...(filtroNivel.length == 0 ? {} : { niveles: filtroNivel.join(',') }),
+          ...(filtroDepartamento.length == 0 ? {} : { departamentos: filtroDepartamento.join(',') }),
           ...(ordenFiltrado(ordenCriterios).length == 0
             ? {}
             : {
@@ -260,10 +268,8 @@ const Entidades: NextPage = () => {
     }
   }
 
-  /// cambiar el estado de entidad
   const cambiarEstadoEntidadPeticion = async (entidad: EntidadCRUDType) => {
     try {
-      //setLoading(true)
       const respuesta = await sesionPeticion({
         url: `${Constantes.baseUrl}/entidad/${entidad.id}/${
           entidad.estado == 'ACTIVO' ? 'inactivacion' : 'activacion'
@@ -284,10 +290,8 @@ const Entidades: NextPage = () => {
     }
   }
 
-  /// Elimina una entidad
   const eliminarEntidadPeticion = async (entidad: EntidadCRUDType) => {
     try {
-      //setLoading(true)
       const respuesta = await sesionPeticion({
         url: `${Constantes.baseUrl}/entidad/${entidad.id}/eliminar`,
         method: 'patch',
@@ -306,7 +310,6 @@ const Entidades: NextPage = () => {
     }
   }
 
-  /// Petición para obtener las categorias
   const obtenerDepartamentosPeticion = async () => {
     try {
       setLoading(true)
@@ -324,7 +327,7 @@ const Entidades: NextPage = () => {
       setLoading(false)
     }
   }
-  /// Petición para obtener el nivel de gobierno
+
   const obtenerNivelesGobiernoPeticion = async () => {
     try {
       setLoading(true)
@@ -397,7 +400,6 @@ const Entidades: NextPage = () => {
     setEntidadEdicion(null)
   }
 
-  /// Método que define permisos por rol desde la sesión
   const definirPermisos = async () => {
     setPermisos(await permisoUsuario(pathname))
   }
@@ -409,24 +411,45 @@ const Entidades: NextPage = () => {
   }, [])
 
   useEffect(() => {
-    Promise.all([
-      obtenerDepartamentosPeticion(),
-      obtenerNivelesGobiernoPeticion(),
-      // obtenerTipoEntidadPeticion(),
-    ])
-      .then(() => {
-        obtenerEntidadPeticion()
-          .catch(() => {})
-          .finally(() => {})
-      })
-      .catch(() => {})
-      .finally(() => {})
+    if (estaAutenticado) {
+      Promise.all([
+        obtenerDepartamentosPeticion(),
+        obtenerNivelesGobiernoPeticion(),
+      ])
+        .then(() => {})
+        .catch(() => {})
+        .finally(() => {})
+    }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [pagina, limite, JSON.stringify(ordenCriterios), filtroEntidad])
+  }, [estaAutenticado])
+
+  useEffect(() => {
+    if (estaAutenticado) {
+      obtenerEntidadPeticion()
+        .catch(() => {})
+        .finally(() => {})
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [
+    pagina,
+    limite,
+    filtroCodigoMefp,
+    filtroNombre,
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    JSON.stringify(ordenCriterios),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    JSON.stringify(filtroNivel),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    JSON.stringify(filtroDepartamento),
+    estaAutenticado,
+  ])
 
   useEffect(() => {
     if (!mostrarFiltroEntidad) {
-      setFiltroEntidad('')
+      setFiltroCodigoMefp('')
+      setFiltroNombre('')
+      setFiltroNivel([])
+      setFiltroDepartamento([])
     }
   }, [mostrarFiltroEntidad])
 
@@ -481,8 +504,7 @@ const Entidades: NextPage = () => {
           accionCancelar={cerrarModalEntidad}
         />
       </CustomDialog>
-
-      <LayoutUser title={`Usuarios - ${siteName()}`}>
+      <LayoutUser title={`Entidades - ${siteName()}`}>
         <CustomDataTable
           titulo="Entidades"
           error={!!errorData}
@@ -491,19 +513,26 @@ const Entidades: NextPage = () => {
           columnas={ordenCriterios}
           cambioOrdenCriterios={setOrdenCriterios}
           contenidoTabla={contenidoTabla}
-          /* filtros={
-          mostrarFiltroEntidad && (
-            <FiltroEntidad
-              filtroCodigo={filtroEntidad}
-              accionCorrecta={(filtros) => {
-                setPagina(1)
-                setLimite(10)
-                setFiltroEntidad(filtros.codigoEntidad)
-              }}
-              accionCerrar={() => {}}
-            />
-          )
-        } */
+          filtros={
+            <Collapse in={mostrarFiltroEntidad} unmountOnExit>
+              <FiltroEntidades
+                nivelesDisponibles={nivelesData}
+                departamentosDisponibles={departamentosData}
+                filtroCodigoMefp={filtroCodigoMefp}
+                filtroNombre={filtroNombre}
+                filtroNivel={filtroNivel}
+                filtroDepartamento={filtroDepartamento}
+                accionCorrecta={(filtros) => {
+                  setPagina(1)
+                  setLimite(10)
+                  setFiltroCodigoMefp(filtros.codigoMefp)
+                  setFiltroNombre(filtros.nombre)
+                  setFiltroNivel(filtros.codigoNivel)
+                  setFiltroDepartamento(filtros.codigoDepartamento)
+                }}
+              />
+            </Collapse>
+          }
           paginacion={
             <Paginacion
               pagina={pagina}
