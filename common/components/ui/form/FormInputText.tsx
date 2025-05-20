@@ -80,7 +80,10 @@ export const FormInputText = <
       <InputLabel htmlFor={id}>
         <Typography
           variant={labelVariant}
-          sx={{ color: 'text.primary', fontWeight: '500' }}
+          sx={{
+            color: 'text.primary',
+            fontWeight: '500',
+          }}
         >
           {label}
         </Typography>
@@ -142,6 +145,21 @@ export const FormInputText = <
                         )}
                       </IconButton>
                     </InputAdornment>
+                  ) : type === 'colorPicker' ? (
+                    <input
+                      type="color"
+                      value= {field.value}
+                      onChange= {(e) => {
+                        const colorSeleccionado = e.target.value.toUpperCase()
+                        field.onChange(colorSeleccionado)
+                      }}
+                      style={{
+                        width: 120,
+                        height: 30,
+                        border: 'none',
+                        cursor: 'pointer',
+                      }}
+                    />
                   ) : undefined,
                 ...InputProps,
               }}
