@@ -46,53 +46,53 @@ const Index: NextPage = () => {
   return (
     <LayoutLogin title={siteName()}>
       <Box
-        display= "flex"
-        flexDirection= {pequenio ? 'column' : 'row'}
-        width= "100%"
-        height= "85vh"
-        justifyContent= {pequenio ? 'center' : 'space-between'}
-        alignItems= "center"
+        display="flex"
+        flexDirection={pequenio ? 'column' : 'row'}
+        width="100%"
+        height="85vh"
+        justifyContent={pequenio ? 'center' : 'space-between'}
+        alignItems="center"
       >
-        <Box width= {pequenio ? '100%' : '50%'}>
+        <Box width={pequenio ? '100%' : '50%'}>
           <Box
-            display= "flex"
-            justifyContent= "center"
-            minHeight= {pequenio ? '25vh' : '80vh'}
-            padding= {pequenio ? '1em' : '0em'}
+            display="flex"
+            justifyContent="center"
+            minHeight={pequenio ? '25vh' : '80vh'}
+            padding={pequenio ? '1rem' : '0rem'}
             sx={{
-              textShadow: '4px 4px 3px rgba(0,0,0,0.6)',
+              textShadow: '6px 2px 4px rgba(0,0,0,0.6)',
             }}
           >
             <Box
-              display= "flex"
-              flexDirection= "column"
-              justifyContent= "center"
-              alignItems= {pequenio ? 'center' : 'flex-start'}
-              paddingLeft = {pequenio ? '0rem' : '3em'}
+              display="flex"
+              flexDirection="column"
+              justifyContent="center"
+              alignItems={pequenio ? 'center' : 'flex-start'}
+              paddingLeft={pequenio ? '0rem' : '3rem'}
             >
               <Typography
-                variant= "h2"
-                component= "h1"
-                fontWeight= "1000"
-                color= "primary"
+                variant="h2"
+                component="h1"
+                fontWeight="1000"
+                color="primary"
               >
                 CEDIA
               </Typography>
               <Typography
-                variant= "h4"
-                component= "h2"
-                fontWeight= "1000"
-                // TODO: Configurar paleta de colores cuando se tenga la gama de colores para el cedia
-                color= "white"
+                variant="h4"
+                component="h2"
+                fontWeight="1000"
+                color="white"
                 textAlign={pequenio ? 'center' : 'left'}
               >
                 Centro de{' '}
-                <Box
+                <Typography
                   component="span"
+                  variant="h4"
                   sx={{ color: 'primary.main', fontWeight: '1000' }}
                 >
                   Datos Autonómicos
-                </Box>
+                </Typography>
               </Typography>
             </Box>
           </Box>

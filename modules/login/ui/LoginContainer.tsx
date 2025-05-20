@@ -31,8 +31,8 @@ const LoginContainer = () => {
     <Card
       sx={{
         maxWidth: { xs: '95%', sm: 400 },
-        width: '22em',
-        height: '24em',
+        width: '22rem',
+        height: '24rem',
         borderRadius: 6,
         p: 1,
         boxShadow: '14px 14px 31px -6px rgba(0,0,0,0.65)',
@@ -62,26 +62,26 @@ const LoginContainer = () => {
           </Typography>
 
           <FormInputText
-            id={'usuario'}
+            id="usuario"
             control={control}
             name="usuario"
             label="Usuario"
-            size={'medium'}
-            variant = {"standard"}
-            labelVariant={'subtitle1'}
+            size="medium"
+            variant="standard"
+            labelVariant="subtitle1"
             disabled={progresoLogin}
             rules={{ required: 'Este campo es requerido' }}
           />
           <Box sx={{ mt: 1, mb: 1 }}></Box>
           <FormInputText
-            id={'contrasena'}
+            id="contrasena"
             control={control}
             name="contrasena"
             label="Contraseña"
-            size={'medium'}
-            variant = {"standard"}
-            labelVariant={'subtitle1'}
-            type={'password'}
+            size="medium"
+            variant="standard"
+            labelVariant="subtitle1"
+            type="password"
             disabled={progresoLogin}
             rules={{
               required: 'Este campo es requerido',
@@ -104,15 +104,15 @@ const LoginContainer = () => {
                 })
                 ocultarFullScreen()
               }}
-              size={'small'}
-              variant={'text'}
+              size="small"
+              variant="text"
               disabled={progresoLogin}
               color="secondary"
               sx={{
                 fontStyle: 'italic',
               }}
             >
-              <Typography fontSize={'small'} sx={{ fontWeight: '600' }}>
+              <Typography fontSize="small" sx={{ fontWeight: '600' }}>
                 ¿Olvidaste tu contraseña?
               </Typography>
             </Button>
