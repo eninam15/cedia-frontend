@@ -2,7 +2,7 @@ import { useForm } from 'react-hook-form'
 import { FormInputDropdown } from '../common/components/ui/form'
 import { Grid, Box } from '@mui/material'
 import { FormInputAutocomplete } from '../common/components/ui/form/FormInputAutocomplete'
-import { useEffect } from 'react'
+import { useEffect, useState } from 'react'
 
 export interface NivelType {
   id: string
@@ -34,38 +34,26 @@ export interface FiltroType {
 }
 
 export interface FiltroSectorType {
-  defectoCodigoMefp: string
-  defectoCogigoNivel: string
-  defectoCodigoFicha: string
-  nivelesDisponibles: NivelType[]
-  entidadesPorNivelDisponibles: CategoriaNivelType[]
-  fichasDisponibles: FichaType[]
+  nivelesDisponibles: any[]
+  fichasDisponibles?: FichaType[]
 }
 
 const Sector = ({
-  //  defectoCodigoMefp,
-  defectoCogigoNivel,
-  defectoCodigoFicha,
   nivelesDisponibles,
-  entidadesPorNivelDisponibles,
   fichasDisponibles,
 }: FiltroSectorType) => {
-  const { control, watch } = useForm<FiltroType>({
+  const [entidades, setEntidades] = useState<any[]>([])
+
+  const { control, watch, getValues } = useForm<FiltroType>({
     defaultValues: {
       codigoMefp: { key: '', value: '', label: '' },
-      codigoNivel: defectoCogigoNivel,
-      codigoFicha: defectoCodigoFicha,
     },
   })
 
   const filtroCodigoMefpWatch = watch('codigoMefp')
   const filtroCodigoNivelWatch: string = watch('codigoNivel')
   const filtroCodigoFichaWatch: string = watch('codigoFicha')
-  /*
-  const debounced = useDebouncedCallback((filtros: FiltroType) => {
-    accionCorrecta(filtros)
-  }, 1000)
-  */
+
   const haciendoPeticion = (
     filtroCodigoMefpWatch: string,
     filtroCodigoNivelWatch: string,
@@ -90,30 +78,40 @@ const Sector = ({
     )
   }, [filtroCodigoMefpWatch, filtroCodigoNivelWatch, filtroCodigoFichaWatch])
 
+  useEffect
+
+  useEffect(() => {
+    const entidadesEncontradas = Object.values(nivelesDisponibles).find((nivel) => nivel.codigo === getValues('codigoNivel'))
+    if (entidadesEncontradas) {
+      setEntidades(entidadesEncontradas?.entidades)
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [getValues('codigoNivel')])
+
   return (
     <>
-      <Box sx={{ p: 2 }}>
+      <Box sx={{ padding: 2 }}>
         <Grid container spacing={2}>
-          <Grid item xs={11} sm={4} md={4}>
+          <Grid item xs={10} sm={4} md={3}>
             <FormInputDropdown
               id="codigoNivel"
               name="codigoNivel"
               label="Nivel de Gobierno"
               control={control}
-              options={nivelesDisponibles.map((nivel) => ({
-                key: nivel.id,
+              options={Object.values(nivelesDisponibles).map((nivel: any) => ({
+                key: nivel.codigo,
                 value: nivel.codigo,
                 label: nivel.nombre,
               }))}
             />
           </Grid>
-          <Grid item xs={11} sm={4} md={4}>
+          <Grid item xs={10} sm={4} md={3}>
             <FormInputAutocomplete
               id="codigoMefp"
               name="codigoMefp"
               label="Gobierno Autonomo"
               control={control}
-              options={entidadesPorNivelDisponibles.map((entidad) => ({
+              options={entidades.map((entidad) => ({
                 key: entidad.id,
                 value: entidad.codigoMefp,
                 label: `${entidad.codigoMefp} - ${entidad.nombre}`,
@@ -125,17 +123,17 @@ const Sector = ({
               }
             />
           </Grid>
-          <Grid item xs={11} sm={4} md={4}>
+          <Grid item xs={10} sm={4} md={3}>
             <FormInputDropdown
               id="codigoFicha"
               name="codigoFicha"
               label="Fichas"
               control={control}
-              options={fichasDisponibles.map((ficha) => ({
+              options={(fichasDisponibles!.map((ficha) => ({
                 key: ficha.id,
                 value: ficha.id,
                 label: ficha.nombreFicha,
-              }))}
+              })))}
             />
           </Grid>
           <Grid item xs={11} sm={4} md={4}>
