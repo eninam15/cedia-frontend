@@ -1,0 +1,96 @@
+import { useForm } from 'react-hook-form'
+import { FormInputDropdown } from '../../../common/components/ui/form'
+import { Grid, Box } from '@mui/material'
+import { FormInputAutocomplete } from '../../../common/components/ui/form/FormInputAutocomplete'
+import { useEffect, useState } from 'react'
+import { EntidadType, SectorType, FiltroType, PeticionNivelType } from '../types/sectorTypes'
+
+export interface FiltroSectorType {
+  nivelesDisponibles: PeticionNivelType
+  sectoresDisponibles: SectorType[]
+  accionCorrecta: (id: string) => void
+}
+
+const Sector = ({
+  nivelesDisponibles,
+  sectoresDisponibles,
+  accionCorrecta,
+}: FiltroSectorType) => {
+
+  const [entidades, setEntidades] = useState<EntidadType[]>([])
+
+  const { control, watch, getValues } = useForm<FiltroType>({
+    defaultValues: {
+      codigoMefp: null!,
+    },
+  })
+
+  useEffect(() => {
+    const entidadesEncontradas = Object.values(nivelesDisponibles).find((nivel) => nivel.codigo === getValues('codigoNivel'))
+    if (entidadesEncontradas) {
+      setEntidades(entidadesEncontradas?.entidades)
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [watch('codigoNivel')])
+
+  useEffect(() => {
+    if (getValues('codigoMefp') && Object.keys(getValues('codigoMefp')).length && getValues('codigoSector')) {
+      accionCorrecta(getValues('codigoSector'))
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [watch('codigoSector'), watch('codigoMefp')])
+
+  return (
+    <>
+      <Box sx={{ padding: 2, display: 'flex', justifyContent: 'flex-start', alignItems: 'center'}}>
+        <Grid container spacing={2} justifyContent='center' >
+          <Grid item xs={11} sm={4} md={3}>
+            <FormInputDropdown
+              id="codigoNivel"
+              name="codigoNivel"
+              label="Nivel de Gobierno"
+              control={control}
+              options={Object.values(nivelesDisponibles).map((nivel) => ({
+                key: nivel.codigo,
+                value: nivel.codigo,
+                label: nivel.nombre,
+              }))}
+            />
+          </Grid>
+          <Grid item xs={11} sm={4} md={3}>
+            <FormInputAutocomplete
+              id="codigoMefp"
+              name="codigoMefp"
+              label="Gobierno Autonomo"
+              control={control}
+              options={entidades.map((entidad) => ({
+                key: entidad.id,
+                value: entidad.codigoMefp,
+                label: `${entidad.codigoMefp} - ${entidad.nombre}`,
+              }))}
+              getOptionLabel={(opcion) => opcion.label}
+              renderOption={(opcion) => <>{opcion.label}</>}
+              disabled={!getValues('codigoNivel')}
+              isOptionEqualToValue={(opcion, valor) => opcion.value === valor.value}
+            />
+          </Grid>
+          <Grid item xs={11} sm={4} md={3}>
+            <FormInputDropdown
+              id="codigoSector"
+              name="codigoSector"
+              label="Fichas"
+              control={control}
+              options={((sectoresDisponibles).map((ficha) => ({
+                key: ficha.id,
+                value: ficha.id,
+                label: ficha.nombre,
+              })))}
+            />
+          </Grid>
+        </Grid>
+      </Box>
+    </>
+  )
+}
+
+export default Sector
