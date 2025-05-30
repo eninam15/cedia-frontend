@@ -1,43 +1,53 @@
-import { useEffect, useState } from "react";
-import { PeticionNivelType, SectorType } from "../types/sectorTypes";
-import { useAlerts } from "../../../common/hooks";
-import { Servicios } from "../../../common/services";
-import { Constantes } from "../../../config";
-import { imprimir } from "../../../common/utils/imprimir";
-import { InterpreteMensajes } from "../../../common/utils";
-import Sector from "./filtroSector";
-import { Box, Grid, Paper, Typography } from "@mui/material";
-import { CustomSwitch } from "../../../common/components/ui/botones/CustomSwitch";
+import { useEffect, useState } from "react"
+import { PeticionNivelType, SectorType } from "../types/sectorTypes"
+import { useAlerts } from "../../../common/hooks"
+import { Servicios } from "../../../common/services"
+import { Constantes } from "../../../config"
+import { imprimir } from "../../../common/utils/imprimir"
+import { InterpreteMensajes } from "../../../common/utils"
+import Sector from "./filtroSector"
+import { Box, Grid, Paper, Typography } from "@mui/material"
+import { CustomSwitch } from "../../../common/components/ui/botones/CustomSwitch"
+
+export interface DiccinarioComponente {
+    [key: string]: JSX.Element
+}
 
 const DatosSectoriales = () => {
-
     const [datosEntidades, setDatosEntidades] = useState<PeticionNivelType>()
-
     const [datosSectores, setDatosSectores] = useState<SectorType[]>([])
-
     const [sectorSeleccionado, setSectorSeleccionado] = useState<SectorType>()
-
-    const [estadoSwitches, setEstadoSwitches] = useState<{ [key: string]: boolean }>({});
-
-
+    const [estadoSwitches, setEstadoSwitches] = useState<{ [key: string]: boolean }>({})
     const { Alerta } = useAlerts()
-
-    const controlEstadoSwitches = (id: string) => {
-        const estaActivo = estadoSwitches[id] === true;
-        const activos = Object.values(estadoSwitches).filter((estado) => estado === true).length;
-        if (!estaActivo && activos >= 4) {
-            Alerta({ mensaje: 'Solo se puede activar hasta 4 variables', variant: 'warning' })
-            return
-        }
-        setEstadoSwitches({
-            ...estadoSwitches,
-            [id]: !estaActivo,
-        })
-    }
 
     const seleccionarSector = (id: string) => {
         setSectorSeleccionado(datosSectores.find((sector) => sector.id === id))
         setEstadoSwitches({})
+    }
+    const inicioEstadoSwitches = () => {
+        const nuevoEstadoSwitches: { [key: string]: boolean } = {}
+        sectorSeleccionado?.subsectores.map((subsector) => {
+            subsector.variables.map((variable) => {
+                if (Object.keys(nuevoEstadoSwitches).length < 4) {
+                    nuevoEstadoSwitches[variable.nombre] = true
+                } else {
+                    nuevoEstadoSwitches[variable.nombre] = false
+                }
+            })
+        })
+        setEstadoSwitches(nuevoEstadoSwitches)
+    }
+    const controlEstadoSwitches = (id: string) => {
+        const estaActivo = estadoSwitches[id] === true
+        const activos = Object.values(estadoSwitches).filter((estado) => estado === true).length
+        if (!estaActivo && activos >= 4) {
+            Alerta({ mensaje: 'Solo se puede activar hasta 4 variables', variant: 'warning' })
+            return
+        }
+        setEstadoSwitches(prevEstado => ({
+            ...prevEstado,
+            [id]: !estaActivo
+        }))
     }
     const obtenerEntidadesPeticion = async () => {
         try {
@@ -68,6 +78,11 @@ const DatosSectoriales = () => {
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [])
 
+    useEffect(() => {
+        inicioEstadoSwitches()
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [sectorSeleccionado])
+
     return <>
         {datosEntidades && <Sector
             nivelesDisponibles={datosEntidades}
@@ -76,7 +91,7 @@ const DatosSectoriales = () => {
         />}
         <Box sx={{ display: 'flex', justifyContent: 'center' }}>
             {sectorSeleccionado && <Grid container justifyContent='space-between'>
-                <Paper elevation={10} sx={{ padding: 2 }} >
+                <Paper elevation={10} sx={{ padding: 2, overflowY: 'auto' }} >
                     {sectorSeleccionado.subsectores.map((subsectorData, indexSubsector) => {
                         return (
                             <>
@@ -98,16 +113,17 @@ const DatosSectoriales = () => {
                                             {variable.nombre}
                                         </Typography>
                                         <CustomSwitch
-                                            id={`id`}
+                                            id='id'
                                             titulo=''
+                                            marcado={estadoSwitches[variable.nombre] ? true : false}
                                             accion={() => controlEstadoSwitches(variable.nombre)}
                                             name='boton'
                                             color='success'
-                                            marcado={estadoSwitches[variable.nombre] ? true : false} />
+                                        />
                                     </Box>
                                 ))}
                             </>
-                        );
+                        )
                     })}
                 </Paper>
             </Grid>}
