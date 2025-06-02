@@ -78,7 +78,7 @@ const Sector = ({
             <FormInputDropdown
               id="codigoSector"
               name="codigoSector"
-              label="Fichas"
+              label="Sectores"
               control={control}
               options={((sectoresDisponibles).map((ficha) => ({
                 key: ficha.id,
