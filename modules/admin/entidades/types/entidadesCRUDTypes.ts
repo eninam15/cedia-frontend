@@ -12,6 +12,13 @@ export interface EntidadCRUDType {
   estado: string
 }
 
+export interface EntidadCoordenadasType {
+  id: string
+  nombre: string
+  codigoMefp: string
+  coordenadasGeograficas: Array<[number, number]>
+}
+
 export interface CrearEditarEntidadType {
   id?: string
   codigoMefp: string
@@ -36,3 +43,16 @@ export interface DepartamentoType {
   nombre: string
 }
 
+export interface NivelGobiernoAutonomoData {
+  codigo: string
+  nombre: string
+  entidades: EntidadCoordenadasType[]
+  nivel: NivelType
+}
+export interface mapaGobiernoAutonomoType {
+  GAD: NivelGobiernoAutonomoData
+  GAM: NivelGobiernoAutonomoData
+  GAR: NivelGobiernoAutonomoData
+  GAIOC: NivelGobiernoAutonomoData
+  [key: string]: NivelGobiernoAutonomoData
+}
