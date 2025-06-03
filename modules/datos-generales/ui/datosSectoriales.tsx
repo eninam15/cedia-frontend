@@ -5,13 +5,10 @@ import { Servicios } from "../../../common/services"
 import { Constantes } from "../../../config"
 import { imprimir } from "../../../common/utils/imprimir"
 import { InterpreteMensajes } from "../../../common/utils"
-import Sector from "./filtroSector"
+import FiltroSector from "./filtroSector"
 import { Box, Grid, Paper, Typography } from "@mui/material"
 import { CustomSwitch } from "../../../common/components/ui/botones/CustomSwitch"
 
-export interface DiccinarioComponente {
-    [key: string]: JSX.Element
-}
 
 const DatosSectoriales = () => {
     const [datosEntidades, setDatosEntidades] = useState<PeticionNivelType>()
@@ -24,31 +21,7 @@ const DatosSectoriales = () => {
         setSectorSeleccionado(datosSectores.find((sector) => sector.id === id))
         setEstadoSwitches({})
     }
-    const inicioEstadoSwitches = () => {
-        const nuevoEstadoSwitches: { [key: string]: boolean } = {}
-        sectorSeleccionado?.subsectores.map((subsector) => {
-            subsector.variables.map((variable) => {
-                if (Object.keys(nuevoEstadoSwitches).length < 4) {
-                    nuevoEstadoSwitches[variable.nombre] = true
-                } else {
-                    nuevoEstadoSwitches[variable.nombre] = false
-                }
-            })
-        })
-        setEstadoSwitches(nuevoEstadoSwitches)
-    }
-    const controlEstadoSwitches = (id: string) => {
-        const estaActivo = estadoSwitches[id] === true
-        const activos = Object.values(estadoSwitches).filter((estado) => estado === true).length
-        if (!estaActivo && activos >= 4) {
-            Alerta({ mensaje: 'Solo se puede activar hasta 4 variables', variant: 'warning' })
-            return
-        }
-        setEstadoSwitches(prevEstado => ({
-            ...prevEstado,
-            [id]: !estaActivo
-        }))
-    }
+
     const obtenerEntidadesPeticion = async () => {
         try {
             const respuesta = await Servicios.get({
@@ -67,9 +40,33 @@ const DatosSectoriales = () => {
             })
             setDatosSectores(respuesta.datos)
         } catch (e) {
-            imprimir('Erroe al obtner sectores', e)
+            imprimir('Error al obtner sectores', e)
             Alerta({ mensaje: `${InterpreteMensajes(e)}`, variant: 'error' })
         }
+    }
+    const inicioEstadoSwitches = () => {
+        const inicioEstadoSwitches: { [key: string]: boolean } = {}
+        let activados = 0
+        sectorSeleccionado?.subsectores.forEach((subsector) => {
+            subsector.variables.forEach((variable) => {
+                const seActiva = activados < 4
+                inicioEstadoSwitches[variable.nombre] = seActiva
+                if (seActiva) activados++
+            })
+        })
+        setEstadoSwitches(inicioEstadoSwitches)
+    }
+    const controlEstadoSwitches = (id: string) => {
+        const estaActivo = estadoSwitches[id] === true
+        const activos = Object.values(estadoSwitches).filter((estado) => estado === true).length
+        if (!estaActivo && activos >= 4) {
+            Alerta({ mensaje: 'Solo se puede activar hasta 4 variables', variant: 'warning' })
+            return
+        }
+        setEstadoSwitches(prevEstado => ({
+            ...prevEstado,
+            [id]: !estaActivo
+        }))
     }
 
     useEffect(() => {
@@ -77,14 +74,13 @@ const DatosSectoriales = () => {
         obtenerSectoresPeticion().then()
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [])
-
     useEffect(() => {
         inicioEstadoSwitches()
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+        // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [sectorSeleccionado])
 
     return <>
-        {datosEntidades && <Sector
+        {datosEntidades && <FiltroSector
             nivelesDisponibles={datosEntidades}
             sectoresDisponibles={datosSectores}
             accionCorrecta={seleccionarSector}
@@ -94,7 +90,7 @@ const DatosSectoriales = () => {
                 <Paper elevation={10} sx={{ padding: 2, overflowY: 'auto' }} >
                     {sectorSeleccionado.subsectores.map((subsectorData, indexSubsector) => {
                         return (
-                            <>
+                            <Box key={subsectorData.id}>
                                 <Typography
                                     key={`${subsectorData.id}-${indexSubsector}-nombre`}
                                     sx={{
@@ -122,7 +118,7 @@ const DatosSectoriales = () => {
                                         />
                                     </Box>
                                 ))}
-                            </>
+                            </Box>
                         )
                     })}
                 </Paper>

@@ -23,7 +23,7 @@ const Sectores: NextPage = () => {
           <Box sx={{ display: 'flex', justifyContent: 'center' }}>
             <TabList onChange={clickPestania}>
               <Tab label="DATOS SECTORIALES" value="1" />
-              <Tab label="COOPERATIVA G G A A" value="2" />
+              <Tab label="COMPARATIVA GGAA" value="2" />
               <Tab label="CRUCE DE VARIABLES" value="3" />
               <Tab label="GEROGRAFIA DE VARIABLES" value="4" />
             </TabList>

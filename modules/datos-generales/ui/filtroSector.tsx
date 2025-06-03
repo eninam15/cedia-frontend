@@ -11,19 +11,22 @@ export interface FiltroSectorType {
   accionCorrecta: (id: string) => void
 }
 
-const Sector = ({
+const FiltroSector = ({
   nivelesDisponibles,
   sectoresDisponibles,
   accionCorrecta,
 }: FiltroSectorType) => {
 
   const [entidades, setEntidades] = useState<EntidadType[]>([])
-
   const { control, watch, getValues } = useForm<FiltroType>({
-    defaultValues: {
-      codigoMefp: null!,
-    },
+    defaultValues:{
+      codigoNivel: nivelesDisponibles[0]?.nombre,
+    }
   })
+  const filtroCodigoNivelWatch: string = watch('codigoNivel')
+  const filtroCodigoSectorWatch: string = watch('codigoSector')
+  const filtroCodigoMefpWatch: string = watch('codigoMefp.key')
+  
 
   useEffect(() => {
     const entidadesEncontradas = Object.values(nivelesDisponibles).find((nivel) => nivel.codigo === getValues('codigoNivel'))
@@ -31,18 +34,18 @@ const Sector = ({
       setEntidades(entidadesEncontradas?.entidades)
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [watch('codigoNivel')])
+  }, [filtroCodigoNivelWatch])
 
   useEffect(() => {
     if (getValues('codigoMefp') && Object.keys(getValues('codigoMefp')).length && getValues('codigoSector')) {
       accionCorrecta(getValues('codigoSector'))
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [watch('codigoSector'), watch('codigoMefp')])
+  }, [filtroCodigoSectorWatch, filtroCodigoMefpWatch,])
 
   return (
     <>
-      <Box sx={{ padding: 2, display: 'flex', justifyContent: 'flex-start', alignItems: 'center'}}>
+      <Box sx={{ padding: 2, display: 'flex', justifyContent: 'flex-start', alignItems: 'center' }}>
         <Grid container spacing={2} justifyContent='center' >
           <Grid item xs={11} sm={4} md={3}>
             <FormInputDropdown
@@ -71,7 +74,7 @@ const Sector = ({
               getOptionLabel={(opcion) => opcion.label}
               renderOption={(opcion) => <>{opcion.label}</>}
               disabled={!getValues('codigoNivel')}
-              isOptionEqualToValue={(opcion, valor) => opcion.value === valor.value}
+              // isOptionEqualToValue={(opcion, valor) => opcion.value === valor.value}
             />
           </Grid>
           <Grid item xs={11} sm={4} md={3}>
@@ -93,4 +96,4 @@ const Sector = ({
   )
 }
 
-export default Sector
+export default FiltroSector

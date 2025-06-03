@@ -1,5 +1,3 @@
-import { optionType } from "../../../common/components/ui/form"
-
 export interface VariabeType {
   id: string
   nombre: string
@@ -23,8 +21,13 @@ export interface SectorType {
   subsectores: SubsectoresType[]
 }
 
+export interface optionCodigoMefpType {
+  key: string
+  value: string
+  label: string
+}
 export interface FiltroType {
-  codigoMefp: optionType
+  codigoMefp: optionCodigoMefpType
   codigoNivel: string
   codigoSector: string
 }
@@ -42,15 +45,6 @@ export interface NivelGobiernoType {
   entidades: EntidadType[]
 }
 
-export interface NivelGobiernoType {
-  codigo: string
-  nombre: string
-  entidades: EntidadType[]
-}
-
 export interface PeticionNivelType {
-  GAD: NivelGobiernoType
-  GAIOC: NivelGobiernoType
-  GAM: NivelGobiernoType
-  GAR: NivelGobiernoType
+   [codigoNivel: string]: NivelGobiernoType
 }
