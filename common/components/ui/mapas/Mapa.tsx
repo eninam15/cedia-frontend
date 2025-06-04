@@ -141,11 +141,14 @@ const Mapa = ({
           style={{ height: height, width: width }}
         >
           <ChangeMapView />
-          <TileLayer url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png" />
+          <TileLayer
+            url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
+            attribution='&copy; <a href="http://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
+          />
           <ZoomControl
             zoomInTitle="Acercar"
             zoomOutTitle="Alejar"
-            position={'bottomright'}
+            position={'topleft'}
           />
           {markers}
           {polygonsData &&
