@@ -1,3 +1,8 @@
+export interface iconoType {
+  key: string
+  value: string
+  label: string
+}
 export interface vistaType {
   id: string
   codigo: string
@@ -19,22 +24,20 @@ export interface SectorCRUDType {
   estado: string
   subsectores: SubsectorCRUDType[]
 }
-export interface CrearEditarSectorType {
-  id?: string
-  nombre?: string
-  colorPrimario?: string
-  colorSecundario?: string
-  colorTerciario?: string
-  estado?: string
-}
-
 export interface CrearEditarSubsectorType {
   id?: string
   nombre?: string
-  icono?: string
+  icono?: iconoType
   visualizaciones?: Array<string>
 }
-
+export interface CrearEditarSectorType {
+  id?: string
+  nombre?: string
+  colorPrimario: string
+  colorSecundario: string
+  colorTerciario: string
+  estado?: string
+}
 export interface CrearEditarSectorConSubsectores extends CrearEditarSectorType {
   subsectores: CrearEditarSubsectorType[]
 }

@@ -7,3 +7,9 @@ export const isValidEmail = (email: string): boolean => {
 
   return !!match
 }
+
+export const isHexColor = (color: string): boolean => {
+  const match = String(color).match(/^#([0-9A-Fa-f]{6})$/)
+
+  return !!match
+}

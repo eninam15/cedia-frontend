@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react'
 import {
   CrearEditarSectorConSubsectores,
+  CrearEditarSubsectorType,
   SectorCRUDType,
   SubsectorCRUDType,
   vistaType,
@@ -26,6 +27,7 @@ import {
 import { AddCircleOutline, Delete } from '@mui/icons-material'
 import { FormInputAutocomplete } from '../../../../common/components/ui/form/FormInputAutocomplete'
 import { Icono } from '../../../../common/components/ui'
+import { isHexColor } from '../../../../common/utils/validations'
 
 interface ModalSectorType {
   sector?: SectorCRUDType | null
@@ -52,7 +54,7 @@ export const ModalSector = ({
     useForm<CrearEditarSectorConSubsectores>({
       defaultValues: {
         id: sector?.id,
-        nombre: sector?.nombre || '',
+        nombre: sector?.nombre,
         colorPrimario: sector?.colorPrimario || '#FFFFFF',
         colorSecundario: sector?.colorSecundario || '#FFFFFF',
         colorTerciario: sector?.colorTerciario || '#FFFFFF',
@@ -61,13 +63,37 @@ export const ModalSector = ({
             const visualizacionesActualizadas = subsector.visualizaciones.map(
               (visualizacion) => visualizacion.codigo
             )
+            const iconoActualizado = {
+              key: subsector.icono,
+              value: subsector.icono,
+              label: subsector.icono,
+            }
             return {
               ...subsector,
+              icono: iconoActualizado,
               visualizaciones: visualizacionesActualizadas,
             }
           }) || [],
       },
     })
+
+  const transformarSubsectores = (subsectores: CrearEditarSubsectorType[]) => {
+    return subsectores.map((subsector) => ({
+      ...subsector,
+      icono: subsector.icono?.label,
+    }))
+  }
+
+  const mostrarAlertaRespuesta = (
+    respuesta: any,
+    tipo: 'success' | 'error'
+  ) => {
+    Alerta({
+      mensaje: InterpreteMensajes(respuesta),
+      variant: tipo,
+    })
+  }
+  
   const guardarActualizarSectoresPeticion = async (
     data: CrearEditarSectorConSubsectores
   ) => {
@@ -75,43 +101,25 @@ export const ModalSector = ({
       setLoadingModal(true)
       await delay(500)
       const { id, subsectores, ...datosSoloSector } = data
-      const subsectoresTransformados = subsectores.map((subsector) => ({
-        ...subsector,
-        icono:
-          //TODO: Encontrar una forma más optima de trabajar los iconos
-          typeof subsector.icono === 'object' && 'value' in subsector.icono
-            ? (subsector.icono as { value?: string; label?: string }).value ||
-              ''
-            : subsector.icono,
-      }))
-
+      const subsectoresTransformados = transformarSubsectores(subsectores)
       const sectorConSubsectores = {
         ...datosSoloSector,
         subsectores: subsectoresTransformados,
       }
-
       const respuesta = await sesionPeticion({
         url: `${Constantes.baseUrl}/sector2${id ? `/${id}` : ''}`,
         method: !!id ? 'patch' : 'post',
         body: sectorConSubsectores,
       })
-
-      Alerta({
-        mensaje: InterpreteMensajes(respuesta),
-        variant: 'success',
-      })
+      mostrarAlertaRespuesta(respuesta, 'success')
       accionCorrecta()
-    } catch (e) {
-      imprimir('Error al crear o actualizar sector o subsectores:', e)
-      Alerta({
-        mensaje: `${InterpreteMensajes(e)}`,
-        variant: 'error',
-      })
+    } catch (error) {
+      imprimir('Error al crear o actualizar el sector:', error)
+      mostrarAlertaRespuesta(error, 'error')
     } finally {
       setLoadingModal(false)
     }
   }
-
   const mostrarIconos = async () => {
     const iconos = await import('material-icons/_data/versions.json')
     setIconos(
@@ -122,7 +130,6 @@ export const ModalSector = ({
       }))
     )
   }
-
   useEffect(() => {
     mostrarIconos().finally(() => {})
   }, [])
@@ -142,7 +149,7 @@ export const ModalSector = ({
               InputProps={{ style: { textTransform: 'uppercase' } }}
             />
           </Grid>
-          <Grid item xs={12} sm={4} md={4} >
+          <Grid item xs={12} sm={4} md={4}>
             <FormInputText
               id="colorPrimario"
               name="colorPrimario"
@@ -153,13 +160,8 @@ export const ModalSector = ({
               rules={{
                 required: 'Este campo es requerido',
                 validate: (value) => {
-                  if (value) {
-                    const isHexColor = /^#([0-9A-Fa-f]{6})$/
-                    return (
-                      isHexColor.test(value) ||
-                      'Debe ser un color hexadecimal válido ej: "#FFFFFF"'
-                    )
-                  }
+                  if (!isHexColor(value))
+                    return 'Debe ser un color hexadecimal válido ej: "#FFFFFF"'
                 },
               }}
             />
@@ -175,13 +177,8 @@ export const ModalSector = ({
               rules={{
                 required: 'Este campo es requerido',
                 validate: (value) => {
-                  if (value) {
-                    const isHexColor = /^#([0-9A-Fa-f]{6})$/
-                    return (
-                      isHexColor.test(value) ||
-                      'Debe ser un color hexadecimal válido ej: "#FFFFFF"'
-                    )
-                  }
+                  if (!isHexColor(value))
+                    return 'Debe ser un color hexadecimal válido ej: "#FFFFFF"'
                 },
               }}
             />
@@ -197,18 +194,18 @@ export const ModalSector = ({
               rules={{
                 required: 'Este campo es requerido',
                 validate: (value) => {
-                  if (value) {
-                    const isHexColor = /^#([0-9A-Fa-f]{6})$/
-                    return (
-                      isHexColor.test(value) ||
-                      'Debe ser un color hexadecimal válido ej: "#FFFFFF"'
-                    )
-                  }
+                  if (!isHexColor(value))
+                    return 'Debe ser un color hexadecimal válido ej: "#FFFFFF"'
                 },
               }}
             />
           </Grid>
-          <Grid item xs={12}>
+          <Grid
+            item
+            xs={12}
+            display="flex"
+            sx={{ justifyContent: 'space-between' }}
+          >
             <Typography variant="h6" sx={{ mt: 2 }}>
               Subsectores
             </Typography>
@@ -225,16 +222,13 @@ export const ModalSector = ({
                 ])
               }}
               startIcon={<AddCircleOutline />}
-              sx={{ my: 1 }}
               disabled={loadingModal}
             >
               Agregar Subsector
             </Button>
           </Grid>
           {subsectores.map((subsector, index) => {
-            const iconoSeleccionado = watch(`subsectores.${index}.icono`) as
-              | string
-              | { key?: string; label: string; value: string }
+            const casteoIcono = watch(`subsectores.${index}.icono`)
             return (
               <Grid
                 container
@@ -256,23 +250,21 @@ export const ModalSector = ({
                   <FormInputAutocomplete
                     id={`subsectores.${index}.icono`}
                     name={`subsectores.${index}.icono`}
-                    control={control}
                     label="Icono"
+                    control={control}
                     disabled={loadingModal}
                     freeSolo
                     newValues
                     forcePopupIcon
                     options={iconos}
-                    getOptionLabel={(option) => option.label}
                     InputProps={{
-                      startAdornment: iconoSeleccionado && (
+                      startAdornment: casteoIcono?.label && (
                         <Icono sx={{ ml: 1 }} color="inherit">
-                          {typeof iconoSeleccionado === 'object'
-                            ? iconoSeleccionado.label
-                            : iconoSeleccionado}
+                          {casteoIcono?.label}
                         </Icono>
                       ),
                     }}
+                    getOptionLabel={(option) => option.label}
                     renderOption={(option) => (
                       <>
                         <Icono color="secondary" sx={{ mr: 1 }}>
