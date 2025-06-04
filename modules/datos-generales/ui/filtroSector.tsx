@@ -19,14 +19,15 @@ const FiltroSector = ({
 
   const [entidades, setEntidades] = useState<EntidadType[]>([])
   const { control, watch, getValues } = useForm<FiltroType>({
-    defaultValues:{
+    defaultValues: {
       codigoNivel: nivelesDisponibles[0]?.nombre,
+      codigoMefp: {},
     }
   })
   const filtroCodigoNivelWatch: string = watch('codigoNivel')
   const filtroCodigoSectorWatch: string = watch('codigoSector')
   const filtroCodigoMefpWatch: string = watch('codigoMefp.key')
-  
+
 
   useEffect(() => {
     const entidadesEncontradas = Object.values(nivelesDisponibles).find((nivel) => nivel.codigo === getValues('codigoNivel'))
@@ -49,7 +50,7 @@ const FiltroSector = ({
         <Grid container spacing={2} justifyContent='center' >
           <Grid item xs={11} sm={4} md={3}>
             <FormInputDropdown
-              id="codigoNivel"
+              id="CodigoNivel"
               name="codigoNivel"
               label="Nivel de Gobierno"
               control={control}
@@ -62,31 +63,31 @@ const FiltroSector = ({
           </Grid>
           <Grid item xs={11} sm={4} md={3}>
             <FormInputAutocomplete
-              id="codigoMefp"
+              id="CodigoMefp"
               name="codigoMefp"
               label="Gobierno Autonomo"
               control={control}
-              options={entidades.map((entidad) => ({
+              options={Object.values(entidades).map((entidad) => ({
                 key: entidad.id,
                 value: entidad.codigoMefp,
-                label: `${entidad.codigoMefp} - ${entidad.nombre}`,
+                label: `${entidad.codigoMefp}-${entidad.nombre}`,
               }))}
               getOptionLabel={(opcion) => opcion.label}
               renderOption={(opcion) => <>{opcion.label}</>}
               disabled={!getValues('codigoNivel')}
-              // isOptionEqualToValue={(opcion, valor) => opcion.value === valor.value}
+              isOptionEqualToValue={(opcion, valor) => opcion.value === valor.value}
             />
           </Grid>
           <Grid item xs={11} sm={4} md={3}>
             <FormInputDropdown
-              id="codigoSector"
+              id="CodigoSector"
               name="codigoSector"
               label="Sectores"
               control={control}
-              options={((sectoresDisponibles).map((ficha) => ({
-                key: ficha.id,
-                value: ficha.id,
-                label: ficha.nombre,
+              options={((sectoresDisponibles).map((sector) => ({
+                key: sector.id,
+                value: sector.id,
+                label: sector.nombre,
               })))}
             />
           </Grid>

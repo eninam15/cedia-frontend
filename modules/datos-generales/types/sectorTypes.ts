@@ -21,13 +21,13 @@ export interface SectorType {
   subsectores: SubsectoresType[]
 }
 
-export interface optionCodigoMefpType {
+export interface OptionCodigoMefpType {
   key: string
   value: string
   label: string
 }
 export interface FiltroType {
-  codigoMefp: optionCodigoMefpType
+  codigoMefp: OptionCodigoMefpType
   codigoNivel: string
   codigoSector: string
 }
@@ -46,5 +46,5 @@ export interface NivelGobiernoType {
 }
 
 export interface PeticionNivelType {
-   [codigoNivel: string]: NivelGobiernoType
+  [codigoNivel: string]: NivelGobiernoType
 }
