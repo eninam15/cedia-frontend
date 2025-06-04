@@ -2,17 +2,31 @@ import { NextPage } from 'next'
 import { ReactNode, useEffect, useState } from 'react'
 import { useAlerts, useSession } from '../../common/hooks'
 import { CriterioOrdenType } from '../../common/components/ui/datatable/ordenTypes'
-import {Box,Button,Chip,Stack,Typography,useTheme} from '@mui/material'
+import { Box, Button, Chip, Stack, Typography, useTheme } from '@mui/material'
 import CustomMensajeEstado from '../../common/components/ui/estados/CustomMensajeEstado'
 import { CustomSwitch } from '../../common/components/ui/botones/CustomSwitch'
 import { imprimir } from '../../common/utils/imprimir'
-import { AlertDialog,CustomDataTable,CustomDialog,Icono,IconoTooltip } from '../../common/components/ui'
+import {
+  AlertDialog,
+  CustomDataTable,
+  CustomDialog,
+  Icono,
+  IconoTooltip,
+} from '../../common/components/ui'
 import { Constantes, EstadoSector } from '../../config'
-import { delay, InterpreteMensajes, siteName, titleCase } from '../../common/utils'
+import {
+  delay,
+  InterpreteMensajes,
+  siteName,
+  titleCase,
+} from '../../common/utils'
 import { IconoBoton } from '../../common/components/ui/botones/IconoBoton'
 import { LayoutUser } from '../../common/components/layouts'
 import { Paginacion } from '../../common/components/ui/datatable/Paginacion'
-import { vistaType, SectorCRUDType } from '../../modules/admin/sectores/types/sectorCRUDTypes'
+import {
+  vistaType,
+  SectorCRUDType,
+} from '../../modules/admin/sectores/types/sectorCRUDTypes'
 import { ModalSector } from '../../modules/admin/sectores/ui/ModalSector'
 import { CustomToggleButton } from '../../common/components/ui/botones/CustomToogleButton'
 import { FiltroSectores } from '../../modules/admin/sectores/ui/FiltroSectores'
@@ -26,18 +40,23 @@ const Sectores: NextPage = () => {
   const theme = useTheme()
   const [errorData, setErrorData] = useState<any>()
   const [modalSector, setModalSector] = useState<boolean>(false)
-  const [mostrarAlertaEstadoSector, setMostrarAlertaEstadoSector] = useState<boolean>(false)
+  const [mostrarAlertaEstadoSector, setMostrarAlertaEstadoSector] =
+    useState<boolean>(false)
   const [filtroSector, setFiltroSector] = useState<string>('')
-  const [mostrarFiltroSectores, setMostrarFiltroSectores] = useState<boolean>(false)
-  const [sectorEdicion, setSectorEdicion] = useState<SectorCRUDType | undefined | null>()
+  const [mostrarFiltroSectores, setMostrarFiltroSectores] =
+    useState<boolean>(false)
+  const [sectorEdicion, setSectorEdicion] = useState<
+    SectorCRUDType | undefined | null
+  >()
   const [limite, setLimite] = useState<number>(10)
   const [pagina, setPagina] = useState<number>(1)
   const [total, setTotal] = useState<number>(0)
   const { sesionPeticion } = useSession()
   const { estaAutenticado } = useAuth()
   const [vistasData, setVistasData] = useState<vistaType[]>([])
-  const [ordenCriterios, setOrdenCriterios] = useState<Array<CriterioOrdenType>>
-  ([
+  const [ordenCriterios, setOrdenCriterios] = useState<
+    Array<CriterioOrdenType>
+  >([
     { campo: 'nombre', nombre: 'Nombre', ordenar: true },
     { campo: 'colorPrimario', nombre: 'Color Primario' },
     { campo: 'colorSecundario', nombre: 'Color Secundario' },
@@ -254,14 +273,14 @@ const Sectores: NextPage = () => {
   ]
 
   const mostrarAlertaRespuesta = (
-      respuesta: any,
-      tipo: 'success' | 'error'
-    ) => {
-      Alerta({
-        mensaje: InterpreteMensajes(respuesta),
-        variant: tipo,
-      })
-    }
+    respuesta: any,
+    tipo: 'success' | 'error'
+  ) => {
+    Alerta({
+      mensaje: InterpreteMensajes(respuesta),
+      variant: tipo,
+    })
+  }
 
   const obtenerSectoresPeticion = async () => {
     try {
