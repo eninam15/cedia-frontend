@@ -21,7 +21,7 @@ const FiltroSector = ({
   const { control, watch, getValues } = useForm<FiltroType>({
     defaultValues: {
       codigoNivel: nivelesDisponibles[0]?.nombre,
-      codigoMefp: {},
+      codigoMefp: null,
     }
   })
   const filtroCodigoNivelWatch: string = watch('codigoNivel')
@@ -38,11 +38,14 @@ const FiltroSector = ({
   }, [filtroCodigoNivelWatch])
 
   useEffect(() => {
-    if (getValues('codigoMefp') && Object.keys(getValues('codigoMefp')).length && getValues('codigoSector')) {
-      accionCorrecta(getValues('codigoSector'))
+    const codigoMefp = getValues('codigoMefp')
+    const codigoSector = getValues('codigoSector')
+    if (!codigoMefp || !codigoSector) return
+    if (Object.keys(codigoMefp).length > 0) {
+      accionCorrecta(codigoSector)
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [filtroCodigoSectorWatch, filtroCodigoMefpWatch,])
+  }, [filtroCodigoSectorWatch, filtroCodigoMefpWatch])
 
   return (
     <>

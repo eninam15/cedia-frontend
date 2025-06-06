@@ -27,7 +27,7 @@ export interface OptionCodigoMefpType {
   label: string
 }
 export interface FiltroType {
-  codigoMefp: OptionCodigoMefpType
+  codigoMefp: OptionCodigoMefpType | null
   codigoNivel: string
   codigoSector: string
 }
