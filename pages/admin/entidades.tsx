@@ -167,7 +167,7 @@ const Entidades: NextPage = () => {
           marcado={entidadData.estado == 'ACTIVO'}
           name={
             entidadData.estado == 'ACTIVO'
-              ? 'Inactivar Usuario'
+              ? 'Inactivar Usuario' 
               : 'Activar Usuario'
           }
         />

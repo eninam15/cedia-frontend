@@ -2,7 +2,7 @@ export interface EntidadCRUDType {
   id: string
   nombre: string
   codigoMefp: string
-  codigoDepartamento: string  
+  codigoDepartamento: string
   codigoNivel: string
   poblacionActual: number
   poblacionAnterior: number
@@ -55,4 +55,10 @@ export interface mapaGobiernoAutonomoType {
   GAR: NivelGobiernoAutonomoData
   GAIOC: NivelGobiernoAutonomoData
   [key: string]: NivelGobiernoAutonomoData
+}
+export interface EntidadType {
+  id: string
+  codigoMefp: string
+  nombre: string
+  coordenadasGeograficas: number[][]
 }
