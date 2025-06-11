@@ -32,12 +32,15 @@ import { CustomToggleButton } from '../../common/components/ui/botones/CustomToo
 import { FiltroSectores } from '../../modules/admin/sectores/ui/FiltroSectores'
 import { ordenFiltrado } from '../../common/components/ui/datatable/utils'
 import { useAuth } from '../../context/auth'
+import { CasbinTypes } from '../../common/types'
+import { useRouter } from 'next/router'
 
 const Sectores: NextPage = () => {
   const [sectoresData, setSectoresData] = useState<SectorCRUDType[]>([])
   const [loading, setLoading] = useState<boolean>(true)
   const { Alerta } = useAlerts()
   const theme = useTheme()
+  const router = useRouter()
   const [errorData, setErrorData] = useState<any>()
   const [modalSector, setModalSector] = useState<boolean>(false)
   const [mostrarAlertaEstadoSector, setMostrarAlertaEstadoSector] =
@@ -52,8 +55,14 @@ const Sectores: NextPage = () => {
   const [pagina, setPagina] = useState<number>(1)
   const [total, setTotal] = useState<number>(0)
   const { sesionPeticion } = useSession()
-  const { estaAutenticado } = useAuth()
   const [vistasData, setVistasData] = useState<vistaType[]>([])
+  const { estaAutenticado, permisoUsuario } = useAuth()
+  const [permisos, setPermisos] = useState<CasbinTypes>({
+    read: false,
+    create: false,
+    update: false,
+    delete: false,
+  })
   const [ordenCriterios, setOrdenCriterios] = useState<
     Array<CriterioOrdenType>
   >([
@@ -209,25 +218,29 @@ const Sectores: NextPage = () => {
         direction="row"
         alignItems="center"
       >
-        <CustomSwitch
-          id={`cambiarEstadoSector-${sectorData.id}`}
-          titulo={
-            sectorData.estado === EstadoSector.ACTIVO ? 'Inactivar' : 'Activar'
-          }
-          accion={() => {
-            editarEstadoSectorModal(sectorData)
-          }}
-          desactivado={sectorData.estado === EstadoSector.INACTIVO}
-          color={
-            sectorData.estado === EstadoSector.ACTIVO ? 'success' : 'error'
-          }
-          marcado={sectorData.estado === EstadoSector.ACTIVO}
-          name={
-            sectorData.estado === EstadoSector.ACTIVO
-              ? 'Inactivar Sector'
-              : 'Activar Sector'
-          }
-        />
+        {permisos.update && (
+          <CustomSwitch
+            id={`cambiarEstadoSector-${sectorData.id}`}
+            titulo={
+              sectorData.estado === EstadoSector.ACTIVO
+                ? 'Inactivar'
+                : 'Activar'
+            }
+            accion={() => {
+              editarEstadoSectorModal(sectorData)
+            }}
+            desactivado={sectorData.estado === EstadoSector.INACTIVO}
+            color={
+              sectorData.estado === EstadoSector.ACTIVO ? 'success' : 'error'
+            }
+            marcado={sectorData.estado === EstadoSector.ACTIVO}
+            name={
+              sectorData.estado === EstadoSector.ACTIVO
+                ? 'Inactivar Sector'
+                : 'Activar Sector'
+            }
+          />
+        )}
         <IconoTooltip
           id={`editarSector-${sectorData.id}`}
           titulo="Editar"
@@ -375,12 +388,29 @@ const Sectores: NextPage = () => {
     await delay(500)
     setSectorEdicion(null)
   }
+
+  const definirPermisos = async () => {
+    setPermisos(await permisoUsuario(router.pathname))
+  }
+
+  useEffect(() => {
+    definirPermisos().finally()
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [estaAutenticado])
+
   useEffect(() => {
     obtenerSectoresPeticion()
       .catch(() => {})
       .finally(() => {})
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [pagina, limite, JSON.stringify(ordenCriterios), filtroSector])
+  }, [
+    estaAutenticado,
+    pagina,
+    limite,
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    JSON.stringify(ordenCriterios),
+    filtroSector,
+  ])
 
   useEffect(() => {
     if (estaAutenticado) {
@@ -425,9 +455,9 @@ const Sectores: NextPage = () => {
         <ModalSector
           sector={sectorEdicion}
           vistasData={vistasData}
-          accionCorrecta={() => {
-            cerrarModalSector().finally()
-            obtenerSectoresPeticion().finally()
+          accionCorrecta={async () => {
+            await cerrarModalSector().finally()
+            await obtenerSectoresPeticion().finally()
           }}
           accionCancelar={cerrarModalSector}
         />

@@ -1,7 +1,6 @@
 import type { NextPage } from 'next'
 import { LayoutLogin } from '../../common/components/layouts'
-import Grid from '@mui/material/Grid'
-import { Box, Divider, useMediaQuery, useTheme } from '@mui/material'
+import { Box, useMediaQuery, useTheme } from '@mui/material'
 import Typography from '@mui/material/Typography'
 import { delay, InterpreteMensajes, siteName } from '../../common/utils'
 import { Constantes } from '../../config'
@@ -14,8 +13,7 @@ import LoginContainer from '../../modules/login/ui/LoginContainer'
 
 const Index: NextPage = () => {
   const theme = useTheme()
-  const sm = useMediaQuery(theme.breakpoints.only('sm'))
-  const xs = useMediaQuery(theme.breakpoints.only('xs'))
+  const pequenio = useMediaQuery(theme.breakpoints.down('md'))
 
   const { Alerta } = useAlerts()
   const { mostrarFullScreen, ocultarFullScreen } = useFullScreenLoading()
@@ -47,72 +45,69 @@ const Index: NextPage = () => {
 
   return (
     <LayoutLogin title={siteName()}>
-      <Grid container justifyContent="space-evenly" alignItems={'center'}>
-        <Grid item xl={6} md={5} xs={12}>
+      <Box
+        display="flex"
+        flexDirection={pequenio ? 'column' : 'row'}
+        width="100%"
+        height="85vh"
+        justifyContent={pequenio ? 'center' : 'space-between'}
+        alignItems="center"
+      >
+        <Box width={pequenio ? '100%' : '50%'}>
           <Box
-            display={'flex'}
-            justifyContent={'center'}
-            alignItems={'center'}
-            minHeight={sm || xs ? '30vh' : '80vh'}
-            color={'primary'}
+            display="flex"
+            justifyContent="center"
+            minHeight={pequenio ? '25vh' : '80vh'}
+            padding={pequenio ? '1rem' : '0rem'}
+            sx={{
+              textShadow: '6px 2px 4px rgba(0,0,0,0.6)',
+            }}
           >
             <Box
-              display={'flex'}
-              justifyContent={'center'}
-              alignItems={'center'}
+              display="flex"
+              flexDirection="column"
+              justifyContent="center"
+              alignItems={pequenio ? 'center' : 'flex-start'}
+              paddingLeft={pequenio ? '0rem' : '3rem'}
             >
               <Typography
-                variant={'h4'}
+                variant="h2"
                 component="h1"
-                fontWeight={'500'}
-                align={sm || xs ? 'center' : 'left'}
+                fontWeight="1000"
+                color="primary"
               >
-                Frontend base con Next.js, MUI v5 y TypeScript
+                CEDIA
+              </Typography>
+              <Typography
+                variant="h4"
+                component="h2"
+                fontWeight="1000"
+                color="white"
+                textAlign={pequenio ? 'center' : 'left'}
+              >
+                Centro de{' '}
+                <Typography
+                  component="span"
+                  variant="h4"
+                  sx={{ color: 'primary.main', fontWeight: '1000' }}
+                >
+                  Datos Autonómicos
+                </Typography>
               </Typography>
             </Box>
           </Box>
-        </Grid>
-        <Grid
-          item
-          xl={0}
-          md={0}
-          xs={0}
-          sx={{
-            display: {
-              sm: 'none',
-              xs: 'none',
-              md: 'block',
-              xl: 'block',
-            },
-          }}
+        </Box>
+        <Box
+          display="flex"
+          justifyContent="center"
+          alignItems="center"
+          width={pequenio ? '100%' : '50%'}
         >
-          <Box
-            display={'flex'}
-            justifyContent={'center'}
-            alignItems={'center'}
-            minHeight={'80vh'}
-          >
-            <Divider
-              variant={'middle'}
-              sx={{ marginTop: '60px', marginBottom: '60px' }}
-              orientation="vertical"
-              flexItem
-            />
+          <Box display="flex" justifyContent="space-around" alignItems="center">
+            <LoginContainer />
           </Box>
-        </Grid>
-        <Grid item xl={4} md={5} xs={12}>
-          <Box display="flex" justifyContent="center" alignItems="center">
-            <Box
-              display={'flex'}
-              justifyContent={'space-around'}
-              alignItems={'center'}
-              color={'primary'}
-            >
-              <LoginContainer />
-            </Box>
-          </Box>
-        </Grid>
-      </Grid>
+        </Box>
+      </Box>
     </LayoutLogin>
   )
 }

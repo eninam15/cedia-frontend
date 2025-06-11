@@ -1,9 +1,7 @@
-import { Box, Button, Card, Divider } from '@mui/material'
+import { Box, Button, Card } from '@mui/material'
 import { FormInputText } from '../../../common/components/ui/form'
 import ProgresoLineal from '../../../common/components/ui/progreso/ProgresoLineal'
 import Typography from '@mui/material/Typography'
-import { BotonCiudadania } from './BotonCiudadania'
-import { Constantes } from '../../../config'
 import { useAuth } from '../../../context/auth'
 import { useForm } from 'react-hook-form'
 import { LoginType } from '../types/loginTypes'
@@ -32,49 +30,58 @@ const LoginContainer = () => {
   return (
     <Card
       sx={{
-        borderRadius: 4,
-        p: 3,
-        px: 4,
+        maxWidth: { xs: '95%', sm: 400 },
+        width: '22rem',
+        height: '24rem',
+        borderRadius: 6,
+        p: 1,
+        boxShadow: '14px 14px 31px -6px rgba(0,0,0,0.65)',
       }}
     >
       <form onSubmit={handleSubmit(iniciarSesion)}>
         <Box
-          display={'grid'}
-          justifyContent={'center'}
-          alignItems={'center'}
-          sx={{ borderRadius: 12 }}
+          display="grid"
+          justifyContent="center"
+          alignItems="center"
+          sx={{
+            padding: '1rem 2rem',
+          }}
         >
-          <Typography align={'center'} sx={{ fontWeight: '600' }}>
+          <Typography
+            align="center"
+            color="secondary"
+            sx={{
+              mt: 1,
+              mb: 2,
+              fontWeight: 'bold',
+              fontSize: '1.75rem',
+              fontFamily: 'system-ui, sans-serif',
+            }}
+          >
             Inicio de Sesión
           </Typography>
-          <Box sx={{ mt: 2, mb: 2 }}>
-            <Typography
-              fontSize={14}
-              variant={'body1'}
-              color={'text.secondary'}
-            >
-              Ingresa tus credenciales para iniciar sesión
-            </Typography>
-          </Box>
+
           <FormInputText
-            id={'usuario'}
+            id="usuario"
             control={control}
             name="usuario"
             label="Usuario"
-            size={'medium'}
-            labelVariant={'subtitle1'}
+            size="medium"
+            variant="standard"
+            labelVariant="subtitle1"
             disabled={progresoLogin}
             rules={{ required: 'Este campo es requerido' }}
           />
           <Box sx={{ mt: 1, mb: 1 }}></Box>
           <FormInputText
-            id={'contrasena'}
+            id="contrasena"
             control={control}
             name="contrasena"
             label="Contraseña"
-            size={'medium'}
-            labelVariant={'subtitle1'}
-            type={'password'}
+            size="medium"
+            variant="standard"
+            labelVariant="subtitle1"
+            type="password"
             disabled={progresoLogin}
             rules={{
               required: 'Este campo es requerido',
@@ -97,57 +104,47 @@ const LoginContainer = () => {
                 })
                 ocultarFullScreen()
               }}
-              size={'small'}
-              variant={'text'}
+              size="small"
+              variant="text"
               disabled={progresoLogin}
-              color={'primary'}
+              color="secondary"
+              sx={{
+                fontStyle: 'italic',
+              }}
             >
-              <Typography fontSize={'small'} sx={{ fontWeight: '600' }}>
+              <Typography fontSize="small" sx={{ fontWeight: '600' }}>
                 ¿Olvidaste tu contraseña?
               </Typography>
             </Button>
           </Box>
-          <Box sx={{ height: 15 }}></Box>
-          <Button
-            type="submit"
-            variant="contained"
-            fullWidth
-            disabled={progresoLogin}
-          >
-            <Typography sx={{ fontWeight: '600' }}>Iniciar sesión</Typography>
-          </Button>
-
-          <Box sx={{ pt: 2, pb: 2 }}>
-            <Divider>
-              <Typography color="text.secondary">O</Typography>
-            </Divider>
-          </Box>
-          <BotonCiudadania
-            fullWidth
-            disabled={progresoLogin}
-            altText={'Ingresar con Ciudadanía'}
-            accion={() => {
-              window.location.href = `${Constantes.baseUrl}/ciudadania-auth`
-            }}
-          >
-            <Typography sx={{ fontWeight: '600', pl: 1, pr: 1 }}>
-              Ingresa con Ciudadanía
-            </Typography>
-          </BotonCiudadania>
-          <Box sx={{ mt: 3 }}>
-            <Typography variant="body1" textAlign="center" fontSize={14}>
-              ¿No tienes una cuenta?{' '}
-              <Button
-                variant="text"
-                sx={{ p: 0 }}
-                disabled={progresoLogin}
-                onClick={async () => {
-                  await router.push('registro')
+          <Box display="flex" justifyContent="flex-end" mt={2}>
+            <Button
+              type="submit"
+              size="small"
+              variant="contained"
+              disabled={progresoLogin}
+              sx={{
+                backgroundColor: 'primary',
+                paddingX: 3,
+                paddingY: 1,
+                borderRadius: 5,
+                boxShadow: 3,
+                textTransform: 'none',
+                '&:hover': {
+                  // TODO: Editar respecto a la gama de colores definida por el equipo
+                  backgroundColor: '#12447f',
+                },
+              }}
+            >
+              <Typography
+                color="secondary"
+                sx={{
+                  fontWeight: 600,
                 }}
               >
-                Regístrate
-              </Button>
-            </Typography>
+                Iniciar sesión
+              </Typography>
+            </Button>
           </Box>
         </Box>
       </form>
