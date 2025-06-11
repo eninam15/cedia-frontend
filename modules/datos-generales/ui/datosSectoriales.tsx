@@ -70,8 +70,13 @@ const DatosSectoriales = () => {
     }
 
     useEffect(() => {
-        obtenerEntidadesPeticion().then()
-        obtenerSectoresPeticion().then()
+        obtenerEntidadesPeticion()
+            .then(() => obtenerSectoresPeticion())
+            .catch((e) => {
+                imprimir('Error al obtener entidades', e)
+                Alerta({ mensaje: `${InterpreteMensajes(e)}`, variant: 'error' })
+            })
+
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [])
     useEffect(() => {
@@ -98,7 +103,7 @@ const DatosSectoriales = () => {
                                         padding: '5px',
                                         color: 'white',
                                     }}
-                                    textAlign={'center'}
+                                    textAlign='center'
                                 >
                                     {subsectorData.nombre}
                                 </Typography>

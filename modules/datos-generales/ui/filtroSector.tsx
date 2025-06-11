@@ -3,7 +3,8 @@ import { FormInputDropdown } from '../../../common/components/ui/form'
 import { Grid, Box } from '@mui/material'
 import { FormInputAutocomplete } from '../../../common/components/ui/form/FormInputAutocomplete'
 import { useEffect, useState } from 'react'
-import { EntidadType, SectorType, FiltroType, PeticionNivelType } from '../types/sectorTypes'
+import { SectorType, FiltroType, PeticionNivelType } from '../types/sectorTypes'
+import { EntidadType } from '../../admin/entidades/types/entidadesCRUDTypes'
 
 export interface FiltroSectorType {
   nivelesDisponibles: PeticionNivelType
@@ -27,10 +28,11 @@ const FiltroSector = ({
   const filtroCodigoNivelWatch: string = watch('codigoNivel')
   const filtroCodigoSectorWatch: string = watch('codigoSector')
   const filtroCodigoMefpWatch: string = watch('codigoMefp.key')
+  const valorCodigoNivelGetValues: string = getValues('codigoNivel')
 
 
   useEffect(() => {
-    const entidadesEncontradas = Object.values(nivelesDisponibles).find((nivel) => nivel.codigo === getValues('codigoNivel'))
+    const entidadesEncontradas = Object.values(nivelesDisponibles).find((nivel) => nivel.codigo === valorCodigoNivelGetValues)
     if (entidadesEncontradas) {
       setEntidades(entidadesEncontradas?.entidades)
     }
@@ -77,7 +79,7 @@ const FiltroSector = ({
               }))}
               getOptionLabel={(opcion) => opcion.label}
               renderOption={(opcion) => <>{opcion.label}</>}
-              disabled={!getValues('codigoNivel')}
+              disabled={!valorCodigoNivelGetValues}
               isOptionEqualToValue={(opcion, valor) => opcion.value === valor.value}
             />
           </Grid>

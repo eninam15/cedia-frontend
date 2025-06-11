@@ -4,11 +4,11 @@ import { Grid, Box } from '@mui/material'
 import { FormInputAutocomplete } from '../../../common/components/ui/form/FormInputAutocomplete'
 import { useEffect, useState } from 'react'
 import {
-  EntidadType,
   SectorType,
   PeticionNivelType,
-  OptionCodigoMefpType,
+  OpcionCodigoMefpType,
 } from '../types/sectorTypes'
+import { EntidadType } from '../../admin/entidades/types/entidadesCRUDTypes'
 
 export interface FiltroSectorType {
   nivelesDisponibles: PeticionNivelType
@@ -18,8 +18,8 @@ export interface FiltroSectorType {
 
 export interface FiltroComparativaType {
   filtro: string
-  codigoMefpA: OptionCodigoMefpType | null
-  codigoMefpB: OptionCodigoMefpType | null
+  codigoMefpA: OpcionCodigoMefpType | null
+  codigoMefpB: OpcionCodigoMefpType | null
   codigoNivel: string
   codigoSector: string
 }
@@ -46,7 +46,7 @@ const FiltroComparativa = ({
       filtro: filtrosDatas[0]?.nombre,
     },
   })
-  const filtrosData = {
+  const opcionesFiltroData = {
     GAD: {
       codigo: 'GAD',
       filtros: [
@@ -83,16 +83,17 @@ const FiltroComparativa = ({
   const filtroCodigoMefpAWatch: string = watch('codigoMefpA.key')
   const filtroCodigoMefpBWatch: string = watch('codigoMefpB.key')
   const filtroFiltroWatch: string = watch('filtro')
+  const valorCodigoNivelGetValues: string = getValues('codigoNivel')
 
   useEffect(() => {
-    const codigoNivel = getValues('codigoNivel')
+    const codigoNivel = valorCodigoNivelGetValues
     const entidadesEncontradas = Object.values(nivelesDisponibles).find(
-      (nivel) => nivel.codigo === getValues('codigoNivel')
+      (nivel) => nivel.codigo === valorCodigoNivelGetValues
     )
     if (entidadesEncontradas) {
       setEntidades(entidadesEncontradas?.entidades)
     }
-    const filtroEncontrado = Object.values(filtrosData).find((filtro) => filtro.codigo === codigoNivel)
+    const filtroEncontrado = Object.values(opcionesFiltroData).find((filtro) => filtro.codigo === codigoNivel)
     if (filtroEncontrado) {
       setFiltrosDatas(filtroEncontrado?.filtros)
     }
@@ -100,7 +101,7 @@ const FiltroComparativa = ({
     setValue('filtro', '')
     setValue('codigoMefpA', null)
     setValue('codigoMefpB', null)
-    setValue('codigoSector','')
+    setValue('codigoSector', '')
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [filtroCodigoNivelWatch])
 
@@ -124,7 +125,7 @@ const FiltroComparativa = ({
     setEstadoEntidades(getValues('filtro') !== '2' && getValues('filtro') !== '3')
     setValue('codigoMefpA', null)
     setValue('codigoMefpB', null)
-    setValue('codigoSector','')
+    setValue('codigoSector', '')
     accionCorrecta('')
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [filtroFiltroWatch])
@@ -159,7 +160,7 @@ const FiltroComparativa = ({
               name="filtro"
               label="Filtro"
               control={control}
-              disabled={!getValues('codigoNivel')}
+              disabled={!valorCodigoNivelGetValues}
               options={Object.values(filtrosDatas).map((filtro) => ({
                 key: filtro.id,
                 value: filtro.id,
@@ -180,7 +181,7 @@ const FiltroComparativa = ({
               }))}
               getOptionLabel={(opcion) => opcion.label}
               renderOption={(opcion) => <>{opcion.label}</>}
-              disabled={!getValues('codigoNivel')}
+              disabled={!valorCodigoNivelGetValues}
               isOptionEqualToValue={(opcion, valor) =>
                 opcion.value === valor.value
               }
@@ -199,7 +200,7 @@ const FiltroComparativa = ({
                 }))}
                 getOptionLabel={(opcion) => opcion.label}
                 renderOption={(opcion) => <>{opcion.label}</>}
-                disabled={!getValues('codigoNivel')}
+                disabled={!valorCodigoNivelGetValues}
                 isOptionEqualToValue={(opcion, valor) =>
                   opcion.value === valor.value
                 }

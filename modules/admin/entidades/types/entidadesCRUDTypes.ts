@@ -36,3 +36,9 @@ export interface DepartamentoType {
   nombre: string
 }
 
+export interface EntidadType {
+  id: string
+  codigoMefp: string
+  nombre: string
+  coordenadasGeograficas: number[][]
+}

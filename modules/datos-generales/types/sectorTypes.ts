@@ -1,3 +1,5 @@
+import { EntidadType } from "../../admin/entidades/types/entidadesCRUDTypes"
+
 export interface VariabeType {
   id: string
   nombre: string
@@ -21,22 +23,15 @@ export interface SectorType {
   subsectores: SubsectoresType[]
 }
 
-export interface OptionCodigoMefpType {
+export interface OpcionCodigoMefpType {
   key: string
   value: string
   label: string
 }
 export interface FiltroType {
-  codigoMefp: OptionCodigoMefpType | null
+  codigoMefp: OpcionCodigoMefpType | null
   codigoNivel: string
   codigoSector: string
-}
-
-export interface EntidadType {
-  id: string
-  codigoMefp: string
-  nombre: string
-  coordenadasGeograficas: number[][]
 }
 
 export interface NivelGobiernoType {
