@@ -8,11 +8,17 @@ export interface vistaType {
   codigo: string
   nombre: string
 }
+
+export interface vistas {
+  id: string
+  codigoVista: string
+}
 export interface SubsectorCRUDType {
   id?: string
   nombre: string
   icono: string
-  visualizaciones: vistaType[]
+  // PENSAR
+  visualizaciones: vistas[]
 }
 
 export interface SectorCRUDType {

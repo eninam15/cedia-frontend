@@ -61,7 +61,7 @@ export const ModalSector = ({
         subsectores:
           sector?.subsectores.map((subsector) => {
             const visualizacionesActualizadas = subsector.visualizaciones.map(
-              (visualizacion) => visualizacion.codigo
+              (visualizacion) => visualizacion.codigoVista
             )
             const iconoActualizado = {
               key: subsector.icono,
@@ -76,7 +76,6 @@ export const ModalSector = ({
           }) || [],
       },
     })
-
   const transformarSubsectores = (subsectores: CrearEditarSubsectorType[]) => {
     return subsectores.map((subsector) => ({
       ...subsector,
@@ -93,7 +92,7 @@ export const ModalSector = ({
       variant: tipo,
     })
   }
-  
+
   const guardarActualizarSectoresPeticion = async (
     data: CrearEditarSectorConSubsectores
   ) => {
