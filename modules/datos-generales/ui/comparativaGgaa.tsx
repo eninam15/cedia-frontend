@@ -8,8 +8,6 @@ import { InterpreteMensajes } from '../../../common/utils'
 import FiltroComparativa from './filtroComparativaSector'
 import { Box, Grid, Paper, Typography } from '@mui/material'
 import { CustomSwitch } from '../../../common/components/ui/botones/CustomSwitch'
-import VistaGraficaSelecionada from './vistaGraficaSeleccionada'
-import { quemandoDatosCanes } from '../types/sector'
 
 const ComparativaGGAA = () => {
   const [datosEntidades, setDatosEntidades] = useState<PeticionNivelType>()
@@ -141,20 +139,7 @@ const ComparativaGGAA = () => {
             </Paper>
           </Grid>
           <Grid item md={8} xs={11}>
-            <Grid container spacing={2}>
-              <Grid item md={6} xs={11}>
-                <VistaGraficaSelecionada id="12" codigoGrafica="GBV" datos={quemandoDatosCanes} />
-              </Grid>
-              <Grid item md={6} xs={11}>
-                <VistaGraficaSelecionada id="123" codigoGrafica="GBH" datos={quemandoDatosCanes} />
-              </Grid>
-              <Grid item md={6} xs={11}>
-                <VistaGraficaSelecionada id="1233" codigoGrafica="GBH" datos={quemandoDatosCanes} />
-              </Grid>
-              <Grid item md={6} xs={11}>
-                <VistaGraficaSelecionada id="12333" codigoGrafica="GBO" datos={quemandoDatosCanes} />
-              </Grid>
-            </Grid>
+            <>GRAFICO DE CRUCE DE VARAIBLES</>
           </Grid>
         </Grid>
       )}

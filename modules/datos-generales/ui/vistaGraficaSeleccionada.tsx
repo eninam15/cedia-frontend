@@ -21,6 +21,9 @@ const VistaGraficaSelecionada: React.FC<Props> = ({ id, codigoGrafica, datos, ti
             titulo={titulo}
             subTitulo={subTitulo}
             datos={datos}
+            //tendencia
+            stack
+            labelY="valores"
             muestra={muestra}
         />
     </Card>)
