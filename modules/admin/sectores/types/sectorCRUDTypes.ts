@@ -17,7 +17,6 @@ export interface SubsectorCRUDType {
   id?: string
   nombre: string
   icono: string
-  // PENSAR
   visualizaciones: vistas[]
 }
 

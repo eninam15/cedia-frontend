@@ -155,7 +155,7 @@ export const ModalSector = ({
               label="Color Primario"
               control={control}
               disabled={loadingModal}
-              type="colorPicker"
+              type="color"
               rules={{
                 required: 'Este campo es requerido',
                 validate: (value) => {
@@ -172,7 +172,7 @@ export const ModalSector = ({
               label="Color Secundario"
               control={control}
               disabled={loadingModal}
-              type="colorPicker"
+              type="color"
               rules={{
                 required: 'Este campo es requerido',
                 validate: (value) => {
@@ -189,7 +189,7 @@ export const ModalSector = ({
               label="Color Terciario"
               control={control}
               disabled={loadingModal}
-              type="colorPicker"
+              type="color"
               rules={{
                 required: 'Este campo es requerido',
                 validate: (value) => {
