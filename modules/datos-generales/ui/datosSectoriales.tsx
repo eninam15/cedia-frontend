@@ -29,7 +29,7 @@ const DatosSectoriales = () => {
 
     const quemandoGraficosIniciales: GraficoSeleccionado[] = [
         {
-            codigoGrafica: 'GBH',
+            codigoGrafica: 'GBQ',
             titulo: 'Distribución del gsto sectorial (MM Bs. y porcentaje)',
             subTitulo: 'Poblacions de canes agrupados',
             datos: quemandoDatosCanesAgrupados
@@ -104,20 +104,35 @@ const DatosSectoriales = () => {
         const iniciarEstadoSwitches: { [key: string]: { codigoGrafica: string, estado: boolean } } = {}
         const inicioEstadoGraficos: { [key: string]: GraficoSeleccionado } = {}
         let activados = 0
+
         sectorSeleccionado?.subsectores.forEach((subsector) => {
             subsector.variables.forEach((variable) => {
-                const seActiva = activados < 4
-                iniciarEstadoSwitches[variable.nombre] = { codigoGrafica: variable.codigoGrafica, estado: seActiva }
-                const datos = quemandoGraficosIniciales.find((entontrados) => variable.nombre === entontrados.titulo)
-                if (!datos) {
-                    throw new Error(`Datos no encontrados para el gráfico con título: ${variable.nombre}`);
+                const seActiva = activados < 4;
+                iniciarEstadoSwitches[variable.nombre] = {
+                    codigoGrafica: variable.codigoGrafica,
+                    estado: seActiva
                 }
-                inicioEstadoGraficos[variable.nombre] = { codigoGrafica: datos?.codigoGrafica, titulo: datos?.titulo, subTitulo: datos?.subTitulo, datos: datos?.datos }
-                if (seActiva) activados++
+                const datos = quemandoGraficosIniciales.find((graficoBusca) =>
+                    graficoBusca.codigoGrafica === variable.codigoGrafica
+                )
+                if (!datos) {
+                    iniciarEstadoSwitches[variable.nombre].estado = false
+                    return
+                }
+                if (seActiva) {
+                    inicioEstadoGraficos[variable.nombre] = {
+                        codigoGrafica: datos.codigoGrafica,
+                        titulo: datos.titulo,
+                        subTitulo: datos.subTitulo,
+                        datos: datos.datos
+                    }
+                    activados++
+                }
             })
         })
-        setEstadoGraficos(inicioEstadoGraficos)
-        setEstadoSwitches(iniciarEstadoSwitches)
+
+        setEstadoGraficos(inicioEstadoGraficos);
+        setEstadoSwitches(iniciarEstadoSwitches);
     }
     const controlEstadoSwitches = (id: string) => {
         const estaActivo = estadoSwitches[id].estado === true
@@ -135,15 +150,33 @@ const DatosSectoriales = () => {
             ...prevEstado,
             [id]: { ...prevEstado[id], estado: !estaActivo },
         }))
+        actualizarGraficos(id, estaActivo)
     }
 
-    const contrarDatosDeUnaVariable = ():string => {
-        let respuesta = ""
-        for(let i = 0; i < 3; i++){
-            respuesta+="hola mundo"
+    const actualizarGraficos = (id: string, estaActivo: boolean) => {
+        const graficoDatos = quemandoGraficosIniciales.find((graficoBusca) => graficoBusca.codigoGrafica === estadoSwitches[id].codigoGrafica && graficoBusca.titulo === id)
+        if (!graficoDatos) {
+
+            Alerta({
+                mensaje: 'Error al mostrar los datos en el grafico',
+                variant: 'error'
+            })
+            return
         }
-        return respuesta
+        if (!estaActivo) {
+            setEstadoGraficos((graficosAnteriores) => ({
+                ...graficosAnteriores,
+                [graficoDatos.titulo]: graficoDatos
+            }))
+        } else {
+            setEstadoGraficos((graficosAnteriores) => {
+                const nuevoEstadoGrafico = { ...graficosAnteriores }
+                delete nuevoEstadoGrafico[graficoDatos.titulo]
+                return nuevoEstadoGrafico
+            })
+        }
     }
+
 
     useEffect(() => {
         obtenerEntidadesPeticion()
@@ -157,7 +190,6 @@ const DatosSectoriales = () => {
     }, [])
     useEffect(() => {
         inicioEstadoSwitches()
-        console.log(',,,,,,,,,,,,,,,,,,,,,,,,,,,,',contrarDatosDeUnaVariable)
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [sectorSeleccionado])
 
@@ -168,9 +200,9 @@ const DatosSectoriales = () => {
             accionCorrecta={seleccionarSector}
         />}
         {sectorSeleccionado && (
-            <Grid container justifyContent="space-around" padding={2} paddingBottom={2}>
-                <Grid item md={3} xs={11}>
-                    <Paper elevation={10} sx={{ padding: 2, overflowY: 'auto' }} >
+            <Grid container spacing={2} alignContent="center" alignItems="flex-start">
+                <Grid item md={4} xs={12}>
+                    <Paper elevation={10} sx={{ padding: 2 }} >
                         {sectorSeleccionado.subsectores.map((subsectorData, indexSubsector) => {
                             return (
                                 <Box key={subsectorData.id}>
@@ -194,7 +226,7 @@ const DatosSectoriales = () => {
                                             <CustomSwitch
                                                 id='id'
                                                 titulo=''
-                                                marcado={estadoSwitches[variable.nombre]?.estado || false}
+                                                marcado={estadoSwitches[variable.nombre]?.estado}
                                                 accion={() => controlEstadoSwitches(variable.nombre)}
                                                 name='boton'
                                                 color='success'
@@ -207,19 +239,20 @@ const DatosSectoriales = () => {
                     </Paper>
                 </Grid>
 
-                <Grid item md={8} xs={11}>
-                    <Grid container spacing={2}>                        {Object.keys(estadoGraficos).map((key, indexGrafico) => (
-                        <Grid item md={6} xs={11} key={key}>
-                            <VistaGraficaSelecionada
-                                id={`${estadoGraficos[key].titulo}-${indexGrafico}-grafico`}
-                                codigoGrafica={estadoGraficos[key].codigoGrafica}
-                                titulo={estadoGraficos[key].titulo}
-                                subTitulo={estadoGraficos[key].subTitulo}
-                                datos={estadoGraficos[key].datos}
-                            />
-                        </Grid>
-                    ))}
-                    </Grid>
+                <Grid item md={8} xs={12}>
+                    <Box sx={{ display: 'flex', justifyContent: 'center', alignItems: 'center', flexWrap: 'wrap', alignContent: 'flex-start' }}>
+                        {Object.keys(estadoGraficos).map((key, indexGrafico) => (
+                            <Box key={key} sx={{ width: { md: '50%', xs: '100%' }, height: 'auto' }}>
+                                <VistaGraficaSelecionada
+                                    id={`${estadoGraficos[key].titulo}-${indexGrafico}-grafico`}
+                                    codigoGrafica={estadoGraficos[key].codigoGrafica}
+                                    titulo={estadoGraficos[key].titulo}
+                                    subTitulo={estadoGraficos[key].subTitulo}
+                                    datos={estadoGraficos[key].datos}
+                                />
+                            </Box>
+                        ))}
+                    </Box>
                 </Grid>
             </Grid>
         )}
