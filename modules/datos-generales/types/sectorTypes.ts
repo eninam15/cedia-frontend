@@ -1,4 +1,12 @@
-import { EntidadType } from "../../admin/entidades/types/entidadesCRUDTypes"
+import { ChartDataType } from '../../../common/types/graficoType'
+import { EntidadType } from '../../admin/entidades/types/entidadesCRUDTypes'
+
+export interface GraficoSeleccionado {
+  codigoGrafica: string
+  titulo: string
+  subTitulo: string
+  datos: ChartDataType[]
+}
 
 export interface VariabeType {
   id: string
