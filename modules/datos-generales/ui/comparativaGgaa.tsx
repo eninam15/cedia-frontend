@@ -17,10 +17,15 @@ import {
   datosMuestraReloj,
   quemandoDatosFelinos,
 } from '../types/sector'
+import { ChartDataType } from '../../../common/types/graficoType'
+import VistaGraficaSelecionada from './vistaGraficaSeleccionada'
+import { Neutro } from '../../../stories/components/atomos/BadgeSidebar.stories'
 
 export interface ComparativaType {
   codigoMefp: string
-  datos: GraficoSeleccionado
+  titulo: string,
+  subTitulo: '',
+  datos: ChartDataType[]
 }
 
 const ComparativaGGAA = () => {
@@ -28,95 +33,74 @@ const ComparativaGGAA = () => {
   const [datosSectores, setDatosSectores] = useState<SectorType[]>([])
   const [sectorSeleccionado, setSectorSeleccionado] = useState<SectorType>()
   const [entidadSeleccionadaA, setEntidadSeleccionadaA] =
-    useState<GraficoSeleccionado>()
+    useState<ComparativaType>()
   const [entidadSeleccionadaB, setEntidadSeleccionadaB] =
-    useState<GraficoSeleccionado>()
+    useState<ComparativaType>()
   const [estadoSwitches, setEstadoSwitches] = useState<{
     [key: string]: { codigoGrafica: string; estado: boolean }
+  }>({})
+  const [estadoGraficos, setEstadoGraficos] = useState<{
+    [ket: string]: Set<GraficoSeleccionado>
   }>({})
   const { Alerta } = useAlerts()
 
   const datosQuemadosParaDepartamentos: ComparativaType[] = [
     {
       codigoMefp: '901',
-      datos: {
-        codigoGrafica: 'GBA',
-        titulo: 'Chuquisaca',
-        subTitulo: '',
-        datos: quemandoDatosFelinos,
-      },
+      titulo: 'Chuquisaca',
+      subTitulo: '',
+      datos: quemandoDatosFelinos,
+
     },
     {
       codigoMefp: '902',
-      datos: {
-        codigoGrafica: 'GIC',
-        titulo: 'La Paz',
-        subTitulo: '',
-        datos: datosMuestraReloj,
-      },
+      titulo: 'La Paz',
+      subTitulo: '',
+      datos: datosMuestraReloj,
+
     },
     {
       codigoMefp: '903',
-      datos: {
-        codigoGrafica: 'GBA',
-        titulo: 'Cochabamba',
-        subTitulo: '',
-        datos: datosIconosDetallados,
-      },
+
+      titulo: 'Cochabamba',
+      subTitulo: '',
+      datos: datosIconosDetallados,
     },
     {
       codigoMefp: '904',
-      datos: {
-        codigoGrafica: 'GBV',
-        titulo: 'Oruro',
-        subTitulo: '',
-        datos: quemandoDatosFelinos,
-      },
+      titulo: 'Oruro',
+      subTitulo: '',
+      datos: quemandoDatosFelinos,
     },
     {
       codigoMefp: '905',
-      datos: {
-        codigoGrafica: 'GBO',
-        titulo: 'Potosi',
-        subTitulo: '',
-        datos: quemandoDatosFelinos,
-      },
+      titulo: 'Potosi',
+      subTitulo: '',
+      datos: quemandoDatosFelinos,
     },
     {
       codigoMefp: '906',
-      datos: {
-        codigoGrafica: 'GBV',
-        titulo: 'Tarija',
-        subTitulo: '',
-        datos: quemandoDatosFelinos,
-      },
+      titulo: 'Tarija',
+      subTitulo: '',
+      datos: quemandoDatosFelinos,
     },
     {
       codigoMefp: '907',
-      datos: {
-        codigoGrafica: 'GBO',
-        titulo: 'Santa Cruz',
-        subTitulo: '',
-        datos: quemandoDatosFelinos,
-      },
+      titulo: 'Santa Cruz',
+      subTitulo: '',
+      datos: quemandoDatosFelinos,
     },
     {
       codigoMefp: '908',
-      datos: {
-        codigoGrafica: 'GBO',
-        titulo: 'Beni',
-        subTitulo: '',
-        datos: quemandoDatosFelinos,
-      },
+      titulo: 'Beni',
+      subTitulo: '',
+      datos: quemandoDatosFelinos,
     },
     {
       codigoMefp: '909',
-      datos: {
-        codigoGrafica: 'GBO',
-        titulo: 'Pando',
-        subTitulo: '',
-        datos: quemandoDatosFelinos,
-      },
+      titulo: 'Pando',
+      subTitulo: '',
+      datos: quemandoDatosFelinos,
     },
   ]
 
@@ -156,6 +140,7 @@ const ComparativaGGAA = () => {
     const iniciarEstadoSwitches: {
       [key: string]: { codigoGrafica: string; estado: boolean }
     } = {}
+    const inicioEstadoGraficos: { [key: string]: Set<GraficoSeleccionado> } = {}
     let activados = 0
     sectorSeleccionado?.subsectores.forEach((subsector) => {
       subsector.variables.forEach((variable) => {
@@ -164,9 +149,26 @@ const ComparativaGGAA = () => {
           codigoGrafica: variable.codigoGrafica,
           estado: seActiva,
         }
+        if (entidadSeleccionadaA && entidadSeleccionadaB && seActiva) {
+          const conjuntoDeGtraficos = new Set<GraficoSeleccionado>
+          conjuntoDeGtraficos.add({
+            codigoGrafica: variable.codigoGrafica,
+            titulo: entidadSeleccionadaA?.titulo,
+            subTitulo: entidadSeleccionadaA?.subTitulo,
+            datos: entidadSeleccionadaA?.datos,
+          })
+          conjuntoDeGtraficos.add({
+            codigoGrafica: variable.codigoGrafica,
+            titulo: entidadSeleccionadaB?.titulo,
+            subTitulo: entidadSeleccionadaB?.subTitulo,
+            datos: entidadSeleccionadaB?.datos,
+          })
+          inicioEstadoGraficos[variable.nombre] = conjuntoDeGtraficos
+        }
         if (seActiva) activados++
       })
     })
+    setEstadoGraficos(inicioEstadoGraficos)
     setEstadoSwitches(iniciarEstadoSwitches)
   }
   const controlEstadoSwitches = (id: string) => {
@@ -185,6 +187,7 @@ const ComparativaGGAA = () => {
       ...prevEstado,
       [id]: { ...prevEstado[id], estado: !estaActivo },
     }))
+    actualizarGraficos(id, estaActivo)
   }
   const obteneindoDatosParaAmbasEntides = (
     codigoMefpA: string,
@@ -197,8 +200,38 @@ const ComparativaGGAA = () => {
       (datosEntidad) => datosEntidad.codigoMefp === codigoMefpB
     )
     if (datosEntidadA && datosEntidadB) {
-      setEntidadSeleccionadaA(datosEntidadA.datos)
-      setEntidadSeleccionadaB(datosEntidadB.datos)
+      setEntidadSeleccionadaA(datosEntidadA)
+      setEntidadSeleccionadaB(datosEntidadB)
+    }
+  }
+  const actualizarGraficos = (id: string, estaActivo: boolean) => {
+    const codigoGrafica = estadoSwitches[id].codigoGrafica
+    if (entidadSeleccionadaA && entidadSeleccionadaB) {
+      const conjuntoDeGtraficos = new Set<GraficoSeleccionado>
+      conjuntoDeGtraficos.add({
+        codigoGrafica: codigoGrafica,
+        titulo: entidadSeleccionadaA?.titulo,
+        subTitulo: entidadSeleccionadaA?.subTitulo,
+        datos: entidadSeleccionadaA?.datos,
+      })
+      conjuntoDeGtraficos.add({
+        codigoGrafica: codigoGrafica,
+        titulo: entidadSeleccionadaB?.titulo,
+        subTitulo: entidadSeleccionadaB?.subTitulo,
+        datos: entidadSeleccionadaB?.datos,
+      })
+      if(!estaActivo){
+        setEstadoGraficos((graficosAnteriores) => ({
+          ...graficosAnteriores,
+          [id]: conjuntoDeGtraficos
+        }))
+      }else{
+        setEstadoGraficos((graficosAnteriores)=> {
+          const nuevosEstadosGrafico = {...graficosAnteriores}
+          delete nuevosEstadosGrafico[id]
+          return nuevosEstadosGrafico
+        })
+      }
     }
   }
 
@@ -274,13 +307,21 @@ const ComparativaGGAA = () => {
             </Paper>
           </Grid>
           <Grid item md={8} xs={12}>
-            <>GRAFICO DE CRUCE DE VARAIBLES</>
-            <> ---- </>
-            <>{entidadSeleccionadaA?.titulo}</>
-            <>{entidadSeleccionadaA?.codigoGrafica}</>
-            <> ---- </>
-            <>{entidadSeleccionadaB?.titulo}</>
-            <>{entidadSeleccionadaB?.codigoGrafica}</>
+            <Box sx={{ display: 'flex', justifyContent: 'center', alignItems: 'center', flexWrap: 'wrap', alignContent: 'flex-start' }}>
+              {Object.keys(estadoGraficos).map((key) => (
+                Array.from(estadoGraficos[key]).map((grafico, index) => (
+                  <Box key={`${key}-${index}`} sx={{ width: { md: '50%', xs: '100%' }, height: 'auto' }}>
+                    <VistaGraficaSelecionada
+                      id={`${grafico.titulo}-${index}-comparativa`}
+                      codigoGrafica={grafico.codigoGrafica}
+                      titulo={grafico.titulo}
+                      subTitulo={grafico.subTitulo}
+                      datos={grafico.datos}
+                    />
+                  </Box>
+                ))
+              ))}
+            </Box>
           </Grid>
         </Grid>
       )}
