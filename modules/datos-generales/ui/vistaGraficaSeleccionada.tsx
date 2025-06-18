@@ -1,6 +1,6 @@
 import { Card } from "@mui/material"
 import { ChartDataType } from "../../../common/types/graficoType"
-import { mapaGraficos } from "../types/sector"
+import { mapaGraficos } from "../types/selectorDinamico"
 
 export interface Props {
     id: string

@@ -3,6 +3,8 @@ import HorizontalBarChart from '../../../common/components/ui/echarts/barChart/H
 import OppositeBarChart from '../../../common/components/ui/echarts/barChart/OppositeBar'
 import VerticalBarChart from '../../../common/components/ui/echarts/barChart/VerticalBarChart'
 import GaugeChart from '../../../common/components/ui/echarts/gauge/GaugeChart'
+import DetailedIconChart from '../../../common/components/ui/echarts/iconChart/DetailedIconChart'
+import PieDoughnutChart from '../../../common/components/ui/echarts/pieChart/PieDoughnutChart'
 import { ChartDataType } from '../../../common/types/graficoType'
 
 export const tiposGrafico = {
@@ -24,7 +26,8 @@ export const mapaGraficos = {
   [tiposGrafico.GBA]: GroupedBarChart,
   [tiposGrafico.GBO]: OppositeBarChart,
   [tiposGrafico.GIC]: GaugeChart,
-  // [tiposGrafico.GID]: DetailedIconChart,
+  [tiposGrafico.GDP]: PieDoughnutChart,
+  [tiposGrafico.GID]: DetailedIconChart,
   // [tiposGrafico.GLS]: LineStackedChart,
 }
 
@@ -226,7 +229,7 @@ export const datosIconosDetallados: ChartDataType[] = [
     datos: [
       { nombre: '2011', valor: 78 },
       { nombre: '2015', valor: 98 },
-      { nombre: '2015', valor: 98 },
+      { nombre: '2018', valor: 100 },
     ],
   },
   {
@@ -236,13 +239,22 @@ export const datosIconosDetallados: ChartDataType[] = [
       { nombre: '2015', valor: 28 },
     ],
   },
+  {
+    nombre: 'NUMERO DE DESARROLLADORES',
+    datos: [
+      { nombre: '2011', valor: 10 },
+      { nombre: '2015', valor: 25 },
+      { nombre: '2025', valor: 120 },
+    ]
+  }
 ]
-export const datosMuestraReloj: ChartDataType[] = [
+export const datosCanesFelinosAvesMuestraReloj: ChartDataType[] = [
   {
     nombre: '2012',
     datos: [
       { nombre: 'Felinos', valor: 512.45, porcentaje: 68 },
       { nombre: 'Canes', valor: 750.66, porcentaje: 100 },
+      { nombre: 'Aves', valor: 300.25, porcentaje: 40 }
     ],
   },
   {
@@ -250,6 +262,7 @@ export const datosMuestraReloj: ChartDataType[] = [
     datos: [
       { nombre: 'Felinos', valor: 1020.0, porcentaje: 91 },
       { nombre: 'Canes', valor: 1120.0, porcentaje: 100 },
+      { nombre: 'Aves', valor: 450.75, porcentaje: 45 }
     ],
   },
   {
@@ -257,6 +270,7 @@ export const datosMuestraReloj: ChartDataType[] = [
     datos: [
       { nombre: 'Felinos', valor: 970.32, porcentaje: 85 },
       { nombre: 'Canes', valor: 1141.55, porcentaje: 100 },
+      { nombre: 'Aves', valor: 500.05, porcentaje: 50 }
     ],
   },
 ]

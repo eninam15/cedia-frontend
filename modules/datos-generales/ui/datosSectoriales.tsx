@@ -15,10 +15,11 @@ import { CustomSwitch } from '../../../common/components/ui/botones/CustomSwitch
 import VistaGraficaSelecionada from './vistaGraficaSeleccionada'
 import {
   datosIconosDetallados,
-  datosMuestraReloj,
+  datosCanesFelinosAvesMuestraReloj,
   quemandoDatosCanesAgrupados,
   quemandoDatosFelinos,
-} from '../types/sector'
+  quemandoDatosFelinosAgrupados,
+} from '../types/selectorDinamico'
 
 const DatosSectoriales = () => {
   const [datosEntidades, setDatosEntidades] = useState<PeticionNivelType>()
@@ -34,7 +35,7 @@ const DatosSectoriales = () => {
 
   const quemandoGraficosIniciales: GraficoSeleccionado[] = [
     {
-      codigoGrafica: 'GBQ',
+      codigoGrafica: 'GBH',
       titulo: 'Distribución del gsto sectorial (MM Bs. y porcentaje)',
       subTitulo: 'Poblacions de canes agrupados',
       datos: quemandoDatosCanesAgrupados,
@@ -49,13 +50,13 @@ const DatosSectoriales = () => {
       codigoGrafica: 'GIC',
       titulo: 'variable2',
       subTitulo: 'Poblacion de felinos grandes',
-      datos: datosMuestraReloj,
+      datos: datosCanesFelinosAvesMuestraReloj,
     },
     {
-      codigoGrafica: 'GBA',
+      codigoGrafica: 'GDP',
       titulo: 'variable3',
       subTitulo: 'Unidades educativas',
-      datos: datosIconosDetallados,
+      datos: quemandoDatosCanesAgrupados,
     },
     {
       codigoGrafica: 'GBV',
@@ -67,13 +68,13 @@ const DatosSectoriales = () => {
       codigoGrafica: 'GBO',
       titulo: 'variable5',
       subTitulo: 'Poblacion de felinos grandes',
-      datos: quemandoDatosFelinos,
+      datos: quemandoDatosFelinosAgrupados,
     },
     {
-      codigoGrafica: 'GBV',
+      codigoGrafica: 'GID',
       titulo: 'variable6',
       subTitulo: 'Poblacion de felinos grandes',
-      datos: quemandoDatosFelinos,
+      datos: quemandoDatosFelinosAgrupados,
     },
   ]
 
@@ -219,6 +220,9 @@ const DatosSectoriales = () => {
           alignItems="flex-start"
         >
           <Grid item md={4} xs={12}>
+            <>
+              Seleccione hasta 2 varibales para su visualizacion
+            </>
             <Paper elevation={10} sx={{ padding: 2 }}>
               {sectorSeleccionado.subsectores.map(
                 (subsectorData, indexSubsector) => {
@@ -264,7 +268,6 @@ const DatosSectoriales = () => {
               )}
             </Paper>
           </Grid>
-
           <Grid item md={8} xs={12}>
             <Box
               sx={{
@@ -291,7 +294,7 @@ const DatosSectoriales = () => {
               ))}
             </Box>
           </Grid>
-        </Grid>
+        </Grid >
       )}
     </>
   )

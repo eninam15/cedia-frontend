@@ -19,7 +19,7 @@ const FiltroSector = ({
 }: FiltroSectorType) => {
 
   const [entidades, setEntidades] = useState<EntidadType[]>([])
-  const { control, watch, getValues } = useForm<FiltroType>({
+  const { control, watch, getValues, setValue } = useForm<FiltroType>({
     defaultValues: {
       codigoNivel: nivelesDisponibles[0]?.nombre,
       codigoMefp: null,
@@ -46,6 +46,7 @@ const FiltroSector = ({
     if (Object.keys(codigoMefp).length > 0) {
       accionCorrecta(codigoSector)
     }
+    
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [filtroCodigoSectorWatch, filtroCodigoMefpWatch])
 

@@ -14,12 +14,11 @@ import { Box, Grid, Paper, Typography } from '@mui/material'
 import { CustomSwitch } from '../../../common/components/ui/botones/CustomSwitch'
 import {
   datosIconosDetallados,
-  datosMuestraReloj,
   quemandoDatosFelinos,
-} from '../types/sector'
+  datosCanesFelinosAvesMuestraReloj,
+} from '../types/selectorDinamico'
 import { ChartDataType } from '../../../common/types/graficoType'
 import VistaGraficaSelecionada from './vistaGraficaSeleccionada'
-import { Neutro } from '../../../stories/components/atomos/BadgeSidebar.stories'
 
 export interface ComparativaType {
   codigoMefp: string
@@ -56,12 +55,11 @@ const ComparativaGGAA = () => {
       codigoMefp: '902',
       titulo: 'La Paz',
       subTitulo: '',
-      datos: datosMuestraReloj,
+      datos: datosCanesFelinosAvesMuestraReloj,
 
     },
     {
       codigoMefp: '903',
-
       titulo: 'Cochabamba',
       subTitulo: '',
       datos: datosIconosDetallados,
@@ -259,7 +257,7 @@ const ComparativaGGAA = () => {
         />
       )}
       {sectorSeleccionado && (
-        <Grid container justifyContent="space-around" spacing={2}>
+        <Grid container justifyContent="space-around" spacing={3}>
           <Grid item md={4} xs={12}>
             <Paper elevation={10} sx={{ padding: 2, overflowY: 'auto' }}>
               {sectorSeleccionado.subsectores.map(
@@ -307,10 +305,10 @@ const ComparativaGGAA = () => {
             </Paper>
           </Grid>
           <Grid item md={8} xs={12}>
-            <Box sx={{ display: 'flex', justifyContent: 'center', alignItems: 'center', flexWrap: 'wrap', alignContent: 'flex-start' }}>
+            <Box sx={{ display: 'flex', justifyContent: 'center', alignItems: 'center', flexWrap: 'wrap', alignContent: 'flex-start'}}>
               {Object.keys(estadoGraficos).map((key) => (
                 Array.from(estadoGraficos[key]).map((grafico, index) => (
-                  <Box key={`${key}-${index}`} sx={{ width: { md: '50%', xs: '100%' }, height: 'auto' }}>
+                  <Box key={`${key}-${index}`} sx={{ width: { md: '50%', xs: '100%' }, height: 'auto'}}>
                     <VistaGraficaSelecionada
                       id={`${grafico.titulo}-${index}-comparativa`}
                       codigoGrafica={grafico.codigoGrafica}
