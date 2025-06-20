@@ -12,7 +12,7 @@ import { EntidadType } from '../../admin/entidades/types/entidadesCRUDTypes'
 export interface FiltroSectorType {
   nivelesDisponibles: PeticionNivelType
   sectoresDisponibles: SectorType[]
-  accionCorrecta: (id: string, codigoMefpA: string, codigoMefpB: string) => void
+  accionCorrecta: (sectorA: string, sectorB: string, repedido: boolean) => void
 }
 
 export interface FiltroCruceDeVariableType {
@@ -31,9 +31,7 @@ const FiltroCruceDeVariable = ({
   sectoresDisponibles,
   accionCorrecta,
 }: FiltroSectorType) => {
-  const [entidades, setEntidades] = useState<EntidadType[]>([])
-  const [estadoEntidades, setEstadoEntidades] = useState<boolean>(true)
-  const { control, watch, getValues, setValue } =
+  const { control, watch, getValues } =
     useForm<FiltroCruceDeVariableType>({
       defaultValues: {
         // codigoNivel: nivelesDisponibles[0]?.nombre,
@@ -43,20 +41,17 @@ const FiltroCruceDeVariable = ({
       },
     })
 
-  const filtroCodigoNivelWatch: string = watch('codigoNivel')
-  const valorCodigoNivelGetValues: string = getValues('codigoNivel')
+  const filtroSectorWatchA: string = watch('codigoSectorA')
+  const filtroSectorWatchB: string = watch('codigoSectorB')
+  const sectorSeleccionadoA: string = getValues('codigoSectorA')
+  const sectorSeleccionadoB: string = getValues('codigoSectorB')
 
   useEffect(() => {
-    const codigoNivel = valorCodigoNivelGetValues
-    const entidadesEncontradas = Object.values(nivelesDisponibles).find(
-      (nivel) => nivel.codigo === valorCodigoNivelGetValues
-    )
-    if (entidadesEncontradas) {
-      setEntidades(entidadesEncontradas?.entidades)
+    if (sectorSeleccionadoA && sectorSeleccionadoB) {
+      accionCorrecta(sectorSeleccionadoA, sectorSeleccionadoB, sectorSeleccionadoA === sectorSeleccionadoB ? true : false)
     }
-    setEstadoEntidades(true)
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [filtroCodigoNivelWatch])
+  }, [filtroSectorWatchA, filtroSectorWatchB])
 
   return (
     <>

@@ -103,9 +103,9 @@ export const quemandoDatosFelinos: ChartDataType[] = [
     datos: [
       { nombre: 'Siamés', valor: 8 },
       { nombre: 'Persa', valor: 10 },
-      { nombre: 'Maine Coon', valor: 14 },
+      { nombre: 'Maine Coon', valor: 34 },
       { nombre: 'Ragdoll', valor: 12 },
-      { nombre: 'Bengalí', valor: 9 },
+      { nombre: 'Bengalí', valor: 18 },
       { nombre: 'Sphynx', valor: 7 },
       { nombre: 'British Shorthair', valor: 11 },
     ],
