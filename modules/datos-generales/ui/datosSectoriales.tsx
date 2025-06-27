@@ -31,6 +31,10 @@ const DatosSectoriales = () => {
   const [estadoGraficos, setEstadoGraficos] = useState<{
     [ket: string]: GraficoSeleccionado
   }>({})
+  const [datosGraficos, setDatosGraficos] = useState<GraficoSeleccionado[]>([])
+  const [idEntidadSeleccionada, setIdEntidadSeleccionada] = useState<string>('')
+  const [idSectorSeleccionada, setIdSectorSeleccionada] = useState<string>('')
+
   const { Alerta } = useAlerts()
 
   const quemandoGraficosIniciales: GraficoSeleccionado[] = [
@@ -78,9 +82,13 @@ const DatosSectoriales = () => {
     },
   ]
 
-  const seleccionarSector = (id: string) => {
-    setSectorSeleccionado(datosSectores.find((sector) => sector.id === id))
+  const seleccionarSector = (idSector: string, idEndidad: string) => {
+    setSectorSeleccionado(
+      datosSectores.find((sector) => sector.id === idSector)
+    )
     setEstadoSwitches({})
+    setIdEntidadSeleccionada(idEndidad)
+    setIdSectorSeleccionada(idSector)
   }
 
   const obtenerEntidadesPeticion = async () => {
@@ -105,6 +113,20 @@ const DatosSectoriales = () => {
       Alerta({ mensaje: `${InterpreteMensajes(e)}`, variant: 'error' })
     }
   }
+  const obtenerDatosGraficos = async (idSector: string, idEntidad: string) => {
+    try {
+      const respuesta = await Servicios.get({
+        url: `${Constantes.baseUrl}/sector2/${idSector}/${idEntidad}`,
+      })
+      setDatosGraficos(respuesta.datos)
+      console.log('.........................')
+      console.log(respuesta.datos)
+      console.log('.........................')
+    } catch (e) {
+      imprimir('Error al obtener datos para los graficos')
+      Alerta({ mensaje: `${InterpreteMensajes(e)}`, variant: 'error' })
+    }
+  }
   const inicioEstadoSwitches = () => {
     const iniciarEstadoSwitches: {
       [key: string]: { codigoGrafica: string; estado: boolean }
@@ -119,7 +141,7 @@ const DatosSectoriales = () => {
           codigoGrafica: variable.codigoGrafica,
           estado: seActiva,
         }
-        const datos = quemandoGraficosIniciales.find(
+        const datos = datosGraficos.find(
           (graficoBusca) =>
             graficoBusca.codigoGrafica === variable.codigoGrafica
         )
@@ -199,7 +221,10 @@ const DatosSectoriales = () => {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
   useEffect(() => {
-    inicioEstadoSwitches()
+    if (sectorSeleccionado) {
+      obtenerDatosGraficos(idSectorSeleccionada, idEntidadSeleccionada)
+      inicioEstadoSwitches()
+    }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [sectorSeleccionado])
 
@@ -220,9 +245,7 @@ const DatosSectoriales = () => {
           alignItems="flex-start"
         >
           <Grid item md={4} xs={12}>
-            <>
-              Seleccione hasta 2 varibales para su visualizacion
-            </>
+            <>Seleccione hasta 2 varibales para su visualizacion</>
             <Paper elevation={10} sx={{ padding: 2 }}>
               {sectorSeleccionado.subsectores.map(
                 (subsectorData, indexSubsector) => {
@@ -294,7 +317,7 @@ const DatosSectoriales = () => {
               ))}
             </Box>
           </Grid>
-        </Grid >
+        </Grid>
       )}
     </>
   )
