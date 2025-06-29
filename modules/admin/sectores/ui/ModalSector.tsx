@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react'
 import {
+  ActualizarSubsectorCompletoDto,
   CrearEditarSectorConSubsectores,
   CrearEditarSubsectorType,
   SectorCRUDType,
@@ -76,10 +77,17 @@ export const ModalSector = ({
           }) || [],
       },
     })
-  const transformarSubsectores = (subsectores: CrearEditarSubsectorType[]) => {
+
+  const transformarSubsectores = (
+    subsectores: CrearEditarSubsectorType[]
+  ): ActualizarSubsectorCompletoDto[] => {
     return subsectores.map((subsector) => ({
-      ...subsector,
-      icono: subsector.icono?.label,
+      id: subsector.id,
+      nombre: subsector.nombre!,
+      icono: subsector.icono?.label || '',
+      visualizaciones:
+        subsector.visualizaciones?.map((codigo) => ({ codigoVista: codigo })) ??
+        [],
     }))
   }
 
@@ -135,7 +143,7 @@ export const ModalSector = ({
 
   return (
     <form onSubmit={handleSubmit(guardarActualizarSectoresPeticion)}>
-      <DialogContent dividers>
+      <DialogContent dividers sx={{ maxHeight: 420 }}>
         <Grid container spacing={2}>
           <Grid item xs={12}>
             <FormInputText
@@ -231,11 +239,14 @@ export const ModalSector = ({
             return (
               <Grid
                 container
-                spacing={2}
+                spacing={1}
                 key={subsector?.id}
-                sx={{ mb: 2, p: 2, borderRadius: 1 }}
+                sx={{
+                  mb: 2,
+                  paddingLeft: 2,
+                }}
               >
-                <Grid item xs={12} sm={12} md={4}>
+                <Grid item xs={12} sm={12} md={12}>
                   <FormInputText
                     id={`subsectores.${index}.nombre`}
                     name={`subsectores.${index}.nombre`}
@@ -245,7 +256,7 @@ export const ModalSector = ({
                     disabled={loadingModal}
                   />
                 </Grid>
-                <Grid item xs={12} sm={5} md={4}>
+                <Grid item xs={6} sm={5} md={5}>
                   <FormInputAutocomplete
                     id={`subsectores.${index}.icono`}
                     name={`subsectores.${index}.icono`}
@@ -274,7 +285,7 @@ export const ModalSector = ({
                     )}
                   />
                 </Grid>
-                <Grid item xs={12} sm={6} md={3}>
+                <Grid item xs={5} sm={6} md={6}>
                   <FormInputDropdownMultiple
                     id={`subsectores.${index}.visualizaciones`}
                     name={`subsectores.${index}.visualizaciones`}
@@ -290,7 +301,7 @@ export const ModalSector = ({
                 </Grid>
                 <Grid
                   item
-                  xs={12}
+                  xs={1}
                   sm={1}
                   sx={{
                     display: 'flex',

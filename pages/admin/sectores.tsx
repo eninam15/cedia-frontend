@@ -87,7 +87,7 @@ const Sectores: NextPage = () => {
         key={`${sectorData.id}-${indexSector}-colorPrimario`}
         sx={{
           display: 'flex',
-          width: 100,
+          width: 90,
           height: 30,
           backgroundColor: sectorData.colorPrimario,
           textTransform: 'uppercase',
@@ -118,7 +118,7 @@ const Sectores: NextPage = () => {
         key={`${sectorData.id}-${indexSector}-colorSecundario`}
         sx={{
           display: 'flex',
-          width: 100,
+          width: 90,
           height: 30,
           backgroundColor: sectorData.colorSecundario,
           textTransform: 'uppercase',
@@ -148,7 +148,7 @@ const Sectores: NextPage = () => {
         key={`${sectorData.id}-${indexSector}-colorTerciario`}
         sx={{
           display: 'flex',
-          width: 100,
+          width: 90,
           height: 30,
           backgroundColor: sectorData.colorTerciario,
           textTransform: 'uppercase',
@@ -178,21 +178,33 @@ const Sectores: NextPage = () => {
       <Box
         key={`${sectorData.id}-${indexSector}-subsectores`}
         sx={{
-          display: 'flex',
-          width: 100,
-          height: 30,
-          alignItems: 'center',
-          justifyContent: 'center',
-          borderRadius: '25px',
+          maxWidth: 180,
+          minHeight: 45,
         }}
       >
-        <Stack direction="row" spacing={1} flexWrap="wrap">
+        <Stack
+          direction="row"
+          flexWrap="wrap"
+          sx={{
+            overflowY: 'scroll-visible',
+            scrollbarColor: 'gray transparent',
+            overflowX: 'hidden',
+            width: '100%',
+            justifyContent: 'center',
+            maxHeight: 70,
+            paddingLeft: 1,
+          }}
+        >
           {sectorData.subsectores.map((subsector, index) => (
             <Chip
               key={index}
               label={subsector.nombre}
-              icon={<Icono color="secondary">{subsector.icono}</Icono>}
               variant="outlined"
+              icon={<Icono color="secondary">{subsector.icono}</Icono>}
+              sx={{
+                padding: 1,
+                margin: '0 0.85rem 0.19rem 0',
+              }}
             />
           ))}
         </Stack>
@@ -229,7 +241,8 @@ const Sectores: NextPage = () => {
             accion={() => {
               editarEstadoSectorModal(sectorData)
             }}
-            desactivado={sectorData.estado === EstadoSector.INACTIVO}
+            // desactivado={sectorData.estado === EstadoSector.INACTIVO}
+            desactivado={false} //TODO: COMPRENDER COMO TRABAJA ESTO
             color={
               sectorData.estado === EstadoSector.ACTIVO ? 'success' : 'error'
             }
@@ -328,7 +341,7 @@ const Sectores: NextPage = () => {
     try {
       // TODO: Cuando se arregle en la parte de backend cambiar "sector2" a "sector"
       const url = `${Constantes.baseUrl}/sector2/${sector.id}/${
-        sector.estado === EstadoSector.ACTIVO ? 'Inactivacion' : 'Activacion'
+        sector.estado === EstadoSector.ACTIVO ? 'inactivacion' : 'activacion'
       }`
       const respuesta = await sesionPeticion({
         url: url,
