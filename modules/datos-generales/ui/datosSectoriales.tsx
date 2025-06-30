@@ -34,13 +34,14 @@ const DatosSectoriales = () => {
   const [datosGraficos, setDatosGraficos] = useState<GraficoSeleccionado[]>([])
   const [idEntidadSeleccionada, setIdEntidadSeleccionada] = useState<string>('')
   const [idSectorSeleccionada, setIdSectorSeleccionada] = useState<string>('')
+  const [ocurrioErroGrafico, setOcurrioErrorGrafico] = useState<boolean>(false)
 
   const { Alerta } = useAlerts()
 
   const quemandoGraficosIniciales: GraficoSeleccionado[] = [
     {
-      codigoGrafica: 'GBH',
-      titulo: 'Distribución del gsto sectorial (MM Bs. y porcentaje)',
+      codigoGrafica: 'GBV',
+      titulo: 'Ejecución del gasto total (MM Bs. y porcentaje)',
       subTitulo: 'Poblacions de canes agrupados',
       datos: quemandoDatosCanesAgrupados,
     },
@@ -119,9 +120,6 @@ const DatosSectoriales = () => {
         url: `${Constantes.baseUrl}/sector2/${idSector}/${idEntidad}`,
       })
       setDatosGraficos(respuesta.datos)
-      console.log('.........................')
-      console.log(respuesta.datos)
-      console.log('.........................')
     } catch (e) {
       imprimir('Error al obtener datos para los graficos')
       Alerta({ mensaje: `${InterpreteMensajes(e)}`, variant: 'error' })
@@ -176,15 +174,19 @@ const DatosSectoriales = () => {
       })
       return
     }
-    setEstadoSwitches((prevEstado) => ({
-      ...prevEstado,
-      [id]: { ...prevEstado[id], estado: !estaActivo },
-    }))
-    actualizarGraficos(id, estaActivo)
+
+    const graficoEncontrado = actualizarGraficos(id, estaActivo)
+
+    if (graficoEncontrado) {
+      setEstadoSwitches((prevEstado) => ({
+        ...prevEstado,
+        [id]: { ...prevEstado[id], estado: !estaActivo },
+      }))
+    }
   }
 
-  const actualizarGraficos = (id: string, estaActivo: boolean) => {
-    const graficoDatos = quemandoGraficosIniciales.find(
+  const actualizarGraficos = (id: string, estaActivo: boolean): boolean => {
+    const graficoDatos = datosGraficos.find(
       (graficoBusca) =>
         graficoBusca.codigoGrafica === estadoSwitches[id].codigoGrafica &&
         graficoBusca.titulo === id
@@ -194,7 +196,7 @@ const DatosSectoriales = () => {
         mensaje: 'Error al mostrar los datos en el grafico',
         variant: 'error',
       })
-      return
+      return false
     }
     if (!estaActivo) {
       setEstadoGraficos((graficosAnteriores) => ({
@@ -208,6 +210,7 @@ const DatosSectoriales = () => {
         return nuevoEstadoGrafico
       })
     }
+    return true
   }
 
   useEffect(() => {
@@ -245,7 +248,7 @@ const DatosSectoriales = () => {
           alignItems="flex-start"
         >
           <Grid item md={4} xs={12}>
-            <>Seleccione hasta 2 varibales para su visualizacion</>
+            <>Seleccione hasta 4 varibales para su visualizacion</>
             <Paper elevation={10} sx={{ padding: 2 }}>
               {sectorSeleccionado.subsectores.map(
                 (subsectorData, indexSubsector) => {
