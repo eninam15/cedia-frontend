@@ -36,6 +36,9 @@ const FiltroSector = ({
     if (entidadesEncontradas) {
       setEntidades(entidadesEncontradas?.entidades)
     }
+    setValue('codigoSector', '')
+    setValue('codigoMefp', null)
+    accionCorrecta('', '')
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [filtroCodigoNivelWatch])
 

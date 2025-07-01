@@ -119,7 +119,7 @@ const FiltroComparativa = ({
       Object.keys(codigoMefpA).length > 0 && Object.keys(codigoMefpB).length > 0
 
     if (verificacion && codigoSector) {
-      accionCorrecta(codigoSector, codigoMefpA.value, codigoMefpB.value)
+      accionCorrecta(codigoSector, codigoMefpA.key, codigoMefpB.key)
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [filtroCodigoSectorWatch, filtroCodigoMefpAWatch, filtroCodigoMefpBWatch])

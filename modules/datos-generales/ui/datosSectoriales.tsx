@@ -13,13 +13,8 @@ import FiltroSector from './filtroSector'
 import { Box, Grid, Paper, Typography } from '@mui/material'
 import { CustomSwitch } from '../../../common/components/ui/botones/CustomSwitch'
 import VistaGraficaSelecionada from './vistaGraficaSeleccionada'
-import {
-  datosIconosDetallados,
-  datosCanesFelinosAvesMuestraReloj,
-  quemandoDatosCanesAgrupados,
-  quemandoDatosFelinos,
-  quemandoDatosFelinosAgrupados,
-} from '../types/selectorDinamico'
+import { CustomFrame } from '../../../stories/utils/CustomFrame'
+import { FullScreenLoading } from '../../../common/components/ui/progreso/FullScreenLoading'
 
 const DatosSectoriales = () => {
   const [datosEntidades, setDatosEntidades] = useState<PeticionNivelType>()
@@ -34,60 +29,16 @@ const DatosSectoriales = () => {
   const [datosGraficos, setDatosGraficos] = useState<GraficoSeleccionado[]>([])
   const [idEntidadSeleccionada, setIdEntidadSeleccionada] = useState<string>('')
   const [idSectorSeleccionada, setIdSectorSeleccionada] = useState<string>('')
-  const [ocurrioErroGrafico, setOcurrioErrorGrafico] = useState<boolean>(false)
+  const [loaging, setLoading] = useState<boolean>(true)
 
   const { Alerta } = useAlerts()
 
-  const quemandoGraficosIniciales: GraficoSeleccionado[] = [
-    {
-      codigoGrafica: 'GBV',
-      titulo: 'Ejecución del gasto total (MM Bs. y porcentaje)',
-      subTitulo: 'Poblacions de canes agrupados',
-      datos: quemandoDatosCanesAgrupados,
-    },
-    {
-      codigoGrafica: 'GBA',
-      titulo: 'variable1',
-      subTitulo: 'Poblacion de felinos',
-      datos: quemandoDatosFelinos,
-    },
-    {
-      codigoGrafica: 'GIC',
-      titulo: 'variable2',
-      subTitulo: 'Poblacion de felinos grandes',
-      datos: datosCanesFelinosAvesMuestraReloj,
-    },
-    {
-      codigoGrafica: 'GDP',
-      titulo: 'variable3',
-      subTitulo: 'Unidades educativas',
-      datos: quemandoDatosCanesAgrupados,
-    },
-    {
-      codigoGrafica: 'GBV',
-      titulo: 'variable4',
-      subTitulo: 'Poblacion de felinos grandes',
-      datos: quemandoDatosFelinos,
-    },
-    {
-      codigoGrafica: 'GBO',
-      titulo: 'variable5',
-      subTitulo: 'Poblacion de felinos grandes',
-      datos: quemandoDatosFelinosAgrupados,
-    },
-    {
-      codigoGrafica: 'GID',
-      titulo: 'variable6',
-      subTitulo: 'Poblacion de felinos grandes',
-      datos: quemandoDatosFelinosAgrupados,
-    },
-  ]
-
   const seleccionarSector = (idSector: string, idEndidad: string) => {
+    setEstadoSwitches({})
+    setEstadoGraficos({})
     setSectorSeleccionado(
       datosSectores.find((sector) => sector.id === idSector)
     )
-    setEstadoSwitches({})
     setIdEntidadSeleccionada(idEndidad)
     setIdSectorSeleccionada(idSector)
   }
@@ -105,6 +56,7 @@ const DatosSectoriales = () => {
   }
   const obtenerSectoresPeticion = async () => {
     try {
+      setLoading(true)
       const respuesta = await Servicios.get({
         url: `${Constantes.baseUrl}/sector2/subsectores-variables`,
       })
@@ -112,10 +64,13 @@ const DatosSectoriales = () => {
     } catch (e) {
       imprimir('Error al obtner sectores', e)
       Alerta({ mensaje: `${InterpreteMensajes(e)}`, variant: 'error' })
+    } finally {
+      setLoading(false)
     }
   }
   const obtenerDatosGraficos = async (idSector: string, idEntidad: string) => {
     try {
+      setLoading(true)
       const respuesta = await Servicios.get({
         url: `${Constantes.baseUrl}/sector2/${idSector}/${idEntidad}`,
       })
@@ -123,6 +78,8 @@ const DatosSectoriales = () => {
     } catch (e) {
       imprimir('Error al obtener datos para los graficos')
       Alerta({ mensaje: `${InterpreteMensajes(e)}`, variant: 'error' })
+    } finally {
+      setLoading(false)
     }
   }
   const inicioEstadoSwitches = () => {
@@ -226,7 +183,13 @@ const DatosSectoriales = () => {
   useEffect(() => {
     if (sectorSeleccionado) {
       obtenerDatosGraficos(idSectorSeleccionada, idEntidadSeleccionada)
-      inicioEstadoSwitches()
+        .then(() => {
+          inicioEstadoSwitches()
+        })
+        .catch((e) => {
+          imprimir('Error al obtener los datos del grafico')
+          Alerta({ mensaje: InterpreteMensajes(e), variant: 'error' })
+        })
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [sectorSeleccionado])
@@ -240,6 +203,12 @@ const DatosSectoriales = () => {
           accionCorrecta={seleccionarSector}
         />
       )}
+      {loaging && (
+        <CustomFrame color="white" height="100%">
+          <FullScreenLoading />
+        </CustomFrame>
+      )}
+
       {sectorSeleccionado && (
         <Grid
           container
