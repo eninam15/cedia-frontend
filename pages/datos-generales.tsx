@@ -6,6 +6,7 @@ import DatosSectoriales from '../modules/datos-generales/ui/datosSectoriales'
 import ComparativaGGAA from '../modules/datos-generales/ui/comparativaGgaa'
 import DatosGenerales from '../modules/datos-generales/ui/datosGenerales'
 import dynamic from 'next/dynamic'
+import CruceDeVariable from '../modules/datos-generales/ui/cruceDeVariable'
 
 const MapaGeoreferenciaDeVariables = dynamic(
   () =>
@@ -44,6 +45,10 @@ const Sectores: NextPage = () => {
           <TabPanel value="2">
             <ComparativaGGAA />
           </TabPanel>
+          <TabPanel value="3">
+            <CruceDeVariable />
+          </TabPanel>
+          <TabPanel value="4">GEROGRAFIA DE VARIABLES</TabPanel>
           <TabPanel value="3">CRUCE DE VARIABLES</TabPanel>
           <TabPanel value="4">
             <MapaGeoreferenciaDeVariables />

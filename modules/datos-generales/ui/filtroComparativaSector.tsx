@@ -13,7 +13,7 @@ import { EntidadType } from '../../admin/entidades/types/entidadesCRUDTypes'
 export interface FiltroSectorType {
   nivelesDisponibles: PeticionNivelType
   sectoresDisponibles: SectorType[]
-  accionCorrecta: (id: string) => void
+  accionCorrecta: (id: string, codigoMefpA: string, codigoMefpB: string) => void
 }
 
 export interface FiltroComparativaType {
@@ -25,10 +25,9 @@ export interface FiltroComparativaType {
 }
 
 export interface Filtro {
-  id: string,
+  id: string
   nombre: string
 }
-
 
 const FiltroComparativa = ({
   nivelesDisponibles,
@@ -38,14 +37,15 @@ const FiltroComparativa = ({
   const [entidades, setEntidades] = useState<EntidadType[]>([])
   const [filtrosDatas, setFiltrosDatas] = useState<Filtro[]>([])
   const [estadoEntidades, setEstadoEntidades] = useState<boolean>(true)
-  const { control, watch, getValues, setValue } = useForm<FiltroComparativaType>({
-    defaultValues: {
-      codigoNivel: nivelesDisponibles[0]?.nombre,
-      codigoMefpA: null,
-      codigoMefpB: null,
-      filtro: filtrosDatas[0]?.nombre,
-    },
-  })
+  const { control, watch, getValues, setValue } =
+    useForm<FiltroComparativaType>({
+      defaultValues: {
+        codigoNivel: nivelesDisponibles[0]?.nombre,
+        codigoMefpA: null,
+        codigoMefpB: null,
+        filtro: filtrosDatas[0]?.nombre,
+      },
+    })
   const opcionesFiltroData = {
     GAD: {
       codigo: 'GAD',
@@ -65,7 +65,10 @@ const FiltroComparativa = ({
       codigo: 'GAM',
       filtros: [
         { id: '1', nombre: 'Entre 2 gobiernos' },
-        { id: '2', nombre: 'Entre municipios agrupados según categoría municipal' },
+        {
+          id: '2',
+          nombre: 'Entre municipios agrupados según categoría municipal',
+        },
         { id: '3', nombre: 'Entre municipios agrupados por departamento' },
       ],
     },
@@ -93,7 +96,9 @@ const FiltroComparativa = ({
     if (entidadesEncontradas) {
       setEntidades(entidadesEncontradas?.entidades)
     }
-    const filtroEncontrado = Object.values(opcionesFiltroData).find((filtro) => filtro.codigo === codigoNivel)
+    const filtroEncontrado = Object.values(opcionesFiltroData).find(
+      (filtro) => filtro.codigo === codigoNivel
+    )
     if (filtroEncontrado) {
       setFiltrosDatas(filtroEncontrado?.filtros)
     }
@@ -111,22 +116,26 @@ const FiltroComparativa = ({
     const codigoSector = getValues('codigoSector')
     if (!codigoMefpA || !codigoMefpB) return
     const verificacion =
-      Object.keys(codigoMefpA).length > 0 &&
-      Object.keys(codigoMefpB).length > 0
+      Object.keys(codigoMefpA).length > 0 && Object.keys(codigoMefpB).length > 0
 
     if (verificacion && codigoSector) {
-      accionCorrecta(codigoSector)
+      accionCorrecta(
+        codigoSector,
+        `${codigoMefpA.key}-${codigoMefpA.value}`,
+        `${codigoMefpB.key}-${codigoMefpB.value}`
+      )
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [filtroCodigoSectorWatch, filtroCodigoMefpAWatch, filtroCodigoMefpBWatch])
 
-
   useEffect(() => {
-    setEstadoEntidades(getValues('filtro') !== '2' && getValues('filtro') !== '3')
+    setEstadoEntidades(
+      getValues('filtro') !== '2' && getValues('filtro') !== '3'
+    )
     setValue('codigoMefpA', null)
     setValue('codigoMefpB', null)
     setValue('codigoSector', '')
-    accionCorrecta('')
+    accionCorrecta('', '', '')
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [filtroFiltroWatch])
 
@@ -168,44 +177,48 @@ const FiltroComparativa = ({
               }))}
             />
           </Grid>
-          {estadoEntidades && (<><Grid item xs={11} sm={4} md={2}>
-            <FormInputAutocomplete
-              id="CodigoMefpA"
-              name="codigoMefpA"
-              label="Gobierno Autonomo A"
-              control={control}
-              options={Object.values(entidades).map((entidad) => ({
-                key: entidad.id,
-                value: entidad.codigoMefp,
-                label: `${entidad.codigoMefp}-${entidad.nombre}`,
-              }))}
-              getOptionLabel={(opcion) => opcion.label}
-              renderOption={(opcion) => <>{opcion.label}</>}
-              disabled={!valorCodigoNivelGetValues}
-              isOptionEqualToValue={(opcion, valor) =>
-                opcion.value === valor.value
-              }
-            />
-          </Grid>
-            <Grid item xs={11} sm={4} md={2}>
-              <FormInputAutocomplete
-                id="CodigoMefpB"
-                name="codigoMefpB"
-                label="Gobierno Autonomo B"
-                control={control}
-                options={Object.values(entidades).map((entidad) => ({
-                  key: entidad.id,
-                  value: entidad.codigoMefp,
-                  label: `${entidad.codigoMefp}-${entidad.nombre}`,
-                }))}
-                getOptionLabel={(opcion) => opcion.label}
-                renderOption={(opcion) => <>{opcion.label}</>}
-                disabled={!valorCodigoNivelGetValues}
-                isOptionEqualToValue={(opcion, valor) =>
-                  opcion.value === valor.value
-                }
-              />
-            </Grid></>)}
+          {estadoEntidades && (
+            <>
+              <Grid item xs={11} sm={4} md={2}>
+                <FormInputAutocomplete
+                  id="CodigoMefpA"
+                  name="codigoMefpA"
+                  label="Gobierno Autonomo A"
+                  control={control}
+                  options={Object.values(entidades).map((entidad) => ({
+                    key: entidad.id,
+                    value: entidad.nombre,
+                    label: `${entidad.codigoMefp}-${entidad.nombre}`,
+                  }))}
+                  getOptionLabel={(opcion) => opcion.label}
+                  renderOption={(opcion) => <>{opcion.label}</>}
+                  disabled={!valorCodigoNivelGetValues}
+                  isOptionEqualToValue={(opcion, valor) =>
+                    opcion.value === valor.value
+                  }
+                />
+              </Grid>
+              <Grid item xs={11} sm={4} md={2}>
+                <FormInputAutocomplete
+                  id="CodigoMefpB"
+                  name="codigoMefpB"
+                  label="Gobierno Autonomo B"
+                  control={control}
+                  options={Object.values(entidades).map((entidad) => ({
+                    key: entidad.id,
+                    value: entidad.nombre,
+                    label: `${entidad.codigoMefp}-${entidad.nombre}`,
+                  }))}
+                  getOptionLabel={(opcion) => opcion.label}
+                  renderOption={(opcion) => <>{opcion.label}</>}
+                  disabled={!valorCodigoNivelGetValues}
+                  isOptionEqualToValue={(opcion, valor) =>
+                    opcion.value === valor.value
+                  }
+                />
+              </Grid>
+            </>
+          )}
           <Grid item xs={11} sm={4} md={2}>
             <FormInputDropdown
               id="CodigoSector"
