@@ -21,9 +21,9 @@ const ComparativaGGAA = () => {
   const [datosSectores, setDatosSectores] = useState<SectorType[]>([])
   const [sectorSeleccionado, setSectorSeleccionado] = useState<SectorType>()
   const [entidadSeleccionadaA, setEntidadSeleccionadaA] =
-    useState<GraficoSeleccionado>()
+    useState<GraficoSeleccionado[]>()
   const [entidadSeleccionadaB, setEntidadSeleccionadaB] =
-    useState<GraficoSeleccionado>()
+    useState<GraficoSeleccionado[]>()
   const [estadoSwitches, setEstadoSwitches] = useState<{
     [key: string]: { codigoGrafica: string; estado: boolean }
   }>({})
@@ -32,8 +32,14 @@ const ComparativaGGAA = () => {
   }>({})
   const [loading, setLoading] = useState<boolean>(true)
   const [idSectorSeleccionada, setIdSectorSeleccionada] = useState<string>('')
-  const [idEntidadSeleccionadaA, setIdEntidadSeleccionadaA] = useState<string>('')
-  const [idEntidadSeleccionadaB, setIdEntidadSeleccionadaB] = useState<string>('')
+  const [idEntidadSeleccionadaA, setIdEntidadSeleccionadaA] =
+    useState<string>('')
+  const [idEntidadSeleccionadaB, setIdEntidadSeleccionadaB] =
+    useState<string>('')
+  const [nombreEntidadSeleccionadaA, setNombreEntidadSeleccionadaA] =
+    useState<string>('')
+  const [nombreEntidadSeleccionadaB, setNombreEntidadSeleccionadaB] =
+    useState<string>('')
   const { Alerta } = useAlerts()
 
   const seleccionarSector = (
@@ -41,9 +47,13 @@ const ComparativaGGAA = () => {
     entidadA: string,
     entidadB: string
   ) => {
-    setSectorSeleccionado(datosSectores.find((sector) => sector.id === idSector))
-    setIdEntidadSeleccionadaA(entidadA)
-    setIdEntidadSeleccionadaB(entidadB)
+    setSectorSeleccionado(
+      datosSectores.find((sector) => sector.id === idSector)
+    )
+    setIdEntidadSeleccionadaA(entidadA.split('-')[0])
+    setIdEntidadSeleccionadaB(entidadB.split('-')[0])
+    setNombreEntidadSeleccionadaA(entidadA.split('-')[1])
+    setNombreEntidadSeleccionadaB(entidadB.split('-')[1])
     setIdSectorSeleccionada(idSector)
     setEstadoSwitches({})
   }
@@ -70,7 +80,10 @@ const ComparativaGGAA = () => {
       Alerta({ mensaje: `${InterpreteMensajes(e)}`, variant: 'error' })
     }
   }
-  const obtenerDatosGraficosEntidadA = async (idSector: string, idEntidad: string) => {
+  const obtenerDatosGraficosEntidadA = async (
+    idSector: string,
+    idEntidad: string
+  ) => {
     try {
       setLoading(true)
       const respuesta = await Servicios.get({
@@ -84,7 +97,10 @@ const ComparativaGGAA = () => {
       setLoading(false)
     }
   }
-  const obtenerDatosGraficosEntidadB = async (idSector: string, idEntidad: string) => {
+  const obtenerDatosGraficosEntidadB = async (
+    idSector: string,
+    idEntidad: string
+  ) => {
     try {
       setLoading(true)
       const respuesta = await Servicios.get({
@@ -111,21 +127,34 @@ const ComparativaGGAA = () => {
           codigoGrafica: variable.codigoGrafica,
           estado: seActiva,
         }
-        if (entidadSeleccionadaA && entidadSeleccionadaB && seActiva) {
-          const conjuntoDeGtraficos = new Set<GraficoSeleccionado>
+        const datosA = entidadSeleccionadaA?.find(
+          (valor) =>
+            valor.codigoGrafica === variable.codigoGrafica &&
+            valor.titulo === variable.nombre
+        )
+        const datosB = entidadSeleccionadaB?.find(
+          (valor) =>
+            valor.codigoGrafica === variable.codigoGrafica &&
+            valor.titulo === variable.nombre
+        )
+        if (datosA && datosB && seActiva) {
+          const conjuntoDeGtraficos = new Set<GraficoSeleccionado>()
           conjuntoDeGtraficos.add({
             codigoGrafica: variable.codigoGrafica,
-            titulo: entidadSeleccionadaA?.titulo,
-            subTitulo: entidadSeleccionadaA?.subTitulo,
-            datos: entidadSeleccionadaA?.datos,
+            titulo: nombreEntidadSeleccionadaA,
+            subTitulo: datosA?.subTitulo,
+            datos: datosA?.datos,
           })
           conjuntoDeGtraficos.add({
             codigoGrafica: variable.codigoGrafica,
-            titulo: entidadSeleccionadaB?.titulo,
-            subTitulo: entidadSeleccionadaB?.subTitulo,
-            datos: entidadSeleccionadaB?.datos,
+            titulo: nombreEntidadSeleccionadaB,
+            subTitulo: datosB?.subTitulo,
+            datos: datosB?.datos,
           })
           inicioEstadoGraficos[variable.nombre] = conjuntoDeGtraficos
+        } else {
+          iniciarEstadoSwitches[variable.nombre].estado = false
+          return
         }
         if (seActiva) activados++
       })
@@ -145,53 +174,55 @@ const ComparativaGGAA = () => {
       })
       return
     }
-    setEstadoSwitches((prevEstado) => ({
-      ...prevEstado,
-      [id]: { ...prevEstado[id], estado: !estaActivo },
-    }))
-    actualizarGraficos(id, estaActivo)
-  }
-  const obteneindoDatosParaAmbasEntides = (
-    idSector: string,
-    entidadA: string,
-    entidadB: string
-  ) => {
-    obtenerDatosGraficosEntidadA(idSector, entidadA)
-      .then(() => obtenerDatosGraficosEntidadB(idSector, entidadB))
-      .catch((e) => {
-        imprimir('Error al obtener datos de las entidades', e)
-        Alerta({ mensaje: InterpreteMensajes(e), variant: 'error' })
-      })
-  }
-  const actualizarGraficos = (id: string, estaActivo: boolean) => {
-    const codigoGrafica = estadoSwitches[id].codigoGrafica
-    if (entidadSeleccionadaA && entidadSeleccionadaB) {
-      const conjuntoDeGtraficos = new Set<GraficoSeleccionado>
-      conjuntoDeGtraficos.add({
-        codigoGrafica: codigoGrafica,
-        titulo: entidadSeleccionadaA?.titulo,
-        subTitulo: entidadSeleccionadaA?.subTitulo,
-        datos: entidadSeleccionadaA?.datos,
-      })
-      conjuntoDeGtraficos.add({
-        codigoGrafica: codigoGrafica,
-        titulo: entidadSeleccionadaB?.titulo,
-        subTitulo: entidadSeleccionadaB?.subTitulo,
-        datos: entidadSeleccionadaB?.datos,
-      })
-      if (!estaActivo) {
-        setEstadoGraficos((graficosAnteriores) => ({
-          ...graficosAnteriores,
-          [id]: conjuntoDeGtraficos
-        }))
-      } else {
-        setEstadoGraficos((graficosAnteriores) => {
-          const nuevosEstadosGrafico = { ...graficosAnteriores }
-          delete nuevosEstadosGrafico[id]
-          return nuevosEstadosGrafico
-        })
-      }
+    const graficoEncontrado = actualizarGraficos(id, estaActivo)
+    if (graficoEncontrado) {
+      setEstadoSwitches((prevEstado) => ({
+        ...prevEstado,
+        [id]: { ...prevEstado[id], estado: !estaActivo },
+      }))
     }
+  }
+  const actualizarGraficos = (id: string, estaActivo: boolean): boolean => {
+    const codigoGrafica = estadoSwitches[id].codigoGrafica
+    const datosA = entidadSeleccionadaA?.find(
+      (valor) => valor.codigoGrafica === codigoGrafica && valor.titulo === id
+    )
+    const datosB = entidadSeleccionadaB?.find(
+      (valor) => valor.codigoGrafica === codigoGrafica && valor.titulo === id
+    )
+    if (!datosA || !datosB) {
+      Alerta({
+        mensaje: 'No hay datos para mostrar en los gráfico',
+        variant: 'warning',
+      })
+      return false
+    }
+    const conjuntoDeGraficos = new Set<GraficoSeleccionado>()
+    conjuntoDeGraficos.add({
+      codigoGrafica: codigoGrafica,
+      titulo: nombreEntidadSeleccionadaA,
+      subTitulo: datosA.subTitulo,
+      datos: datosA.datos,
+    })
+    conjuntoDeGraficos.add({
+      codigoGrafica: codigoGrafica,
+      titulo: nombreEntidadSeleccionadaB,
+      subTitulo: datosB.subTitulo,
+      datos: datosB.datos,
+    })
+    if (!estaActivo) {
+      setEstadoGraficos((graficosAnteriores) => ({
+        ...graficosAnteriores,
+        [id]: conjuntoDeGraficos,
+      }))
+    } else {
+      setEstadoGraficos((graficosAnteriores) => {
+        const nuevosEstadosGrafico = { ...graficosAnteriores }
+        delete nuevosEstadosGrafico[id]
+        return nuevosEstadosGrafico
+      })
+    }
+    return true
   }
 
   useEffect(() => {
@@ -204,17 +235,24 @@ const ComparativaGGAA = () => {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
   useEffect(() => {
-    if (sectorSeleccionado){
+    if (sectorSeleccionado) {
       obtenerDatosGraficosEntidadA(idSectorSeleccionada, idEntidadSeleccionadaA)
         .then(() => {
-          obtenerDatosGraficosEntidadB(idSectorSeleccionada, idEntidadSeleccionadaB)
+          obtenerDatosGraficosEntidadB(
+            idSectorSeleccionada,
+            idEntidadSeleccionadaB
+          )
+            .then(() => inicioEstadoSwitches())
+            .catch((e) => {
+              imprimir('Error al obtener los datos de los graficos')
+              Alerta({ mensaje: InterpreteMensajes(e), variant: 'error' })
+            })
         })
         .catch((e) => {
           imprimir('Error al obtener los datos de los graficos')
           Alerta({ mensaje: InterpreteMensajes(e), variant: 'error' })
-        })     
+        })
     }
-    inicioEstadoSwitches()
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [sectorSeleccionado])
 
@@ -281,10 +319,21 @@ const ComparativaGGAA = () => {
             </Paper>
           </Grid>
           <Grid item md={8} xs={12}>
-            <Box sx={{ display: 'flex', justifyContent: 'center', alignItems: 'center', flexWrap: 'wrap', alignContent: 'flex-start' }}>
-              {Object.keys(estadoGraficos).map((key) => (
+            <Box
+              sx={{
+                display: 'flex',
+                justifyContent: 'center',
+                alignItems: 'center',
+                flexWrap: 'wrap',
+                alignContent: 'flex-start',
+              }}
+            >
+              {Object.keys(estadoGraficos).map((key) =>
                 Array.from(estadoGraficos[key]).map((grafico, index) => (
-                  <Box key={`${key}-${index}`} sx={{ width: { md: '50%', xs: '100%' }, height: 'auto' }}>
+                  <Box
+                    key={`${key}-${index}`}
+                    sx={{ width: { md: '50%', xs: '100%' }, height: 'auto' }}
+                  >
                     <VistaGraficaSelecionada
                       id={`${grafico.titulo}-${index}-comparativa`}
                       codigoGrafica={grafico.codigoGrafica}
@@ -294,7 +343,7 @@ const ComparativaGGAA = () => {
                     />
                   </Box>
                 ))
-              ))}
+              )}
             </Box>
           </Grid>
         </Grid>

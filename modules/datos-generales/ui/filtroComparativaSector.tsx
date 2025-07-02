@@ -119,7 +119,11 @@ const FiltroComparativa = ({
       Object.keys(codigoMefpA).length > 0 && Object.keys(codigoMefpB).length > 0
 
     if (verificacion && codigoSector) {
-      accionCorrecta(codigoSector, codigoMefpA.key, codigoMefpB.key)
+      accionCorrecta(
+        codigoSector,
+        `${codigoMefpA.key}-${codigoMefpA.value}`,
+        `${codigoMefpB.key}-${codigoMefpB.value}`
+      )
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [filtroCodigoSectorWatch, filtroCodigoMefpAWatch, filtroCodigoMefpBWatch])
@@ -183,7 +187,7 @@ const FiltroComparativa = ({
                   control={control}
                   options={Object.values(entidades).map((entidad) => ({
                     key: entidad.id,
-                    value: entidad.codigoMefp,
+                    value: entidad.nombre,
                     label: `${entidad.codigoMefp}-${entidad.nombre}`,
                   }))}
                   getOptionLabel={(opcion) => opcion.label}
@@ -202,7 +206,7 @@ const FiltroComparativa = ({
                   control={control}
                   options={Object.values(entidades).map((entidad) => ({
                     key: entidad.id,
-                    value: entidad.codigoMefp,
+                    value: entidad.nombre,
                     label: `${entidad.codigoMefp}-${entidad.nombre}`,
                   }))}
                   getOptionLabel={(opcion) => opcion.label}
