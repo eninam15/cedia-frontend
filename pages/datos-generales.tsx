@@ -48,8 +48,6 @@ const Sectores: NextPage = () => {
           <TabPanel value="3">
             <CruceDeVariable />
           </TabPanel>
-          <TabPanel value="4">GEROGRAFIA DE VARIABLES</TabPanel>
-          <TabPanel value="3">CRUCE DE VARIABLES</TabPanel>
           <TabPanel value="4">
             <MapaGeoreferenciaDeVariables />
           </TabPanel>

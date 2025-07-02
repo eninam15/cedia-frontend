@@ -84,44 +84,44 @@ const PaperDatosGenerales: React.FC<PaperDatosGeneralesProps> = ({
   const agruparAutoridades = (
     autoridades: AutoridadType[] | undefined
   ): seccion[] => {
-    return (
+    const grouped =
       autoridades?.reduce((acc: seccion[], item: AutoridadType) => {
         const cargo = formateandoValor(item.cargo)
         const genero = item.genero
         const icono = genero === 'Femenino' ? 'woman' : 'man'
 
-        const seccion = acc.find((sec) => sec.titulo === cargo)
-
-        const nombreAutoridad =
-          formateandoValor(item.nombre) || 'No Seleccionado'
-
-        if (seccion) {
-          seccion.items.push({
-            icono: icono,
-            titulo: cargo,
-            contenido: nombreAutoridad,
-          })
-        } else {
-          acc.push({
-            titulo: cargo,
-            items: [
-              {
-                icono: icono,
-                titulo: cargo,
-                contenido: nombreAutoridad,
-              },
-            ],
-          })
+        const nombreAutoridad = formateandoValor(item.nombre)
+        if (nombreAutoridad !== 'No Disponible') {
+          const seccion = acc.find((sec) => sec.titulo === cargo)
+          if (seccion) {
+            seccion.items.push({
+              icono: icono,
+              titulo: cargo,
+              contenido: nombreAutoridad,
+            })
+          } else {
+            acc.push({
+              titulo: cargo,
+              items: [
+                {
+                  icono: icono,
+                  titulo: cargo,
+                  contenido: nombreAutoridad,
+                },
+              ],
+            })
+          }
         }
         return acc
       }, []) || []
-    )
+
+    return grouped.filter((section) => section.items.length > 0)
   }
 
   const agruparDatosEntidadGenerales = (
     datosGenerales: DatoEntidadGeneralType[] | undefined
   ): seccion[] => {
-    return (
+    const grouped =
       datosGenerales?.reduce((acc: seccion[], item: DatoEntidadGeneralType) => {
         const tipo = formateandoValor(item.datogeneral?.tipo)
         const nombre = formateandoValor(item.datogeneral?.nombre)
@@ -129,103 +129,101 @@ const PaperDatosGenerales: React.FC<PaperDatosGeneralesProps> = ({
         const valor = isNaN(Number(item.valor))
           ? formateandoValor(item.valor)
           : formatearNumeroLatino(item.valor)
-
-        const seccion = acc.find((sec) => sec.titulo === tipo)
-
-        if (seccion) {
-          seccion.items.push({
-            icono: 'dataset',
-            titulo: nombre,
-            contenido: valor || 'No Seleccionado',
-          })
-        } else {
-          acc.push({
-            titulo: tipo,
-            items: [
-              {
-                icono: 'dataset',
-                titulo: nombre,
-                contenido: valor || 'No Seleccionado',
-              },
-            ],
-          })
+        if (valor !== 'No Disponible') {
+          const seccion = acc.find((sec) => sec.titulo === tipo)
+          if (seccion) {
+            seccion.items.push({
+              icono: 'dataset',
+              titulo: nombre,
+              contenido: valor,
+            })
+          } else {
+            acc.push({
+              titulo: tipo,
+              items: [
+                {
+                  icono: 'dataset',
+                  titulo: nombre,
+                  contenido: valor,
+                },
+              ],
+            })
+          }
         }
         return acc
       }, []) || []
-    )
+
+    return grouped.filter((section) => section.items.length > 0)
   }
 
-  const secciones = [
+  const datosEntidadItems = [
     {
-      titulo: 'Datos de la Entidad',
-      items: [
-        {
-          icono: 'home',
-          titulo: 'Gobierno Autónomo',
-          contenido:
-            entidadSeleccionadaParaDestacar?.nombre || 'No seleccionado',
-        },
-        {
-          icono: 'account_balance',
-          titulo: 'Organización Política',
-          contenido:
-            formateandoValor(
-              datosGenerales?.autoridad[0]?.organizacionPolitica
-            ) || 'No disponible',
-        },
-        {
-          icono: 'hail',
-          titulo: 'Nombre Autoridad',
-          contenido:
-            formateandoValor(datosGenerales?.autoridad[0]?.nombre) ||
-            'No disponible',
-        },
-        {
-          icono: 'how_to_vote',
-          titulo: 'Votación (%)',
-          contenido:
-            formateandoPorcentaje(datosGenerales?.autoridad[0]?.votacion) ||
-            'No disponible',
-        },
-
-        {
-          icono: 'groups_3',
-          titulo: 'Censo - 2012',
-          contenido:
-            formatearNumeroLatino(datosGenerales?.poblacionAnterior) ||
-            'No disponible',
-        },
-        {
-          icono: 'people_alt',
-          titulo: 'Censo - 2024',
-          contenido:
-            formatearNumeroLatino(datosGenerales?.poblacionActual) ||
-            'No disponible',
-        },
-        {
-          icono: 'percent',
-          titulo: 'Variación 2012-2024 (%)',
-          contenido:
-            formateandoPorcentaje(datosGenerales?.progresionPoblacional) ||
-            'No disponible',
-        },
-        ...(nivelGobierno === 'GAM'
-          ? [
-              {
-                icono: 'category',
-                titulo: 'Categoría Poblacional',
-                contenido:
-                  formateandoValor(datosGenerales?.poblacionActual) ||
-                  'No disponible',
-              },
-            ]
-          : []),
-      ],
+      icono: 'home',
+      titulo: 'Gobierno Autónomo',
+      contenido: entidadSeleccionadaParaDestacar?.nombre || 'No Disponible',
     },
+    {
+      icono: 'account_balance',
+      titulo: 'Organización Política',
+      contenido:
+        formateandoValor(datosGenerales?.autoridad[0]?.organizacionPolitica) ||
+        'No Disponible',
+    },
+    {
+      icono: 'hail',
+      titulo: 'Nombre Autoridad',
+      contenido:
+        formateandoValor(datosGenerales?.autoridad[0]?.nombre) ||
+        'No Disponible',
+    },
+    {
+      icono: 'how_to_vote',
+      titulo: 'Votación (%)',
+      contenido:
+        formateandoPorcentaje(datosGenerales?.autoridad[0]?.votacion) ||
+        'No Disponible',
+    },
+    {
+      icono: 'groups_3',
+      titulo: 'Censo - 2012',
+      contenido:
+        formatearNumeroLatino(datosGenerales?.poblacionAnterior) ||
+        'No Disponible',
+    },
+    {
+      icono: 'people_alt',
+      titulo: 'Censo - 2024',
+      contenido:
+        formatearNumeroLatino(datosGenerales?.poblacionActual) ||
+        'No Disponible',
+    },
+    {
+      icono: 'percent',
+      titulo: 'Variación 2012-2024 (%)',
+      contenido:
+        formateandoPorcentaje(datosGenerales?.progresionPoblacional) ||
+        'No Disponible',
+    },
+    ...(nivelGobierno === 'GAM'
+      ? [
+          {
+            icono: 'category',
+            titulo: 'Categoría Poblacional',
+            contenido:
+              formateandoValor(datosGenerales?.poblacionActual) ||
+              'No Disponible',
+          },
+        ]
+      : []),
+  ].filter((item) => item.contenido !== 'No Disponible')
 
-    ...agruparDatosEntidadGenerales(datosGenerales?.datosEntidadGeneral || []),
-    ...agruparAutoridades(datosGenerales?.autoridad || []),
-  ]
+  const secciones = [
+    ...(datosEntidadItems.length > 0
+      ? [{ titulo: 'Datos de la Entidad', items: datosEntidadItems }]
+      : []),
+    ...agruparDatosEntidadGenerales(datosGenerales?.datosEntidadGeneral),
+    ...agruparAutoridades(datosGenerales?.autoridad),
+  ].filter((seccion) => seccion.items.length > 0)
 
   return (
     <Paper
