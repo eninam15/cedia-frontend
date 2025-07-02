@@ -3,27 +3,27 @@ import { useEffect, useRef, useState } from 'react'
 import 'leaflet/dist/leaflet.css'
 import {
   Box,
-  Button,
-  Collapse,
   Drawer,
   Grid,
   Paper,
   SelectChangeEvent,
+  Switch,
   Typography,
 } from '@mui/material'
-import { delay } from '../common/utils'
-import { Servicios } from '../common/services'
-import { Constantes } from '../config'
+import { useForm } from 'react-hook-form'
+import L from 'leaflet'
+import { delay } from '../../../../common/utils'
+import { Servicios } from '../../../../common/services'
+import { Constantes } from '../../../../config'
 import {
   EntidadCoordenadasType,
   mapaGobiernoAutonomoType,
   NivelGobiernoAutonomoData,
   NivelType,
-} from '../modules/admin/entidades/types/entidadesCRUDTypes'
-import Mapa from '../common/components/ui/mapas/Mapa'
-import { FormInputDropdown } from '../common/components/ui/form'
-import { useForm } from 'react-hook-form'
-import L from 'leaflet'
+} from '../../../admin/entidades/types/entidadesCRUDTypes'
+import { FormInputDropdown } from '../../../../common/components/ui/form'
+import { IconoTooltip } from '../../../../common/components/ui'
+import Mapa from '../../../../common/components/ui/mapas/Mapa'
 
 const ComponenteMapa = () => {
   const [mapaData, setMapaData] = useState<mapaGobiernoAutonomoType>()
@@ -33,13 +33,13 @@ const ComponenteMapa = () => {
   const [nivelesData, setNivelesData] = useState<NivelType[]>([])
   const referenciaMapa = useRef<L.Map | null>(null)
   const referenciaPoligonos = useRef<{ [key: string]: L.Polygon }>({})
-  //------
   const referenciaPopup = useRef<L.Popup | null>(null)
-  const [open, setOpen] = useState(false)
   const [openPaper, setOpenPaper] = useState(false)
   const [showDrawer, setShowDrawer] = useState(false)
   //------
   const [mapWidth, setMapWidth] = useState('100%')
+  const [switch1Activo, setSwitch1Activo] = useState(false)
+  const [switch2Activo, setSwitch2Activo] = useState(false)
   //------
   const { control, watch, setValue } = useForm<
     EntidadCoordenadasType & { nivelGobierno: string }
@@ -60,6 +60,65 @@ const ComponenteMapa = () => {
   const zoomMinimo = 5
   const zoomMaximo = 13
   const estiloMapa = { height: '75vh', width: '98vw' }
+  const colorMapaSeleccionado = '#f7931e'
+  const colorMapaNoSeleccionado = '#50c0b2'
+  const colorPrueba3 = '#00ff0088'
+  const colorPrueba2 = '#0000ff88'
+  const colorPrueba1 = '#ffff0088'
+
+  const variablesPrueba1 = {
+    discapacitados: 100,
+    km: 546,
+    codigoMefp: 902,
+  }
+  const variablesPrueba2 = {
+    discapacitados: 99,
+    km: 777,
+    codigoMefp: 902,
+  }
+
+  //--------------
+  const obtenerColorComparacion = () => {
+    if (switch1Activo && switch2Activo) return colorPrueba3
+    if (switch1Activo) return colorPrueba1
+    if (switch2Activo) return colorPrueba2
+    return colorMapaSeleccionado // color original del seleccionado
+  }
+
+  const repintarPoligonoSeleccionadoConColor = () => {
+    const entidad = entidades.find((e) => e.nombre === entidadSeleccionada)
+    Object.entries(referenciaPoligonos.current).forEach(([id, poligono]) => {
+      if (entidad?.id === id) {
+        poligono.setStyle({
+          color: 'gray',
+          fillColor: obtenerColorComparacion(),
+          weight: 1,
+          fillOpacity: 0.9,
+        })
+        poligono.bringToFront()
+      } else {
+        aplicarEstiloPoligonoNoSeleccionado(poligono)
+      }
+    })
+  }
+
+  const manejarCambioSwitch1 = (event: React.ChangeEvent<HTMLInputElement>) => {
+    setSwitch1Activo(event.target.checked)
+  }
+
+  const manejarCambioSwitch2 = (event: React.ChangeEvent<HTMLInputElement>) => {
+    setSwitch2Activo(event.target.checked)
+  }
+
+  useEffect(() => {
+    repintarPoligonoSeleccionadoConColor()
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [switch1Activo, switch2Activo, entidadSeleccionada])
+  useEffect(() => {
+    setSwitch1Activo(false)
+    setSwitch2Activo(false)
+  }, [entidadSeleccionada])
+  //--------------
 
   const cargarTodosLosDatosGeograficos = async () => {
     try {
@@ -97,13 +156,11 @@ const ComponenteMapa = () => {
   ): Array<[number, number]> => {
     return coords.map(([longitud, latitud]) => [latitud, longitud])
   }
-
   const resetearVistaMapa = () => {
     if (referenciaMapa.current) {
       referenciaMapa.current.setView([centroMapa[0], centroMapa[1]], zoomMinimo)
     }
   }
-
   const actualizarEntidadesEnMapa = (
     tipoEntidad: keyof mapaGobiernoAutonomoType
   ) => {
@@ -116,20 +173,11 @@ const ComponenteMapa = () => {
     const mapa = referenciaMapa.current
     const poligono = referenciaPoligonos.current[idPoligono]
     if (mapa && poligono) {
+      poligono.off('dblclick')
       Object.entries(referenciaPoligonos.current).forEach(([, poly]) => {
-        poly.setStyle({
-          color: 'gray',
-          fillColor: '#50c0b2',
-          fillOpacity: 0.5,
-        })
+        aplicarEstiloPoligonoNoSeleccionado(poly)
       })
-      poligono.setStyle({
-        color: 'black',
-        fillColor: '#f7931e',
-        weight: 4,
-        fillOpacity: 0.9,
-      })
-      poligono.bringToFront()
+      aplicarEstiloPoligonoSeleccionado(poligono)
       const bounds = poligono.getBounds()
       if (bounds.isValid()) {
         mapa.flyToBounds(bounds, {
@@ -141,14 +189,30 @@ const ComponenteMapa = () => {
       }
     }
   }
-
+  const aplicarEstiloPoligonoSeleccionado = (poligono: L.Polygon) => {
+    poligono.setStyle({
+      color: 'gray',
+      fillColor: colorMapaSeleccionado,
+      weight: 1,
+      fillOpacity: 0.9,
+    })
+    poligono.bringToFront()
+  }
+  const aplicarEstiloPoligonoNoSeleccionado = (poligono: L.Polygon) => {
+    poligono.setStyle({
+      color: '#a3a19b',
+      fillColor: colorMapaNoSeleccionado,
+      fillOpacity: 0.1,
+      weight: 1,
+    })
+  }
   const poligonosParaMapa = entidades.map((entidad, index) => ({
     id: entidad.id || `polygon-${index}`,
     positions: transformarCoordenadas(entidad.coordenadasGeograficas),
     pathOptions: {
-      color: 'black',
-      fillColor: '#50c0b2',
-      fillOpacity: 0.8,
+      color: 'gray',
+      fillColor: colorMapaNoSeleccionado,
+      fillOpacity: 0.1,
       pane: 'sombreado',
     },
     onMount: (polygon: L.Polygon) => {
@@ -189,15 +253,38 @@ const ComponenteMapa = () => {
       setValue('nombre', entidad.nombre, { shouldValidate: true })
     }
   }
-
   const hoverPoligonoCursorEncima = (
     event: L.LeafletMouseEvent,
     entidad: EntidadCoordenadasType
   ) => {
     const mapa = referenciaMapa.current
     if (!mapa || !entidad.id) return
-    const contenido = `<div>  <strong> ${entidad.nombre}</strong></br> Código MEFP: ${entidad.codigoMefp}<br/>
-    </div> `
+    if (entidad.nombre !== entidadSeleccionada) return
+    const contenido = `
+  <div>
+    <strong>${entidad.nombre}</strong><br/>
+    Código MEFP: ${entidad.codigoMefp}<br/>
+    ${
+      switch1Activo
+        ? `
+      <hr/><b>Comparación 1</b><br/>
+      Discapacitados: ${variablesPrueba1.discapacitados}<br/>
+      KM: ${variablesPrueba1.km}<br/>
+    `
+        : ''
+    }
+    ${
+      switch2Activo
+        ? `
+      <hr/><b>Comparación 2</b><br/>
+      Discapacitados: ${variablesPrueba2.discapacitados}<br/>
+      KM: ${variablesPrueba2.km}<br/>
+    `
+        : ''
+    }
+  </div>
+`
+
     if (referenciaPopup.current) {
       mapa.closePopup(referenciaPopup.current)
       referenciaPopup.current = null
@@ -212,7 +299,6 @@ const ComponenteMapa = () => {
 
     referenciaPopup.current = popup
   }
-
   const hoverPoligonoCursorFuera = (entidad: EntidadCoordenadasType) => {
     const mapa = referenciaMapa.current
     if (!mapa || !entidad.id) return
@@ -221,16 +307,29 @@ const ComponenteMapa = () => {
       referenciaPopup.current = null
     }
   }
-
   const accionarDrawer = () => {
-    setMapWidth(showDrawer ? '100%' : '70%')
+    setMapWidth(showDrawer ? '100%' : '80%')
     setShowDrawer(!showDrawer)
+    const entidadActual = watch('nombre')
+
+    setTimeout(() => {
+      if (referenciaMapa.current) {
+        referenciaMapa.current.invalidateSize()
+        Object.entries(referenciaPoligonos.current).forEach(([id, poly]) => {
+          const entidadCorresp = entidades.find((e) => e.id === id)
+          if (entidadCorresp && entidadCorresp.nombre === entidadActual) {
+            aplicarEstiloPoligonoSeleccionado(poly)
+          } else {
+            aplicarEstiloPoligonoNoSeleccionado(poly)
+          }
+        })
+      }
+    }, 0)
   }
 
   useEffect(() => {
     cargarTodosLosDatosGeograficos()
   }, [])
-
   useEffect(() => {
     setTimeout(() => {
       const currentMap = referenciaMapa.current
@@ -239,7 +338,6 @@ const ComponenteMapa = () => {
       }
     }, 500)
   }, [loading])
-
   useEffect(() => {
     if (entidadSeleccionada && entidades.length > 0) {
       const entidad = entidades.find((e) => e.nombre === entidadSeleccionada)
@@ -253,8 +351,8 @@ const ComponenteMapa = () => {
         }, 500)
       }
     }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [entidadSeleccionada, entidades])
-
   useEffect(() => {
     if (entidades.length === 0) return
     const todosMontados = entidades.every(
@@ -274,8 +372,8 @@ const ComponenteMapa = () => {
       }, 300)
       return () => clearTimeout(timeout)
     }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [entidades, entidadSeleccionada])
-
   useEffect(
     () => {
       if (nivelGobiernoSeleccionado && mapaData) {
@@ -352,15 +450,35 @@ const ComponenteMapa = () => {
           ></FormInputDropdown>
         </Grid>
         <Grid item xs={12} sm={12} md={3} sx={{ mt: 3 }}>
-          <Button onClick={resetearVistaMapa}>Vista Inicial</Button>
-          <Button
-            onClick={() => {
-              setOpenPaper(!openPaper)
-              accionarDrawer()
+          <IconoTooltip
+            color="secondary"
+            titulo="Ver Mapa Completo"
+            icono="travel_explore"
+            accion={() => {
+              resetearVistaMapa()
             }}
-          >
-            {openPaper && showDrawer ? 'Ocultar Datos' : 'Mostrar Datos'}
-          </Button>
+            name="Mostrar Informacion"
+            id=""
+          ></IconoTooltip>
+          <IconoTooltip
+            color="info"
+            titulo={
+              openPaper ? 'Ocultar Datos Generales' : 'Mostrar Datos Generales'
+            }
+            icono={openPaper ? 'visibility_off' : 'visibility'}
+            accion={() => {
+              if (!openPaper) {
+                setOpenPaper(!openPaper)
+                accionarDrawer()
+              } else {
+                resetearVistaMapa()
+                setOpenPaper(!openPaper)
+                accionarDrawer()
+              }
+            }}
+            name="Mostrar Datos"
+            id=""
+          ></IconoTooltip>
           {openPaper && (
             <Paper
               sx={{
@@ -369,7 +487,7 @@ const ComponenteMapa = () => {
                 p: 0,
                 bgcolor: 'background.paper',
                 boxShadow: 3,
-                width: 330,
+                width: 400,
                 borderRadius: 2,
                 overflow: 'hidden',
                 display: 'flex',
@@ -406,14 +524,50 @@ const ComponenteMapa = () => {
                   sx={{ mt: 1, mb: 1 }}
                 >
                   <Typography variant="subtitle2">ÓRGANO EJECUTIVO</Typography>
-                  <Button variant="contained" onClick={() => setOpen(!open)}>
-                    {open ? 'CERRAR' : 'ABRIR'}
-                  </Button>
                 </Box>
-                <Collapse in={open}>
-                  <Grid container spacing={0}>
-                    <Grid item xs={12}>
+                <Grid container spacing={0}>
+                  <Grid item xs={12}>
+                    <Paper
+                      variant="outlined"
+                      sx={{
+                        p: 1,
+                        display: 'flex',
+                        flexDirection: 'row',
+                        justifyContent: 'flex-start',
+                        alignItems: 'center',
+                      }}
+                    >
+                      <Typography
+                        variant="caption"
+                        color="text.secondary"
+                        sx={{ textAlign: 'left', flex: 0.3 }}
+                      >
+                        Gobierno Autónomo
+                      </Typography>
+                      <Typography
+                        variant="body2"
+                        fontWeight="bold"
+                        sx={{ textAlign: 'left', flex: 0.7 }}
+                      >
+                        {entidadSeleccionada || 'No seleccionado'}
+                      </Typography>
+                    </Paper>
+                    {[
+                      {
+                        title: 'Organizacion Politica',
+                        content: 'PN o Por Narnia',
+                      },
+                      {
+                        title: 'Nombre Autoridad',
+                        content: 'Simon Bolivar',
+                      },
+                      {
+                        title: 'Votacion (%)',
+                        content: '70',
+                      },
+                    ].map((item, index) => (
                       <Paper
+                        key={index}
                         variant="outlined"
                         sx={{
                           p: 1,
@@ -428,61 +582,74 @@ const ComponenteMapa = () => {
                           color="text.secondary"
                           sx={{ textAlign: 'left', flex: 0.3 }}
                         >
-                          Gobierno Autónomo
+                          {item.title}
                         </Typography>
                         <Typography
                           variant="body2"
                           fontWeight="bold"
                           sx={{ textAlign: 'left', flex: 0.7 }}
                         >
-                          {entidadSeleccionada || 'No seleccionado'}
+                          {item.content}
                         </Typography>
                       </Paper>
-                      {[
-                        {
-                          title: 'Organizacion Politica',
-                          content: 'PN o Por Narnia',
-                        },
-                        {
-                          title: 'Nombre Autoridad',
-                          content: 'Simon Bolivar',
-                        },
-                        {
-                          title: 'Votacion (%)',
-                          content: '70',
-                        },
-                      ].map((item, index) => (
-                        <Paper
-                          key={index}
-                          variant="outlined"
-                          sx={{
-                            p: 1,
-                            display: 'flex',
-                            flexDirection: 'row',
-                            justifyContent: 'flex-start',
-                            alignItems: 'center',
-                          }}
-                        >
-                          <Typography
-                            variant="caption"
-                            color="text.secondary"
-                            sx={{ textAlign: 'left', flex: 0.3 }}
-                          >
-                            {item.title}
-                          </Typography>
-                          <Typography
-                            variant="body2"
-                            fontWeight="bold"
-                            sx={{ textAlign: 'left', flex: 0.7 }}
-                          >
-                            {item.content}
-                          </Typography>
-                        </Paper>
-                      ))}
-                    </Grid>
+                    ))}
                   </Grid>
-                </Collapse>
-
+                </Grid>
+                <Typography variant="subtitle2" sx={{ mt: 1, mb: 1 }}>
+                  INTERSECCION
+                </Typography>
+                <Grid container spacing={1}>
+                  <Grid item xs={12}>
+                    <Paper
+                      variant="outlined"
+                      sx={{
+                        p: 1,
+                        display: 'flex',
+                        flexDirection: 'row',
+                        justifyContent: 'center',
+                        alignItems: 'center',
+                      }}
+                    >
+                      <Typography
+                        variant="body2"
+                        fontWeight="bold"
+                        textAlign="left"
+                        sx={{ textAlign: 'left', flex: 0.7 }}
+                      >
+                        Datos de comparacion 1
+                      </Typography>
+                      <Switch
+                        sx={{ flex: 0.1 }}
+                        checked={switch1Activo}
+                        onChange={manejarCambioSwitch1}
+                      ></Switch>
+                    </Paper>
+                    <Paper
+                      variant="outlined"
+                      sx={{
+                        p: 1,
+                        display: 'flex',
+                        flexDirection: 'row',
+                        justifyContent: 'center',
+                        alignItems: 'center',
+                      }}
+                    >
+                      <Typography
+                        variant="body2"
+                        fontWeight="bold"
+                        textAlign="left"
+                        sx={{ textAlign: 'left', flex: 0.7 }}
+                      >
+                        Datos de comparacion 2
+                      </Typography>
+                      <Switch
+                        sx={{ flex: 0.1 }}
+                        checked={switch2Activo}
+                        onChange={manejarCambioSwitch2}
+                      ></Switch>
+                    </Paper>
+                  </Grid>
+                </Grid>
                 <Typography variant="subtitle2" sx={{ mt: 1, mb: 1 }}>
                   POBLACION
                 </Typography>
@@ -556,12 +723,16 @@ const ComponenteMapa = () => {
         </Grid>
         <Box style={{ display: 'flex', width: '95%' }} ml={5}>
           <Box
-            style={{ width: estiloMapa.width, transition: 'width 0.3s ease' }}
+            style={{
+              width: estiloMapa.width,
+              transition: 'width 0.3 ease-in-out ',
+              overflow: 'hidden',
+            }}
           >
             <Mapa
               height={estiloMapa.height}
-              width={'95%'}
-              id={'mapa-entidades'}
+              width="100%"
+              id="mapa-entidades"
               error={errorData}
               cargando={loading}
               mapRef={referenciaMapa}
@@ -572,9 +743,8 @@ const ComponenteMapa = () => {
               poligonoDatos={poligonosParaMapa}
             />
           </Box>
-
           {showDrawer && (
-            <Box style={{ width: '40%', transition: 'width 0.3s ease' }}>
+            <Box style={{ width: '45%', transition: 'width 0.3s ease-in-out' }}>
               <Drawer variant="persistent"></Drawer>
             </Box>
           )}

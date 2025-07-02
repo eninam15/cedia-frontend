@@ -8,6 +8,10 @@ import {
 } from '@mui/material/Icon/Icon'
 import { SxProps, Theme } from '@mui/material'
 import 'material-icons/iconfont/outlined.css'
+import 'material-icons/iconfont/outlined.css'
+import 'material-icons/iconfont/round.css'
+import 'material-icons/iconfont/sharp.css'
+import 'material-icons/iconfont/two-tone.css'
 
 interface Props {
   color?: OverridableStringUnion<

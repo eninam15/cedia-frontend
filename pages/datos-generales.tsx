@@ -4,9 +4,16 @@ import { NextPage } from 'next'
 import React, { useState } from 'react'
 import DatosSectoriales from '../modules/datos-generales/ui/datosSectoriales'
 import ComparativaGGAA from '../modules/datos-generales/ui/comparativaGgaa'
+import DatosGenerales from '../modules/datos-generales/ui/datosGenerales'
+import dynamic from 'next/dynamic'
 
+const MapaGeoreferenciaDeVariables = dynamic(
+  () =>
+    import('../modules/datos-generales/ui/mapas/mapaGeoreferenciaDeVariables'),
+  { ssr: false }
+)
 const Sectores: NextPage = () => {
-  const [pestania, setPestania] = useState<string>('1')
+  const [pestania, setPestania] = useState<string>('0')
 
   const clickPestania = (
     evento: React.BaseSyntheticEvent,
@@ -17,17 +24,20 @@ const Sectores: NextPage = () => {
 
   return (
     <>
-      <Box
-      >
+      <Box>
         <TabContext value={pestania}>
           <Box sx={{ display: 'flex', justifyContent: 'center' }}>
             <TabList onChange={clickPestania}>
+              <Tab label="DATOS GENERALES" value="0" />
               <Tab label="DATOS SECTORIALES" value="1" />
               <Tab label="COMPARATIVA GGAA" value="2" />
               <Tab label="CRUCE DE VARIABLES" value="3" />
-              <Tab label="GEROGRAFIA DE VARIABLES" value="4" />
+              <Tab label="GEOREFENCIA DE VARIABLES" value="4" />
             </TabList>
           </Box>
+          <TabPanel value="0">
+            <DatosGenerales />
+          </TabPanel>
           <TabPanel value="1">
             <DatosSectoriales />
           </TabPanel>
@@ -35,7 +45,9 @@ const Sectores: NextPage = () => {
             <ComparativaGGAA />
           </TabPanel>
           <TabPanel value="3">CRUCE DE VARIABLES</TabPanel>
-          <TabPanel value="4">GEROGRAFIA DE VARIABLES</TabPanel>
+          <TabPanel value="4">
+            <MapaGeoreferenciaDeVariables />
+          </TabPanel>
         </TabContext>
       </Box>
     </>

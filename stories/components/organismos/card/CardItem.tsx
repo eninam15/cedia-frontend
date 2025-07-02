@@ -22,7 +22,7 @@ export const CardItem: FC<CardItemProps> = ({
   acciones,
 }) => {
   return (
-    <Card sx={{ borderRadius: '10px' }}>
+    <Card sx={{ borderRadius: '10px' }} >
       <CardContent>
         <Grid container direction="row" alignItems="center">
           {imagen && (

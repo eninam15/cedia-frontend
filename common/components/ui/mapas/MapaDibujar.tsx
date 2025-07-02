@@ -147,7 +147,7 @@ const MapaDibujar = ({
               data={areaPermitida}
               style={{
                 lineCap: 'butt',
-                weight: 3,
+                weight: 1,
                 opacity: 1,
                 color: 'green',
                 dashArray: '5',

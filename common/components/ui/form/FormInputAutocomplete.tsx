@@ -150,7 +150,11 @@ export const FormInputAutocomplete = <
                 return getOptionLabel(option) ?? ''
               }}
               renderOption={(props, option) => {
-                return <li {...props} key={`${option.key}`}>{renderOption(option)}</li>
+                return (
+                  <li {...props} key={`${option}`}>
+                    {renderOption(option)}
+                  </li>
+                )
               }}
               renderInput={(params) => {
                 params.inputProps.onKeyDown = (
@@ -181,7 +185,6 @@ export const FormInputAutocomplete = <
                         setValue('')
                       } else {
                         const opcionesTemp = field.value as Array<optionType>
-
                         const registrado = opcionesTemp.some(
                           (value1) => value1.value == newOption.value
                         )
@@ -189,7 +192,6 @@ export const FormInputAutocomplete = <
                         imprimir(`registrado: `, registrado)
 
                         if (!registrado && ![''].includes(newOption.value)) {
-                          // Se agregara sí es que no fue agregado antes
                           field.onChange([...field.value, newOption])
                         }
                         setValue('')

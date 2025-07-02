@@ -4,14 +4,14 @@ import {
   useMap,
   useMapEvents,
   ZoomControl,
-  Polygon as LeafletPolygon,
 } from 'react-leaflet'
-import { LatLngExpression, Map } from 'leaflet'
-import { ReactNode, RefObject, useEffect, useRef } from 'react'
+import { LatLngExpression, LeafletMouseEvent, Map } from 'leaflet'
+import { ReactNode, RefObject, useEffect } from 'react'
 import 'leaflet/dist/leaflet.css'
 import L from 'leaflet'
+import Poligono from './Poligono'
 
-export interface MapaProps {
+interface MapaProps {
   mapRef: RefObject<Map>
   centro?: number[]
   onZoomed?: (zoom: number, center: number[]) => void
@@ -41,58 +41,14 @@ export interface PoligonoData {
     weight?: number
     pane?: string
   }
-  onClick?: (e: any) => void
+  onClick?: (e: LeafletMouseEvent) => void
   onMount?: (polygon: L.Polygon) => void
 }
-export interface PoligonoProps {
-  positions: LatLngExpression[] | LatLngExpression[][]
-  pathOptions?: {
-    color?: string
-    fillColor?: string
-    fillOpacity?: number
-    weight?: number
-  }
-  onClick?: (e: any) => void
-  onMouseOver?: (e: any) => void
-  onMouseOut?: (e: any) => void
-  onMount?: (polygon: L.Polygon) => void
-}
-const Poligono = ({
-  positions,
-  pathOptions = {
-    color: 'black',
-    fillColor: 'lightblue',
-    fillOpacity: 0.5,
-    weight: 3,
-  },
-  onClick,
-  onMouseOver,
-  onMouseOut,
-  onMount,
-}: PoligonoProps) => {
-  const polygonRef = useRef<L.Polygon>(null)
-  useEffect(() => {
-    if (polygonRef.current && onMount) {
-      onMount(polygonRef.current)
-    }
-  }, [onMount])
-  return (
-    <LeafletPolygon
-      ref={polygonRef}
-      positions={positions}
-      pathOptions={pathOptions}
-      eventHandlers={{
-        click: onClick,
-        mouseover: onMouseOver,
-        mouseout: onMouseOut,
-      }}
-    />
-  )
-}
+
 const Mapa = ({
   mapRef,
   markers,
-  centro = [-17.405356227442883, -66.15823659326952],
+  centro = [-15.405356227442883, -66.15823659326952],
   height = 400,
   width = '100%',
   onClick,
@@ -142,13 +98,14 @@ const Mapa = ({
         >
           <ChangeMapView />
           <TileLayer
-            url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
-            attribution='&copy; <a href="http://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
+            url="https://tile.openstreetmap.org/{z}/{x}/{y}.png"
+            attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
+            crossOrigin=""
           />
           <ZoomControl
             zoomInTitle="Acercar"
             zoomOutTitle="Alejar"
-            position={'topleft'}
+            position="topleft"
           />
           {markers}
           {polygonsData &&
@@ -162,9 +119,9 @@ const Mapa = ({
               />
             ))}
         </MapContainer>
-        {/* <Typography>{`${[Number(centro[0]), Number(centro[1])]}`}</Typography> */}
       </div>
     </>
   )
 }
+
 export default Mapa

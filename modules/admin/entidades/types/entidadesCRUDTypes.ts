@@ -62,3 +62,26 @@ export interface EntidadType {
   nombre: string
   coordenadasGeograficas: number[][]
 }
+export interface AutoridadType {
+  nombre: string
+  genero: string
+  organizacionPolitica: string
+  cargo: string
+  votacion: number
+}
+export interface DatosGeneralesType {
+  id: string
+  nombre: string
+  codigoMefp: string
+  codigoDepartamento: string
+  codigoNivel: string
+  poblacionActual: number
+  poblacionAnterior: number
+  progresionPoblacional: number
+  autoridad: AutoridadType[]
+  datosEntidadGeneral: DatoEntidadGeneralType[]
+}
+export interface DatoEntidadGeneralType {
+  valor: string
+  datogeneral: { nombre: string; tipo: string }
+}
