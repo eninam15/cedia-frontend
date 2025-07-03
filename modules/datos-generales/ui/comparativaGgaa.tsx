@@ -119,10 +119,9 @@ const ComparativaGGAA = () => {
       [key: string]: { codigoGrafica: string; estado: boolean }
     } = {}
     const inicioEstadoGraficos: { [key: string]: Set<GraficoSeleccionado> } = {}
-    let activados = 0
     sectorSeleccionado?.subsectores.forEach((subsector) => {
       subsector.variables.forEach((variable) => {
-        const seActiva = activados < 2
+        const seActiva = false
         iniciarEstadoSwitches[variable.nombre] = {
           codigoGrafica: variable.codigoGrafica,
           estado: seActiva,
@@ -156,7 +155,6 @@ const ComparativaGGAA = () => {
           iniciarEstadoSwitches[variable.nombre].estado = false
           return
         }
-        if (seActiva) activados++
       })
     })
     setEstadoGraficos(inicioEstadoGraficos)
@@ -190,25 +188,18 @@ const ComparativaGGAA = () => {
     const datosB = entidadSeleccionadaB?.find(
       (valor) => valor.codigoGrafica === codigoGrafica && valor.titulo === id
     )
-    if (!datosA || !datosB) {
-      Alerta({
-        mensaje: 'No hay datos para mostrar en los gráfico',
-        variant: 'warning',
-      })
-      return false
-    }
     const conjuntoDeGraficos = new Set<GraficoSeleccionado>()
     conjuntoDeGraficos.add({
       codigoGrafica: codigoGrafica,
       titulo: nombreEntidadSeleccionadaA,
-      subTitulo: datosA.subTitulo,
-      datos: datosA.datos,
+      subTitulo: datosA ? datosA.subTitulo : '',
+      datos: datosA ? datosA.datos : [],
     })
     conjuntoDeGraficos.add({
       codigoGrafica: codigoGrafica,
       titulo: nombreEntidadSeleccionadaB,
-      subTitulo: datosB.subTitulo,
-      datos: datosB.datos,
+      subTitulo: datosB ? datosB.subTitulo : '',
+      datos: datosB ? datosB.datos : [],
     })
     if (!estaActivo) {
       setEstadoGraficos((graficosAnteriores) => ({
@@ -272,7 +263,7 @@ const ComparativaGGAA = () => {
       )}
       {sectorSeleccionado && (
         <Grid container justifyContent="space-around" spacing={3}>
-          <Grid item md={4} xs={12}>
+          <Grid item md={3} xs={12}>
             <Paper elevation={10} sx={{ padding: 2, overflowY: 'auto' }}>
               {sectorSeleccionado.subsectores.map(
                 (subsectorData, indexSubsector) => {
@@ -318,7 +309,7 @@ const ComparativaGGAA = () => {
               )}
             </Paper>
           </Grid>
-          <Grid item md={8} xs={12}>
+          <Grid item md={9} xs={12}>
             <Box
               sx={{
                 display: 'flex',
@@ -332,7 +323,11 @@ const ComparativaGGAA = () => {
                 Array.from(estadoGraficos[key]).map((grafico, index) => (
                   <Box
                     key={`${key}-${index}`}
-                    sx={{ width: { md: '50%', xs: '100%' }, height: 'auto' }}
+                    sx={{
+                      width: { md: '50%', xs: '100%' },
+                      height: 'auto',
+                      padding: '10px',
+                    }}
                   >
                     <VistaGraficaSelecionada
                       id={`${grafico.titulo}-${index}-comparativa`}

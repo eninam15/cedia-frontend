@@ -13,13 +13,6 @@ import FiltroSector from './filtroSector'
 import { Box, Grid, Paper, Typography } from '@mui/material'
 import { CustomSwitch } from '../../../common/components/ui/botones/CustomSwitch'
 import VistaGraficaSelecionada from './vistaGraficaSeleccionada'
-import {
-  datosIconosDetallados,
-  datosCanesFelinosAvesMuestraReloj,
-  quemandoDatosCanesAgrupados,
-  quemandoDatosFelinos,
-  quemandoDatosFelinosAgrupados,
-} from '../types/selectorDinamico'
 
 const DatosSectoriales = () => {
   const [datosEntidades, setDatosEntidades] = useState<PeticionNivelType>()
@@ -37,51 +30,6 @@ const DatosSectoriales = () => {
   const [estadoNoHayDatos, setEstadoNoHayDatos] = useState<boolean>(false)
 
   const { Alerta } = useAlerts()
-
-  const quemandoGraficosIniciales: GraficoSeleccionado[] = [
-    {
-      codigoGrafica: 'GBV',
-      titulo: 'Ejecución del gasto total (MM Bs. y porcentaje)',
-      subTitulo: 'Poblacions de canes agrupados',
-      datos: quemandoDatosCanesAgrupados,
-    },
-    {
-      codigoGrafica: 'GBA',
-      titulo: 'variable1',
-      subTitulo: 'Poblacion de felinos',
-      datos: quemandoDatosFelinos,
-    },
-    {
-      codigoGrafica: 'GIC',
-      titulo: 'variable2',
-      subTitulo: 'Poblacion de felinos grandes',
-      datos: datosCanesFelinosAvesMuestraReloj,
-    },
-    {
-      codigoGrafica: 'GDP',
-      titulo: 'variable3',
-      subTitulo: 'Unidades educativas',
-      datos: quemandoDatosCanesAgrupados,
-    },
-    {
-      codigoGrafica: 'GBV',
-      titulo: 'variable4',
-      subTitulo: 'Poblacion de felinos grandes',
-      datos: quemandoDatosFelinos,
-    },
-    {
-      codigoGrafica: 'GBO',
-      titulo: 'variable5',
-      subTitulo: 'Poblacion de felinos grandes',
-      datos: quemandoDatosFelinosAgrupados,
-    },
-    {
-      codigoGrafica: 'GID',
-      titulo: 'variable6',
-      subTitulo: 'Poblacion de felinos grandes',
-      datos: quemandoDatosFelinosAgrupados,
-    },
-  ]
 
   const seleccionarSector = (idSector: string, idEndidad: string) => {
     setSectorSeleccionado(
@@ -130,11 +78,9 @@ const DatosSectoriales = () => {
       [key: string]: { codigoGrafica: string; estado: boolean }
     } = {}
     const inicioEstadoGraficos: { [key: string]: GraficoSeleccionado } = {}
-    let activados = 0
-
     sectorSeleccionado?.subsectores.forEach((subsector) => {
       subsector.variables.forEach((variable) => {
-        const seActiva = activados < 4
+        const seActiva = false
         iniciarEstadoSwitches[variable.nombre] = {
           codigoGrafica: variable.codigoGrafica,
           estado: seActiva,
@@ -155,7 +101,6 @@ const DatosSectoriales = () => {
             subTitulo: datos.subTitulo,
             datos: datos.datos,
           }
-          activados++
         }
       })
     })
@@ -192,22 +137,23 @@ const DatosSectoriales = () => {
         graficoBusca.codigoGrafica === estadoSwitches[id].codigoGrafica &&
         graficoBusca.titulo === id
     )
-    if (!graficoDatos) {
-      Alerta({
-        mensaje: 'No hay datos para mostrar en el grafico',
-        variant: 'warning',
-      })
-      return false
+    const aux = {
+      codigoGrafica: 'GBV',
+      titulo: '',
+      subTitulo: '',
+      datos: [],
     }
     if (!estaActivo) {
       setEstadoGraficos((graficosAnteriores) => ({
         ...graficosAnteriores,
-        [graficoDatos.titulo]: graficoDatos,
+        [graficoDatos ? graficoDatos.titulo : id]: graficoDatos
+          ? graficoDatos
+          : aux,
       }))
     } else {
       setEstadoGraficos((graficosAnteriores) => {
         const nuevoEstadoGrafico = { ...graficosAnteriores }
-        delete nuevoEstadoGrafico[graficoDatos.titulo]
+        delete nuevoEstadoGrafico[graficoDatos ? graficoDatos.titulo : id]
         return nuevoEstadoGrafico
       })
     }
@@ -312,7 +258,11 @@ const DatosSectoriales = () => {
               {Object.keys(estadoGraficos).map((key, indexGrafico) => (
                 <Box
                   key={`${indexGrafico}-contenedor`}
-                  sx={{ width: { md: '50%', xs: '100%' }, height: 'auto' }}
+                  sx={{
+                    width: { md: '50%', xs: '100%' },
+                    height: 'auto',
+                    padding: '10px',
+                  }}
                 >
                   <VistaGraficaSelecionada
                     id={`${estadoGraficos[key].titulo}-${indexGrafico}-grafico`}

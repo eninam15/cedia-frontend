@@ -35,6 +35,7 @@ const FiltroComparativa = ({
   accionCorrecta,
 }: FiltroSectorType) => {
   const [entidades, setEntidades] = useState<EntidadType[]>([])
+  const [entidadesAux, setEntidadesAux] = useState<EntidadType[]>([])
   const [filtrosDatas, setFiltrosDatas] = useState<Filtro[]>([])
   const [estadoEntidades, setEstadoEntidades] = useState<boolean>(true)
   const { control, watch, getValues, setValue } =
@@ -46,6 +47,7 @@ const FiltroComparativa = ({
         filtro: filtrosDatas[0]?.nombre,
       },
     })
+
   const opcionesFiltroData = {
     GAD: {
       codigo: 'GAD',
@@ -83,8 +85,8 @@ const FiltroComparativa = ({
 
   const filtroCodigoNivelWatch: string = watch('codigoNivel')
   const filtroCodigoSectorWatch: string = watch('codigoSector')
-  const filtroCodigoMefpAWatch: string = watch('codigoMefpA.key')
-  const filtroCodigoMefpBWatch: string = watch('codigoMefpB.key')
+  const filtroCodigoMefpAWatch = watch('codigoMefpA')
+  const filtroCodigoMefpBWatch = watch('codigoMefpB')
   const filtroFiltroWatch: string = watch('filtro')
   const valorCodigoNivelGetValues: string = getValues('codigoNivel')
 
@@ -95,6 +97,7 @@ const FiltroComparativa = ({
     )
     if (entidadesEncontradas) {
       setEntidades(entidadesEncontradas?.entidades)
+      setEntidadesAux(entidadesEncontradas?.entidades)
     }
     const filtroEncontrado = Object.values(opcionesFiltroData).find(
       (filtro) => filtro.codigo === codigoNivel
@@ -111,22 +114,28 @@ const FiltroComparativa = ({
   }, [filtroCodigoNivelWatch])
 
   useEffect(() => {
-    const codigoMefpA = getValues('codigoMefpA')
-    const codigoMefpB = getValues('codigoMefpB')
-    const codigoSector = getValues('codigoSector')
-    if (!codigoMefpA || !codigoMefpB) return
-    const verificacion =
-      Object.keys(codigoMefpA).length > 0 && Object.keys(codigoMefpB).length > 0
+    if (filtroCodigoMefpAWatch && filtroCodigoMefpBWatch) {
+      const codigoMefpA = getValues('codigoMefpA')
+      const codigoMefpB = getValues('codigoMefpB')
+      const codigoSector = getValues('codigoSector')
+      if (!codigoMefpA || !codigoMefpB) return
+      const verificacion =
+        Object.keys(codigoMefpA).length > 0 &&
+        Object.keys(codigoMefpB).length > 0
 
-    if (verificacion && codigoSector) {
-      accionCorrecta(
-        codigoSector,
-        `${codigoMefpA.key}-${codigoMefpA.value}`,
-        `${codigoMefpB.key}-${codigoMefpB.value}`
-      )
+      if (verificacion && codigoSector) {
+        console.log('--////', codigoSector)
+        console.log('--////', `${codigoMefpA.key}-${codigoMefpA.value}`)
+        console.log('--////', `${codigoMefpB.key}-${codigoMefpB.value}`)
+        accionCorrecta(
+          codigoSector,
+          `${codigoMefpA.key}-${codigoMefpA.value}`,
+          `${codigoMefpB.key}-${codigoMefpB.value}`
+        )
+      }
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [filtroCodigoSectorWatch, filtroCodigoMefpAWatch, filtroCodigoMefpBWatch])
+  }, [filtroCodigoSectorWatch])
 
   useEffect(() => {
     setEstadoEntidades(
@@ -138,6 +147,28 @@ const FiltroComparativa = ({
     accionCorrecta('', '', '')
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [filtroFiltroWatch])
+
+  useEffect(() => {
+    const codigoMefpA = getValues('codigoMefpA')
+    const codigoMefpB = getValues('codigoMefpB')
+
+    if (codigoMefpA && entidadesAux) {
+      console.log('===> CAMBIOS EN A')
+      setEntidadesAux(
+        entidadesAux.filter((entidad) => entidad.id !== codigoMefpA.key)
+      )
+    }
+
+    if (codigoMefpB && entidades) {
+      console.log('===> CAMBIOS EN B')
+      setEntidades(
+        entidades.filter((entidad) => entidad.id !== codigoMefpB.key)
+      )
+    }
+    setValue('codigoSector', '')
+    accionCorrecta('', '', '')
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [filtroCodigoMefpAWatch, filtroCodigoMefpBWatch])
 
   return (
     <>
@@ -204,14 +235,14 @@ const FiltroComparativa = ({
                   name="codigoMefpB"
                   label="Gobierno Autonomo B"
                   control={control}
-                  options={Object.values(entidades).map((entidad) => ({
+                  options={Object.values(entidadesAux).map((entidad) => ({
                     key: entidad.id,
                     value: entidad.nombre,
                     label: `${entidad.codigoMefp}-${entidad.nombre}`,
                   }))}
                   getOptionLabel={(opcion) => opcion.label}
                   renderOption={(opcion) => <>{opcion.label}</>}
-                  disabled={!valorCodigoNivelGetValues}
+                  disabled={!entidadesAux}
                   isOptionEqualToValue={(opcion, valor) =>
                     opcion.value === valor.value
                   }
