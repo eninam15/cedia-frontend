@@ -31,8 +31,12 @@ const CruceDeVariable = () => {
         if (repetido) {
             setUnicoSectorSeleccionado(datosSectores.find((sector) => sector.id === sectorA || sectorB))
         } else {
-            setSectorSeleccionadoA(datosSectores.find((sector) => sector.id === sectorA))
-            setSectorSeleccionadoB(datosSectores.find((sector) => sector.id === sectorB))
+            const subsectoresA = datosSectores.find((sector) => sector.id === sectorA)
+            const subsectoresB = datosSectores.find((sector) => sector.id === sectorB)
+            if (subsectoresA && subsectoresB) {
+                // Si ambos sectores se encontraron, selecciona ambos
+                setUnicoSectorSeleccionado([subsectoresA, subsectoresB]);
+            }
         }
         setMostrarSideBar(true)
         setEstadoSwitches({})
@@ -110,7 +114,7 @@ const CruceDeVariable = () => {
     const obtenerSectoresPeticion = async () => {
         try {
             const respuesta = await Servicios.get({
-                url: `${Constantes.baseUrl}/sector2/subsectores-variables`,
+                url: `${Constantes.baseUrl}/sector2/subsectores-variables-sbvariables-cruce-variable`,
             })
             setDatosSectores(respuesta.datos)
         } catch (e) {
@@ -139,18 +143,37 @@ const CruceDeVariable = () => {
                 />
             )}
             {mostrarSideBar && (<Grid container justifyContent="space-around" spacing={3}>
-                <Grid item md={4} xs={12}>
-                    <Paper elevation={10} sx={{ padding: 2, overflowY: 'auto' }}>
-                        {unicoSectorSeleccionado && muestraDeSubsector(unicoSectorSeleccionado)}
-                        {sectorSeleccionadoA && sectorSeleccionadoB && (
-                            <>
-                                {muestraDeSubsector(sectorSeleccionadoA)}
-                                {muestraDeSubsector(sectorSeleccionadoB)}
-                            </>
-                        )}
+                <Grid item md={3} xs={12}>
+                    <Paper elevation={10} sx={{ padding: 2, width: 'auto', height: { md: '75vh', xs: 'auto' }, overflow: 'auto' }}>
+                        {sectorDeEntrada.subsectores.map((subsector, indexSubsector) => {
+                            (
+                                <Box key={`${sectorDeEntrada.id}-${indexSubsector}-sectorA`} >
+                                    <Typography key={`${subsector.id}-nombre`} sx={{
+                                        background: 'rgb(80, 192, 178)',
+                                        padding: '5px',
+                                        color: 'white',
+                                    }}>
+                                        {subsector.nombre}
+                                    </Typography>
+                                    {subsector.variables.map((variable, indexVariable) => (
+                                        <Box key={`${variable.nombre}-${indexVariable}-variables`} display="flex" justifyContent="space-between">
+                                            <Typography>{variable.nombre}</Typography>
+                                            <CustomSwitch
+                                                id="id"
+                                                titulo=""
+                                                marcado={estadoSwitches[variable.nombre]?.estado || false}
+                                                accion={() => constrolEstadoSwitches(variable.nombre)}
+                                                name="boton"
+                                                color="success"
+                                            />
+                                        </Box>
+                                    ))}
+                                </Box>
+                            )
+                        })}
                     </Paper>
                 </Grid>
-                <Grid item md={8} xs={12}>
+                <Grid item md={9} xs={12}>
                     <>GRAFICO</>
                 </Grid>
             </Grid>)}

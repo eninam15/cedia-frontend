@@ -27,7 +27,6 @@ const DatosSectoriales = () => {
   const [datosGraficos, setDatosGraficos] = useState<GraficoSeleccionado[]>([])
   const [idEntidadSeleccionada, setIdEntidadSeleccionada] = useState<string>('')
   const [idSectorSeleccionada, setIdSectorSeleccionada] = useState<string>('')
-  const [estadoNoHayDatos, setEstadoNoHayDatos] = useState<boolean>(false)
 
   const { Alerta } = useAlerts()
 
@@ -198,9 +197,9 @@ const DatosSectoriales = () => {
           alignContent="center"
           alignItems="flex-start"
         >
-          <Grid item md={4} xs={12}>
+          <Grid item md={3} xs={12}>
             <>Seleccione hasta 4 varibales para su visualizacion</>
-            <Paper elevation={10} sx={{ padding: 2 }}>
+            <Paper elevation={10} sx={{ padding: 2, width: 'auto', height: { md: '75vh', xs: 'auto'}, overflow: 'auto' }}>
               {sectorSeleccionado.subsectores.map(
                 (subsectorData, indexSubsector) => {
                   return (
@@ -245,7 +244,7 @@ const DatosSectoriales = () => {
               )}
             </Paper>
           </Grid>
-          <Grid item md={8} xs={12}>
+          <Grid item md={9} xs={12}>
             <Box
               sx={{
                 display: 'flex',
@@ -257,7 +256,7 @@ const DatosSectoriales = () => {
             >
               {Object.keys(estadoGraficos).map((key, indexGrafico) => (
                 <Box
-                  key={`${indexGrafico}-contenedor`}
+                  key={`${key}-${indexGrafico}-contenedor`}
                   sx={{
                     width: { md: '50%', xs: '100%' },
                     height: 'auto',
@@ -265,7 +264,7 @@ const DatosSectoriales = () => {
                   }}
                 >
                   <VistaGraficaSelecionada
-                    id={`${estadoGraficos[key].titulo}-${indexGrafico}-grafico`}
+                    id={`${key}-${estadoGraficos[key].titulo}-${indexGrafico}-grafico`}
                     codigoGrafica={estadoGraficos[key].codigoGrafica}
                     titulo={estadoGraficos[key].titulo}
                     subTitulo={estadoGraficos[key].subTitulo}

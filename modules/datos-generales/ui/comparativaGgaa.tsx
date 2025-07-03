@@ -28,7 +28,7 @@ const ComparativaGGAA = () => {
     [key: string]: { codigoGrafica: string; estado: boolean }
   }>({})
   const [estadoGraficos, setEstadoGraficos] = useState<{
-    [ket: string]: Set<GraficoSeleccionado>
+    [ket: string]: GraficoSeleccionado[]
   }>({})
   const [loading, setLoading] = useState<boolean>(true)
   const [idSectorSeleccionada, setIdSectorSeleccionada] = useState<string>('')
@@ -118,7 +118,7 @@ const ComparativaGGAA = () => {
     const iniciarEstadoSwitches: {
       [key: string]: { codigoGrafica: string; estado: boolean }
     } = {}
-    const inicioEstadoGraficos: { [key: string]: Set<GraficoSeleccionado> } = {}
+    const inicioEstadoGraficos: { [key: string]: GraficoSeleccionado[] } = {}
     sectorSeleccionado?.subsectores.forEach((subsector) => {
       subsector.variables.forEach((variable) => {
         const seActiva = false
@@ -137,20 +137,20 @@ const ComparativaGGAA = () => {
             valor.titulo === variable.nombre
         )
         if (datosA && datosB && seActiva) {
-          const conjuntoDeGtraficos = new Set<GraficoSeleccionado>()
-          conjuntoDeGtraficos.add({
-            codigoGrafica: variable.codigoGrafica,
-            titulo: nombreEntidadSeleccionadaA,
-            subTitulo: datosA?.subTitulo,
-            datos: datosA?.datos,
-          })
-          conjuntoDeGtraficos.add({
-            codigoGrafica: variable.codigoGrafica,
-            titulo: nombreEntidadSeleccionadaB,
-            subTitulo: datosB?.subTitulo,
-            datos: datosB?.datos,
-          })
-          inicioEstadoGraficos[variable.nombre] = conjuntoDeGtraficos
+          inicioEstadoGraficos[variable.nombre] = [
+            {
+              codigoGrafica: variable.codigoGrafica,
+              titulo: nombreEntidadSeleccionadaA,
+              subTitulo: datosA?.subTitulo,
+              datos: datosA?.datos,
+            },
+            {
+              codigoGrafica: variable.codigoGrafica,
+              titulo: nombreEntidadSeleccionadaB,
+              subTitulo: datosB?.subTitulo,
+              datos: datosB?.datos,
+            },
+          ]
         } else {
           iniciarEstadoSwitches[variable.nombre].estado = false
           return
@@ -188,19 +188,17 @@ const ComparativaGGAA = () => {
     const datosB = entidadSeleccionadaB?.find(
       (valor) => valor.codigoGrafica === codigoGrafica && valor.titulo === id
     )
-    const conjuntoDeGraficos = new Set<GraficoSeleccionado>()
-    conjuntoDeGraficos.add({
+    const conjuntoDeGraficos = [{
       codigoGrafica: codigoGrafica,
       titulo: nombreEntidadSeleccionadaA,
-      subTitulo: datosA ? datosA.subTitulo : '',
+      subTitulo: datosA ? datosA.subTitulo : 'graficoA',
       datos: datosA ? datosA.datos : [],
-    })
-    conjuntoDeGraficos.add({
+    }, {
       codigoGrafica: codigoGrafica,
       titulo: nombreEntidadSeleccionadaB,
-      subTitulo: datosB ? datosB.subTitulo : '',
+      subTitulo: datosB ? datosB.subTitulo : 'graficoB',
       datos: datosB ? datosB.datos : [],
-    })
+    }]
     if (!estaActivo) {
       setEstadoGraficos((graficosAnteriores) => ({
         ...graficosAnteriores,
@@ -264,7 +262,7 @@ const ComparativaGGAA = () => {
       {sectorSeleccionado && (
         <Grid container justifyContent="space-around" spacing={3}>
           <Grid item md={3} xs={12}>
-            <Paper elevation={10} sx={{ padding: 2, overflowY: 'auto' }}>
+            <Paper elevation={10} sx={{ padding: 2, width: 'auto', height: { md: '75vh', xs: 'auto' }, overflow: 'auto' }}>
               {sectorSeleccionado.subsectores.map(
                 (subsectorData, indexSubsector) => {
                   return (
@@ -320,7 +318,7 @@ const ComparativaGGAA = () => {
               }}
             >
               {Object.keys(estadoGraficos).map((key) =>
-                Array.from(estadoGraficos[key]).map((grafico, index) => (
+                Object.values(estadoGraficos[key]).map((grafico, index) => (
                   <Box
                     key={`${key}-${index}`}
                     sx={{
@@ -330,7 +328,7 @@ const ComparativaGGAA = () => {
                     }}
                   >
                     <VistaGraficaSelecionada
-                      id={`${grafico.titulo}-${index}-comparativa`}
+                      id={`${grafico.titulo}-${grafico.subTitulo}-${index}-comparativa`}
                       codigoGrafica={grafico.codigoGrafica}
                       titulo={grafico.titulo}
                       subTitulo={grafico.subTitulo}
