@@ -2,15 +2,17 @@ import { useForm } from 'react-hook-form'
 import { FormInputDropdown } from '../../../common/components/ui/form'
 import { Grid, Box } from '@mui/material'
 import { useEffect, useState } from 'react'
-import {
-  SectorType,
-  PeticionNivelType,
-} from '../types/sectorTypes'
+import { SectorType, PeticionNivelType } from '../types/sectorTypes'
 
 export interface FiltroSectorType {
   nivelesDisponibles: PeticionNivelType
   sectoresDisponibles: SectorType[]
-  accionCorrecta: (sectorA: string, sectorB: string, repedido: boolean) => void
+  accionCorrecta: (
+    sectorA: string,
+    sectorB: string,
+    repedido: boolean,
+    codigoNivel: string
+  ) => void
 }
 
 export interface FiltroCruceDeVariableType {
@@ -29,24 +31,31 @@ const FiltroCruceDeVariable = ({
   sectoresDisponibles,
   accionCorrecta,
 }: FiltroSectorType) => {
-  const { control, watch, getValues } =
-    useForm<FiltroCruceDeVariableType>({
-      defaultValues: {
-        // codigoNivel: nivelesDisponibles[0]?.nombre,
-        codigoNivel: '',
-        codigoSectorB: '',
-        codigoSectorA: ''
-      },
-    })
+  const { control, watch, getValues } = useForm<FiltroCruceDeVariableType>({
+    defaultValues: {
+      codigoNivel: '',
+      codigoSectorB: '',
+      codigoSectorA: '',
+    },
+  })
 
   const filtroSectorWatchA: string = watch('codigoSectorA')
   const filtroSectorWatchB: string = watch('codigoSectorB')
   const sectorSeleccionadoA: string = getValues('codigoSectorA')
   const sectorSeleccionadoB: string = getValues('codigoSectorB')
+  const nivelSeleccionado = getValues('codigoNivel')
 
   useEffect(() => {
     if (sectorSeleccionadoA && sectorSeleccionadoB) {
-      accionCorrecta(sectorSeleccionadoA, sectorSeleccionadoB, sectorSeleccionadoA === sectorSeleccionadoB ? true : false)
+      console.log('########################### 3333333333333')
+      console.log(nivelSeleccionado)
+      console.log('########################### 3333333333333')
+      accionCorrecta(
+        sectorSeleccionadoA,
+        sectorSeleccionadoB,
+        sectorSeleccionadoA === sectorSeleccionadoB ? true : false,
+        nivelSeleccionado
+      )
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [filtroSectorWatchA, filtroSectorWatchB])

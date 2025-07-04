@@ -199,7 +199,15 @@ const DatosSectoriales = () => {
         >
           <Grid item md={3} xs={12}>
             <>Seleccione hasta 4 varibales para su visualizacion</>
-            <Paper elevation={10} sx={{ padding: 2, width: 'auto', height: { md: '75vh', xs: 'auto'}, overflow: 'auto' }}>
+            <Paper
+              elevation={10}
+              sx={{
+                padding: 2,
+                width: 'auto',
+                height: { md: '75vh', xs: 'auto' },
+                overflow: 'auto',
+              }}
+            >
               {sectorSeleccionado.subsectores.map(
                 (subsectorData, indexSubsector) => {
                   return (

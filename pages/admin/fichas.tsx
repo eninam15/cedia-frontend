@@ -232,7 +232,7 @@ const Sector: NextPage = () => {
   const datosDispersión: any[] = [
     {
       entidad: '1101 La Paz',
-      coordenadas: [5, 60],
+      coordenadas: [5.5, 60],
     },
     {
       entidad: '1102 El Alto',
