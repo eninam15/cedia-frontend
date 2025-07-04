@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react'
+import React, { act, useEffect, useState } from 'react'
 import {
   PeticionNivelType,
   SectorType,
@@ -10,8 +10,13 @@ import { Servicios } from '../../../common/services'
 import { Constantes } from '../../../config'
 import { imprimir } from '../../../common/utils/imprimir'
 import { InterpreteMensajes } from '../../../common/utils'
-import { Box, Grid, Paper, Typography } from '@mui/material'
+import { Box, Card, Grid, Paper, Typography } from '@mui/material'
 import { CustomSwitch } from '../../../common/components/ui/botones/CustomSwitch'
+import ScatterChart, { CoordenadasType } from '../../../common/components/ui/echarts/scatterChart/ScatterChart'
+
+interface EstadoSwitches {
+  [key: string]: { estado: boolean, idSubvariable: string }
+}
 
 const CruceDeVariable = () => {
   const [datosEntidades, setDatosEntidades] = useState<PeticionNivelType>()
@@ -20,11 +25,17 @@ const CruceDeVariable = () => {
   const [sectorSeleccionado, setSectorSeleccionado] = useState<SectorType>()
   const [mostrarSideBar, setMostrarSideBar] = useState<boolean>(false)
   const [estadoSwitches, setEstadoSwitches] = useState<{
-    [key: string]: { codigoGrafica: string; estado: boolean }
+    [key: string]: { idSubvariable: string; estado: boolean }
   }>({})
-  // const [estadoGraficos, setEstadoGraficos] = useState<{
-  //     [ket: string]: GraficoSeleccionado
-  // }>({})
+  const [esDosOpciones, setEsDosOpciones] = useState<boolean>(false)
+  const [sectorA, setSectorA] = useState<string>('')
+  const [sectorB, setSectorB] = useState<string>('')
+  const [nivelGobierno, setNivelGobierno] = useState<string>('')
+  const [parDatos, setParDatos] = useState<{ nombre: string, idSubvariable: string }[]>([])
+  const [datosCruceDeVariables, setDatosCruceDeVariables] = useState<CoordenadasType[]>([])
+  const [verGrafico, setVerGrafico] = useState<boolean>(false)
+
+  const [segundoSeleccionado, setSegundoSeleccionado] = useState<{ nombre: string, idSubvariable: string }>()
   const { Alerta } = useAlerts()
 
   const seleccionarAmbosSectores = (
@@ -34,7 +45,6 @@ const CruceDeVariable = () => {
     codigoNivel: string
   ) => {
     if (repetido) {
-      // Seleccionar un solo sector
       const sectorSeleccionado = datosSectores.find(
         (sector) => sector.id === sectorA
       )
@@ -47,6 +57,7 @@ const CruceDeVariable = () => {
         })
         return
       }
+      setSectorA(sectorA)
     } else {
       const subsectoresA = datosSectores.find((sector) => sector.id === sectorA)
       const subsectoresB = datosSectores.find((sector) => sector.id === sectorB)
@@ -66,43 +77,44 @@ const CruceDeVariable = () => {
         })
         return
       }
+      setEsDosOpciones(true)
     }
     setMostrarSideBar(true)
     setEstadoSwitches({})
-    setNivelSeleccionado(codigoNivel)
-    inicioEstadoSwitches()
+    setNivelGobierno(codigoNivel)
+    // obtenerDatosParaUnSector('3', 'GAM')
   }
   const inicioEstadoSwitches = () => {
     const iniciarEstadoSwitches: {
-      [key: string]: { codigoGrafica: string; estado: boolean }
+      [key: string]: { idSubvariable: string; estado: boolean }
     } = {}
     sectorSeleccionado?.subsectores.forEach((subsector) => {
       subsector.variables.forEach((variable) => {
-        iniciarEstadoSwitches[variable.nombre] = {
-          codigoGrafica: variable.codigoGrafica,
-          estado: false,
-        }
+        variable.subvariables.forEach((subvariable) => {
+          iniciarEstadoSwitches[subvariable.nombre] = { estado: false, idSubvariable: variable.id }
+        })
       })
     })
     setEstadoSwitches(iniciarEstadoSwitches)
   }
-  const constrolEstadoSwitches = (id: string) => {
-    const estaActivo = estadoSwitches[id]?.estado
+  const controlEstadoSwitches = (id: string) => {
+    const estaActivo = estadoSwitches[id].estado === true
     const activos = Object.values(estadoSwitches).filter(
       (estado) => estado.estado === true
     ).length
-
-    if (!estaActivo && activos >= 2) {
+    if (activos === 2) {
       Alerta({
-        mensaje: 'Solo se puede activar 2 variables',
+        mensaje: 'Solo se puede activar hasta 2 subvariables',
         variant: 'warning',
       })
       return
     }
-
+    if (!estaActivo === true) {
+      setParDatos([...parDatos, { nombre: id, idSubvariable: estadoSwitches[id].idSubvariable }])
+    }
     setEstadoSwitches((prevEstado) => ({
       ...prevEstado,
-      [id]: { ...prevEstado[id], estado: !estaActivo },
+      [id]: { ...prevEstado[id], estado: !estaActivo, }
     }))
   }
 
@@ -128,7 +140,17 @@ const CruceDeVariable = () => {
       Alerta({ mensaje: `${InterpreteMensajes(e)}`, variant: 'error' })
     }
   }
-
+  const obtenerDatosParaUnSector = async (idSubvariableA: string, idSubvariableB: string, nivelGobierno: string) => {
+    try {
+      const respuesta = await Servicios.get({
+        url: `${Constantes.baseUrl}/subvariable2/${idSubvariableA}/${idSubvariableB}/${nivelGobierno}/cruce-variable`
+      })
+      setDatosCruceDeVariables(respuesta.datos)
+    } catch (e) {
+      imprimir('Error al obtner sectores', e)
+      Alerta({ mensaje: `${InterpreteMensajes(e)}`, variant: 'error' })
+    }
+  }
   useEffect(() => {
     obtenerEntidadesPeticion()
       .then(() => obtenerSectoresPeticion())
@@ -138,6 +160,19 @@ const CruceDeVariable = () => {
       })
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
+
+  useEffect(() => {
+    inicioEstadoSwitches()
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [sectorSeleccionado])
+
+  useEffect(() => {
+    if (parDatos.length === 2) {
+      obtenerDatosParaUnSector(parDatos[0].idSubvariable, parDatos[1].idSubvariable, nivelGobierno)
+      setVerGrafico(true)
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [parDatos])
 
   return (
     <>
@@ -200,10 +235,10 @@ const CruceDeVariable = () => {
                             id={subvariable.id}
                             titulo=""
                             marcado={
-                              estadoSwitches[subvariable.id]?.estado || false
+                              estadoSwitches[subvariable.nombre]?.estado || false
                             }
                             accion={() =>
-                              constrolEstadoSwitches(subvariable.id)
+                              controlEstadoSwitches(subvariable.nombre)
                             }
                             name="boton"
                             color="success"
@@ -218,6 +253,22 @@ const CruceDeVariable = () => {
           </Grid>
           <Grid item md={9} xs={12}>
             <>GRAFICO</>
+
+            {verGrafico && <Card sx={{ width: '100%' }}>
+              <ScatterChart
+                id="scatter-chart"
+                itemA="Pres. Ejecutado"
+                itemB="Discapacidad"
+                // titulo="Gráfico de Dispersión"
+                // subTitulo="Relación entre variables"
+                datos={datosCruceDeVariables}
+              // muestra
+              />
+            </Card>}
+            {!verGrafico && <Card sx={{ width: '100%' }}>
+             SELECCIONE 2 PARA VISUALZAR
+            </Card>}
+
           </Grid>
         </Grid>
       )}

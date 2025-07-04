@@ -1,8 +1,9 @@
 import { useForm } from 'react-hook-form'
 import { FormInputDropdown } from '../../../common/components/ui/form'
-import { Grid, Box } from '@mui/material'
+import { Grid, Box, Icon } from '@mui/material'
 import { useEffect, useState } from 'react'
 import { SectorType, PeticionNivelType } from '../types/sectorTypes'
+import { Icono } from '../../../common/components/ui'
 
 export interface FiltroSectorType {
   nivelesDisponibles: PeticionNivelType
@@ -70,7 +71,7 @@ const FiltroCruceDeVariable = ({
           alignItems: 'center',
         }}
       >
-        <Grid container spacing={2} justifyContent="center">
+        <Grid container spacing={2} justifyContent="center" alignContent="center">
           <Grid item xs={11} sm={4} md={2}>
             <FormInputDropdown
               id="CodigoNivel"
@@ -109,6 +110,11 @@ const FiltroCruceDeVariable = ({
                 label: sector.nombre,
               }))}
             />
+          </Grid>
+          <Grid item md={1} justifyContent="center">
+            <Icono>
+              cleaning_services
+            </Icono>
           </Grid>
         </Grid>
       </Box>
