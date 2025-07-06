@@ -32,25 +32,23 @@ const FiltroCruceDeVariable = ({
   sectoresDisponibles,
   accionCorrecta,
 }: FiltroSectorType) => {
-  const { control, watch, getValues } = useForm<FiltroCruceDeVariableType>({
-    defaultValues: {
-      codigoNivel: '',
-      codigoSectorB: '',
-      codigoSectorA: '',
-    },
-  })
+  const { control, watch, getValues, setValue } =
+    useForm<FiltroCruceDeVariableType>({
+      defaultValues: {
+        codigoNivel: '',
+        codigoSectorB: '',
+        codigoSectorA: '',
+      },
+    })
 
   const filtroSectorWatchA: string = watch('codigoSectorA')
   const filtroSectorWatchB: string = watch('codigoSectorB')
   const sectorSeleccionadoA: string = getValues('codigoSectorA')
   const sectorSeleccionadoB: string = getValues('codigoSectorB')
-  const nivelSeleccionado = getValues('codigoNivel')
+  const nivelSeleccionado: string = getValues('codigoNivel')
 
   useEffect(() => {
     if (sectorSeleccionadoA && sectorSeleccionadoB) {
-      console.log('########################### 3333333333333')
-      console.log(nivelSeleccionado)
-      console.log('########################### 3333333333333')
       accionCorrecta(
         sectorSeleccionadoA,
         sectorSeleccionadoB,
@@ -60,6 +58,15 @@ const FiltroCruceDeVariable = ({
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [filtroSectorWatchA, filtroSectorWatchB])
+
+  useEffect(() => {
+    if (nivelSeleccionado) {
+      setValue('codigoSectorA', '')
+      setValue('codigoSectorB', '')
+      accionCorrecta('', '', false, '')
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [nivelSeleccionado])
 
   return (
     <>
@@ -71,7 +78,12 @@ const FiltroCruceDeVariable = ({
           alignItems: 'center',
         }}
       >
-        <Grid container spacing={2} justifyContent="center" alignContent="center">
+        <Grid
+          container
+          spacing={2}
+          justifyContent="center"
+          alignContent="center"
+        >
           <Grid item xs={11} sm={4} md={2}>
             <FormInputDropdown
               id="CodigoNivel"
@@ -110,11 +122,6 @@ const FiltroCruceDeVariable = ({
                 label: sector.nombre,
               }))}
             />
-          </Grid>
-          <Grid item md={1} justifyContent="center">
-            <Icono>
-              cleaning_services
-            </Icono>
           </Grid>
         </Grid>
       </Box>

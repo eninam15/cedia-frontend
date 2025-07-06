@@ -147,7 +147,7 @@ const FiltroComparativa = ({
         (entityB) => entityB.id !== filtroCodigoMefpAWatch.key
       )
       setEntidadesB([...filteredEntitiesB])
-    } 
+    }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [filtroCodigoMefpAWatch])
 
