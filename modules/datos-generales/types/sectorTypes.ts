@@ -8,7 +8,7 @@ export interface GraficoSeleccionado {
   datos: ChartDataType[]
 }
 
-export interface VariabeType {
+export interface VariableType {
   id: string
   nombre: string
   codigoGrafica: string
@@ -25,7 +25,7 @@ export interface SubsectoresType {
   id: string
   nombre: string
   icono: string
-  variables: VariabeType[]
+  variables: VariableType[]
 }
 
 export interface SectorType {

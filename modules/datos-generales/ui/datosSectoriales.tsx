@@ -162,21 +162,12 @@ const DatosSectoriales = () => {
   useEffect(() => {
     obtenerEntidadesPeticion()
       .then(() => obtenerSectoresPeticion())
-      .catch((e) => {
-        imprimir('Error al obtener entidades', e)
-        Alerta({ mensaje: `${InterpreteMensajes(e)}`, variant: 'error' })
-      })
-
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
   useEffect(() => {
     if (sectorSeleccionado) {
       obtenerDatosGraficos(idSectorSeleccionada, idEntidadSeleccionada)
         .then(() => inicioEstadoSwitches())
-        .catch((e) => {
-          imprimir('Error al obrener datos', e)
-          Alerta({ mensaje: `${InterpreteMensajes(e)}`, variant: 'error' })
-        })
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [sectorSeleccionado])

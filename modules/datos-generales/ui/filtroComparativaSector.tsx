@@ -9,7 +9,6 @@ import {
   OpcionCodigoMefpType,
 } from '../types/sectorTypes'
 import { EntidadType } from '../../admin/entidades/types/entidadesCRUDTypes'
-import { consumers } from 'stream'
 
 export interface FiltroSectorType {
   nivelesDisponibles: PeticionNivelType
@@ -85,8 +84,7 @@ const FiltroComparativa = ({
 
   const filtroCodigoNivelWatch: string = watch('codigoNivel')
   const filtroCodigoSectorWatch: string = watch('codigoSector')
-  const filtroCodigoMefpAWatch = watch('codigoMefpA')
-  const filtroCodigoMefpBWatch = watch('codigoMefpB')
+  const filtroCodigoMefpAWatch: OpcionCodigoMefpType | null = watch('codigoMefpA')
   const filtroFiltroWatch: string = watch('filtro')
   const valorCodigoNivelGetValues: string = getValues('codigoNivel')
 
@@ -164,7 +162,7 @@ const FiltroComparativa = ({
         <Grid container spacing={2} justifyContent="center">
           <Grid item xs={11} sm={4} md={2}>
             <FormInputDropdown
-              id="CodigoNivel"
+              id="codigoNivel"
               name="codigoNivel"
               label="Nivel de Gobierno"
               control={control}
@@ -177,7 +175,7 @@ const FiltroComparativa = ({
           </Grid>
           <Grid item xs={11} sm={4} md={2}>
             <FormInputDropdown
-              id="filtro"
+              id="filtroParaEntidades"
               name="filtro"
               label="Filtro"
               control={control}
@@ -193,18 +191,18 @@ const FiltroComparativa = ({
             <>
               <Grid item xs={11} sm={4} md={2}>
                 <FormInputAutocomplete
-                  id="CodigoMefpA"
+                  id="codigoMefpA"
                   name="codigoMefpA"
                   label="Gobierno Autonomo A"
                   control={control}
-                  options={Object.values(entidades).map((entidad) => ({
+                  options={entidades.filter((valor)=>valor.id !== getValues('codigoMefpB.key')).map((entidad) => ({
                     key: entidad.id,
                     value: entidad.nombre,
                     label: `${entidad.codigoMefp}-${entidad.nombre}`,
                   }))}
                   getOptionLabel={(opcion) => opcion.label}
                   renderOption={(opcion) => <>{opcion.label}</>}
-                  disabled={!valorCodigoNivelGetValues}
+                  // disabled={!valorCodigoNivelGetValues}
                   isOptionEqualToValue={(opcion, valor) =>
                     opcion.value === valor.value
                   }
@@ -212,18 +210,18 @@ const FiltroComparativa = ({
               </Grid>
               <Grid item xs={11} sm={4} md={2}>
                 <FormInputAutocomplete
-                  id="CodigoMefpB"
+                  id="codigoMefpB"
                   name="codigoMefpB"
                   label="Gobierno Autonomo B"
                   control={control}
-                  options={Object.values(entidadesB).map((entidad) => ({
+                  options={entidades.filter((valor)=>valor.id !== getValues('codigoMefpA.key')).map((entidad) => ({
                     key: entidad.id,
                     value: entidad.nombre,
                     label: `${entidad.codigoMefp}-${entidad.nombre}`,
                   }))}
                   getOptionLabel={(opcion) => opcion.label}
                   renderOption={(opcion) => <>{opcion.label}</>}
-                  disabled={!filtroCodigoMefpAWatch}
+                  // disabled={!filtroCodigoMefpAWatch}
                   isOptionEqualToValue={(opcion, valor) =>
                     opcion.value === valor.value
                   }
@@ -233,7 +231,7 @@ const FiltroComparativa = ({
           )}
           <Grid item xs={11} sm={4} md={2}>
             <FormInputDropdown
-              id="CodigoSector"
+              id="codigoSector"
               name="codigoSector"
               label="Sectores"
               control={control}

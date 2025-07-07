@@ -163,10 +163,6 @@ const CruceDeVariable = () => {
   useEffect(() => {
     obtenerEntidadesPeticion()
       .then(() => obtenerSectoresPeticion())
-      .catch((e) => {
-        imprimir('Error al obtener entidades', e)
-        Alerta({ mensaje: `${InterpreteMensajes(e)}`, variant: 'error' })
-      })
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 
@@ -296,7 +292,7 @@ const CruceDeVariable = () => {
                   variant="h6"
                   sx={{ fontSize: 20, fontWeight: 'bold', color: '#999' }}
                 >
-                  SELECCIONE 2 PARA VISUALIZAR
+                  SELECCIONE 2 OPCIONES PARA VISUALIZAR
                 </Typography>
               </Card>
             )}

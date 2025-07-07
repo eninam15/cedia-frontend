@@ -32,9 +32,9 @@ const ComparativaGGAA = () => {
   }>({})
   const [loading, setLoading] = useState<boolean>(true)
   const [idSectorSeleccionada, setIdSectorSeleccionada] = useState<string>('')
-  const [idEntidadSeleccionadaA, setIdEntidadSeleccionadaA] =
+  const [identificadorEntidadSeleccionadaA, setIdentificadorEntidadSeleccionadaA] =
     useState<string>('')
-  const [idEntidadSeleccionadaB, setIdEntidadSeleccionadaB] =
+  const [identificadorEntidadSeleccionadaB, setIdentidadEntidadSeleccionadaB] =
     useState<string>('')
   const [nombreEntidadSeleccionadaA, setNombreEntidadSeleccionadaA] =
     useState<string>('')
@@ -50,8 +50,8 @@ const ComparativaGGAA = () => {
     setSectorSeleccionado(
       datosSectores.find((sector) => sector.id === idSector)
     )
-    setIdEntidadSeleccionadaA(entidadA.split('-')[0])
-    setIdEntidadSeleccionadaB(entidadB.split('-')[0])
+    setIdentificadorEntidadSeleccionadaA(entidadA.split('-')[0])
+    setIdentidadEntidadSeleccionadaB(entidadB.split('-')[0])
     setNombreEntidadSeleccionadaA(entidadA.split('-')[1])
     setNombreEntidadSeleccionadaB(entidadB.split('-')[1])
     setIdSectorSeleccionada(idSector)
@@ -80,36 +80,19 @@ const ComparativaGGAA = () => {
       Alerta({ mensaje: `${InterpreteMensajes(e)}`, variant: 'error' })
     }
   }
-  const obtenerDatosGraficosEntidadA = async (
-    idSector: string,
-    idEntidad: string
-  ) => {
+  const obtenerDatosGraficosEntidadA = async () => {
     try {
       setLoading(true)
-      const respuesta = await Servicios.get({
-        url: `${Constantes.baseUrl}/sector2/${idSector}/${idEntidad}`,
-      })
-      setEntidadSeleccionadaA(respuesta.datos)
-    } catch (e) {
+      const [respuestaA, respuestaB] = await Promise.all([Servicios.get({
+        url: `${Constantes.baseUrl}/sector2/${idSectorSeleccionada}/${identificadorEntidadSeleccionadaA}`,
+      }), Servicios.get({
+        url: `${Constantes.baseUrl}/sector2/${idSectorSeleccionada}/${identificadorEntidadSeleccionadaB}`,
+      })])
+      setEntidadSeleccionadaA(respuestaA.datos)
+      setEntidadSeleccionadaB(respuestaB.datos)
+    } catch (error) {
       imprimir('Error al obtener datos para los graficos')
-      Alerta({ mensaje: `${InterpreteMensajes(e)}`, variant: 'error' })
-    } finally {
-      setLoading(false)
-    }
-  }
-  const obtenerDatosGraficosEntidadB = async (
-    idSector: string,
-    idEntidad: string
-  ) => {
-    try {
-      setLoading(true)
-      const respuesta = await Servicios.get({
-        url: `${Constantes.baseUrl}/sector2/${idSector}/${idEntidad}`,
-      })
-      setEntidadSeleccionadaB(respuesta.datos)
-    } catch (e) {
-      imprimir('Error al obtener datos para los graficos')
-      Alerta({ mensaje: `${InterpreteMensajes(e)}`, variant: 'error' })
+      Alerta({ mensaje: InterpreteMensajes(error), variant: 'error' })
     } finally {
       setLoading(false)
     }
@@ -121,22 +104,13 @@ const ComparativaGGAA = () => {
     const inicioEstadoGraficos: { [key: string]: GraficoSeleccionado[] } = {}
     sectorSeleccionado?.subsectores.forEach((subsector) => {
       subsector.variables.forEach((variable) => {
-        const seActiva = false
         iniciarEstadoSwitches[variable.nombre] = {
           codigoGrafica: variable.codigoGrafica,
-          estado: seActiva,
+          estado: false,
         }
-        const datosA = entidadSeleccionadaA?.find(
-          (valor) =>
-            valor.codigoGrafica === variable.codigoGrafica &&
-            valor.titulo === variable.nombre
-        )
-        const datosB = entidadSeleccionadaB?.find(
-          (valor) =>
-            valor.codigoGrafica === variable.codigoGrafica &&
-            valor.titulo === variable.nombre
-        )
-        if (datosA && datosB && seActiva) {
+        const datosA = budcarEntidadSeleccionada(entidadSeleccionadaA ? entidadSeleccionadaA : [], variable.nombre, variable.codigoGrafica)
+        const datosB = budcarEntidadSeleccionada(entidadSeleccionadaB ? entidadSeleccionadaB : [], variable.nombre, variable.codigoGrafica)
+        if (datosA && datosB) {
           inicioEstadoGraficos[variable.nombre] = [
             {
               codigoGrafica: variable.codigoGrafica,
@@ -172,15 +146,14 @@ const ComparativaGGAA = () => {
       })
       return
     }
-    const graficoEncontrado = actualizarGraficos(id, estaActivo)
-    if (graficoEncontrado) {
-      setEstadoSwitches((prevEstado) => ({
-        ...prevEstado,
-        [id]: { ...prevEstado[id], estado: !estaActivo },
-      }))
-    }
+    actualizarGraficos(id, estaActivo)
+    setEstadoSwitches((prevEstado) => ({
+      ...prevEstado,
+      [id]: { ...prevEstado[id], estado: !estaActivo },
+    }))
+
   }
-  const actualizarGraficos = (id: string, estaActivo: boolean): boolean => {
+  const actualizarGraficos = (id: string, estaActivo: boolean) => {
     const codigoGrafica = estadoSwitches[id].codigoGrafica
     const datosA = entidadSeleccionadaA?.find(
       (valor) => valor.codigoGrafica === codigoGrafica && valor.titulo === id
@@ -211,7 +184,14 @@ const ComparativaGGAA = () => {
         return nuevosEstadosGrafico
       })
     }
-    return true
+  }
+
+  const budcarEntidadSeleccionada = (entidadesAgrupadas: GraficoSeleccionado[], nombre: string, codigoGrafica: string): GraficoSeleccionado | undefined => {
+    return entidadesAgrupadas?.find(
+      (valor) =>
+        valor.codigoGrafica === codigoGrafica &&
+        valor.titulo === nombre
+    )
   }
 
   useEffect(() => {
@@ -225,21 +205,9 @@ const ComparativaGGAA = () => {
   }, [])
   useEffect(() => {
     if (sectorSeleccionado) {
-      obtenerDatosGraficosEntidadA(idSectorSeleccionada, idEntidadSeleccionadaA)
+      obtenerDatosGraficosEntidadA()
         .then(() => {
-          obtenerDatosGraficosEntidadB(
-            idSectorSeleccionada,
-            idEntidadSeleccionadaB
-          )
-            .then(() => inicioEstadoSwitches())
-            .catch((e) => {
-              imprimir('Error al obtener los datos de los graficos')
-              Alerta({ mensaje: InterpreteMensajes(e), variant: 'error' })
-            })
-        })
-        .catch((e) => {
-          imprimir('Error al obtener los datos de los graficos')
-          Alerta({ mensaje: InterpreteMensajes(e), variant: 'error' })
+          inicioEstadoSwitches() // Iniciar estado de switches después de ambas llamadas
         })
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps

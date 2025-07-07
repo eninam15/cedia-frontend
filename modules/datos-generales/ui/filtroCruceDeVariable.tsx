@@ -1,9 +1,8 @@
 import { useForm } from 'react-hook-form'
 import { FormInputDropdown } from '../../../common/components/ui/form'
-import { Grid, Box, Icon } from '@mui/material'
-import { useEffect, useState } from 'react'
+import { Grid, Box } from '@mui/material'
+import { useEffect } from 'react'
 import { SectorType, PeticionNivelType } from '../types/sectorTypes'
-import { Icono } from '../../../common/components/ui'
 
 export interface FiltroSectorType {
   nivelesDisponibles: PeticionNivelType
