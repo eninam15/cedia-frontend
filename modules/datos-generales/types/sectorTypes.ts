@@ -13,13 +13,13 @@ export interface VariableType {
   nombre: string
   codigoGrafica: string
   dimension?: string
-  subvariables: SubsectoresType[]
+  subvariables?: SubsectoresType[]
 }
 
-export interface SubsectoresType {
-  id: string
-  nombre: string
-}
+// export interface SubsectoresType {
+//   id: string
+//   nombre: string
+// }
 
 export interface SubsectoresType {
   id: string

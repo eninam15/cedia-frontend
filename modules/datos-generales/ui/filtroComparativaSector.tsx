@@ -13,6 +13,7 @@ import { EntidadType } from '../../admin/entidades/types/entidadesCRUDTypes'
 export interface FiltroSectorType {
   nivelesDisponibles: PeticionNivelType
   sectoresDisponibles: SectorType[]
+  sectoresComparativaDisponibles: SectorType[]
   accionCorrecta: (id: string, codigoMefpA: string, codigoMefpB: string) => void
 }
 
@@ -32,10 +33,12 @@ export interface Filtro {
 const FiltroComparativa = ({
   nivelesDisponibles,
   sectoresDisponibles,
+  sectoresComparativaDisponibles,
   accionCorrecta,
 }: FiltroSectorType) => {
   const [entidades, setEntidades] = useState<EntidadType[]>([])
   const [entidadesB, setEntidadesB] = useState<EntidadType[]>([])
+  const [contenedorSectoresDisponibles, setContenedorSectoresDisponibles] = useState<SectorType[]>([])
   const [filtrosDatas, setFiltrosDatas] = useState<Filtro[]>([])
   const [estadoEntidades, setEstadoEntidades] = useState<boolean>(true)
   const { control, watch, getValues, setValue } =
@@ -114,24 +117,31 @@ const FiltroComparativa = ({
     const codigoMefpA = getValues('codigoMefpA')
     const codigoMefpB = getValues('codigoMefpB')
     const codigoSector = getValues('codigoSector')
-    if (!codigoMefpA || !codigoMefpB) return
-    const verificacion =
-      Object.keys(codigoMefpA).length > 0 && Object.keys(codigoMefpB).length > 0
+    // if (!codigoMefpA || !codigoMefpB) return
+    // const verificacion =
+    // Object.keys(codigoMefpA).length > 0 && Object.keys(codigoMefpB).length > 0
 
-    if (verificacion && codigoSector) {
+    if (codigoMefpA || codigoMefpB || codigoSector) {
+      console.log('==============================================')
+      console.log(codigoSector)
+      console.log('==============================================')
       accionCorrecta(
         codigoSector,
-        `${codigoMefpA.key}-${codigoMefpA.value}`,
-        `${codigoMefpB.key}-${codigoMefpB.value}`
+        `${codigoMefpA?.key || ''}-${codigoMefpA?.value || ''}`,
+        `${codigoMefpB?.key || ''}-${codigoMefpB?.value || ''}`
       )
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [filtroCodigoSectorWatch])
+  }, [filtroCodigoSectorWatch, getValues('codigoSector')])
 
   useEffect(() => {
-    setEstadoEntidades(
-      getValues('filtro') !== '2' && getValues('filtro') !== '3'
-    )
+    if (getValues('filtro') !== '2' && getValues('filtro') !== '3') {
+      setEstadoEntidades(true)
+      setContenedorSectoresDisponibles(sectoresComparativaDisponibles)
+    } else {
+      setContenedorSectoresDisponibles(sectoresDisponibles)
+      setEstadoEntidades(false)
+    }
     setValue('codigoMefpA', null)
     setValue('codigoMefpB', null)
     setValue('codigoSector', '')
@@ -195,7 +205,7 @@ const FiltroComparativa = ({
                   name="codigoMefpA"
                   label="Gobierno Autonomo A"
                   control={control}
-                  options={entidades.filter((valor)=>valor.id !== getValues('codigoMefpB.key')).map((entidad) => ({
+                  options={entidades.filter((valor) => valor.id !== getValues('codigoMefpB.key')).map((entidad) => ({
                     key: entidad.id,
                     value: entidad.nombre,
                     label: `${entidad.codigoMefp}-${entidad.nombre}`,
@@ -214,7 +224,7 @@ const FiltroComparativa = ({
                   name="codigoMefpB"
                   label="Gobierno Autonomo B"
                   control={control}
-                  options={entidades.filter((valor)=>valor.id !== getValues('codigoMefpA.key')).map((entidad) => ({
+                  options={entidades.filter((valor) => valor.id !== getValues('codigoMefpA.key')).map((entidad) => ({
                     key: entidad.id,
                     value: entidad.nombre,
                     label: `${entidad.codigoMefp}-${entidad.nombre}`,
@@ -235,7 +245,7 @@ const FiltroComparativa = ({
               name="codigoSector"
               label="Sectores"
               control={control}
-              options={sectoresDisponibles.map((sector) => ({
+              options={contenedorSectoresDisponibles.map((sector) => ({
                 key: sector.id,
                 value: sector.id,
                 label: sector.nombre,

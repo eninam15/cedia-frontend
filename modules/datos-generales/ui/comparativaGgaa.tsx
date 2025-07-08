@@ -19,6 +19,7 @@ import { FullScreenLoading } from '../../../common/components/ui/progreso/FullSc
 const ComparativaGGAA = () => {
   const [datosEntidades, setDatosEntidades] = useState<PeticionNivelType>()
   const [datosSectores, setDatosSectores] = useState<SectorType[]>([])
+  const [datosSectoresComparativa, setDatosSectoresComparativa] = useState<SectorType[]>([])
   const [sectorSeleccionado, setSectorSeleccionado] = useState<SectorType>()
   const [entidadSeleccionadaA, setEntidadSeleccionadaA] =
     useState<GraficoSeleccionado[]>()
@@ -47,15 +48,23 @@ const ComparativaGGAA = () => {
     entidadA: string,
     entidadB: string
   ) => {
-    setSectorSeleccionado(
-      datosSectores.find((sector) => sector.id === idSector)
-    )
-    setIdentificadorEntidadSeleccionadaA(entidadA.split('-')[0])
-    setIdentidadEntidadSeleccionadaB(entidadB.split('-')[0])
-    setNombreEntidadSeleccionadaA(entidadA.split('-')[1])
-    setNombreEntidadSeleccionadaB(entidadB.split('-')[1])
+    if (entidadA === '' && entidadA === '' && idSector !== '') {
+      setSectorSeleccionado(datosSectoresComparativa.find((sector) => sector.id === idSector))
+    } else {
+      setIdentificadorEntidadSeleccionadaA(entidadA.split('-')[0])
+      setIdentidadEntidadSeleccionadaB(entidadB.split('-')[0])
+      setNombreEntidadSeleccionadaA(entidadA.split('-')[1])
+      setNombreEntidadSeleccionadaB(entidadB.split('-')[1])
+      setSectorSeleccionado(
+        datosSectores.find((sector) => sector.id === idSector)
+      )
+    }
+    console.log('...............................')
+    console.log(idSector,' % ',entidadA,' % ', entidadB )
+    console.log('...............................')
     setIdSectorSeleccionada(idSector)
     setEstadoSwitches({})
+    
   }
 
   const obtenerEntidadesPeticion = async () => {
@@ -71,10 +80,13 @@ const ComparativaGGAA = () => {
   }
   const obtenerSectoresPeticion = async () => {
     try {
-      const respuesta = await Servicios.get({
+      const [respuestaA, respuestaB] = await Promise.all([Servicios.get({
         url: `${Constantes.baseUrl}/sector2/subsectores-variables`,
-      })
-      setDatosSectores(respuesta.datos)
+      }), Servicios.get({
+        url: `${Constantes.baseUrl}/sector2/subsectores-variables-subvariables-comparativa`,
+      })])
+      setDatosSectores(respuestaA.datos)
+      setDatosSectoresComparativa(respuestaB.datos)
     } catch (e) {
       imprimir('Error al obtner sectores', e)
       Alerta({ mensaje: `${InterpreteMensajes(e)}`, variant: 'error' })
@@ -196,18 +208,16 @@ const ComparativaGGAA = () => {
 
   useEffect(() => {
     obtenerEntidadesPeticion()
-      .then(() => obtenerSectoresPeticion())
-      .catch((e) => {
-        imprimir('Error al obtener entidades', e)
-        Alerta({ mensaje: `${InterpreteMensajes(e)}`, variant: 'error' })
-      })
+      .then(() =>
+        obtenerSectoresPeticion()
+      )
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
   useEffect(() => {
     if (sectorSeleccionado) {
       obtenerDatosGraficosEntidadA()
         .then(() => {
-          inicioEstadoSwitches() // Iniciar estado de switches después de ambas llamadas
+          inicioEstadoSwitches()
         })
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -224,6 +234,7 @@ const ComparativaGGAA = () => {
         <FiltroComparativa
           nivelesDisponibles={datosEntidades}
           sectoresDisponibles={datosSectores}
+          sectoresComparativaDisponibles={datosSectoresComparativa}
           accionCorrecta={seleccionarSector}
         />
       )}
@@ -232,46 +243,76 @@ const ComparativaGGAA = () => {
           <Grid item md={3} xs={12}>
             <Paper elevation={10} sx={{ padding: 2, width: 'auto', height: { md: '75vh', xs: 'auto' }, overflow: 'auto' }}>
               {sectorSeleccionado.subsectores.map(
-                (subsectorData, indexSubsector) => {
-                  return (
-                    <Box key={subsectorData.id}>
-                      <Typography
-                        key={`${subsectorData.id}-${indexSubsector}-nombre`}
-                        sx={{
-                          background: 'rgb(80, 192, 178)',
-                          padding: '5px',
-                          color: 'white',
-                        }}
-                        textAlign="center"
+                (subsectorData, indexSubsector) => (
+                  <Box key={subsectorData.id}>
+                    {datosSectoresComparativa && (<Typography
+                      key={`${subsectorData.id}-${indexSubsector}-nombre`}
+                      sx={{
+                        background: 'rgb(80, 192, 178)',
+                        padding: '5px',
+                        color: 'white',
+                      }}
+                      textAlign="center"
+                    >
+                      {subsectorData.nombre}
+                    </Typography>)}
+                    {subsectorData.variables.map((variable, indexVariable) => (
+                      <Box
+                        key={`${variable.nombre}-${indexVariable}-variable`}
+                        display="flex"
+                        justifyContent="space-between"
                       >
-                        {subsectorData.nombre}
-                      </Typography>
-                      {subsectorData.variables.map(
-                        (variable, indexVariable) => (
+                        {datosSectoresComparativa && (<Typography>{variable.nombre}</Typography>)}
+                        {!datosSectoresComparativa && (<Typography
+                          key={`${variable.id}-${indexVariable}-nombre`}
+                          sx={{
+                            background: 'rgb(80, 192, 178)',
+                            padding: '5px',
+                            color: 'white',
+                          }}
+                          textAlign="center"
+                        >
+                          {variable.nombre}
+                        </Typography>)}
+                        {datosSectoresComparativa && (<CustomSwitch
+                          id={`id-${indexVariable}`}
+                          titulo=""
+                          marcado={
+                            estadoSwitches[variable.nombre]?.estado || false
+                          }
+                          accion={() =>
+                            controlEstadoSwitches(variable.nombre)
+                          }
+                          name="boton"
+                          color="success"
+                        />)}
+                        {!datosSectoresComparativa && variable.subvariables?.map((subvariable) => (
                           <Box
-                            key={`${variable.nombre}-${indexVariable}-variable`}
+                            key={`${subvariable.id}-subvariable`}
                             display="flex"
                             justifyContent="space-between"
                           >
-                            <Typography>{variable.nombre}</Typography>
+                            <Typography>{subvariable.nombre}</Typography>
                             <CustomSwitch
-                              id="id"
+                              id={`${subvariable.id}-${subvariable.nombre}`}
                               titulo=""
                               marcado={
-                                estadoSwitches[variable.nombre]?.estado || false
+                                estadoSwitches[subvariable.nombre]?.estado ||
+                                false
                               }
                               accion={() =>
-                                controlEstadoSwitches(variable.nombre)
+                                controlEstadoSwitches(subvariable.nombre)
                               }
                               name="boton"
                               color="success"
                             />
                           </Box>
-                        )
-                      )}
-                    </Box>
-                  )
-                }
+                        ))}
+                      </Box>
+                    )
+                    )}
+                  </Box>
+                )
               )}
             </Paper>
           </Grid>
