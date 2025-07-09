@@ -16,10 +16,10 @@ export interface VariableType {
   subvariables?: SubsectoresType[]
 }
 
-// export interface SubsectoresType {
-//   id: string
-//   nombre: string
-// }
+export interface EntidadSelecionadaType {
+  id: string
+  nombre: string
+}
 
 export interface SubsectoresType {
   id: string
