@@ -2,6 +2,7 @@ import { ChartDataType } from '../../../common/types/graficoType'
 import { EntidadType } from '../../admin/entidades/types/entidadesCRUDTypes'
 
 export interface GraficoSeleccionado {
+  id: string
   codigoGrafica: string
   titulo: string
   subTitulo: string
@@ -13,7 +14,7 @@ export interface VariableType {
   nombre: string
   codigoGrafica: string
   dimension?: string
-  subvariables: SubsectoresType[]
+  subvariables?: SubsectoresType[]
 }
 
 export interface EntidadSelecionadaType {

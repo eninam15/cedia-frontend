@@ -12,8 +12,8 @@ interface DatosEntidadTypes {
 interface DatosEntradaTypes {
   limite: number
   subsectores: SubsectoresType[]
-  entidadSeleccionadaA: DatosEntidadTypes
-  entidadSeleccionadaB: DatosEntidadTypes
+  // entidadSeleccionadaA: DatosEntidadTypes
+  // entidadSeleccionadaB: DatosEntidadTypes
   eleccionCorrecta: (
     nombre: string,
     idSubvariable: string,
@@ -25,7 +25,6 @@ interface DatosEntradaTypes {
 const ListaSuvbvariablesPaper = ({
   limite,
   subsectores,
-  //   entidadSeleccionadaA,
   eleccionCorrecta,
   eliminarEleccion,
 }: DatosEntradaTypes) => {
@@ -47,8 +46,8 @@ const ListaSuvbvariablesPaper = ({
       }
     } = {}
     subsectores.forEach((subsector) => {
-      subsector.variables.forEach((variable) => {
-        variable.subvariables.forEach((subvariable) => {
+      subsector.variables?.forEach((variable) => {
+        variable.subvariables?.forEach((subvariable) => {
           iniciarEstadoSwitches[subvariable.nombre] = {
             estado: false,
             idSubvariable: subvariable.id,
@@ -137,7 +136,7 @@ const ListaSuvbvariablesPaper = ({
                 >
                   {variable.nombre}
                 </Typography>
-                {variable.subvariables.map((subvariable) => (
+                {variable.subvariables?.map((subvariable) => (
                   <Box
                     key={`${subvariable.id}-subvariable`}
                     display="flex"
@@ -145,7 +144,7 @@ const ListaSuvbvariablesPaper = ({
                   >
                     <Typography>{subvariable.nombre}</Typography>
                     <CustomSwitch
-                      id={subvariable.id}
+                      id={`${subvariable.id}-switch`}
                       titulo=""
                       marcado={
                         estadoSwitches[subvariable.nombre]?.estado || false
