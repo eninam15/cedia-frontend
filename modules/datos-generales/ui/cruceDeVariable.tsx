@@ -83,7 +83,7 @@ const CruceDeVariable = () => {
         variable.subvariables.forEach((subvariable) => {
           iniciarEstadoSwitches[subvariable.nombre] = {
             estado: false,
-            idSubvariable: variable.id,
+            idSubvariable: subvariable.id,
           }
         })
       })
@@ -161,8 +161,7 @@ const CruceDeVariable = () => {
     }
   }
   useEffect(() => {
-    obtenerEntidadesPeticion()
-      .then(() => obtenerSectoresPeticion())
+    obtenerEntidadesPeticion().then(() => obtenerSectoresPeticion())
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 
@@ -235,7 +234,7 @@ const CruceDeVariable = () => {
                       >
                         {variable.nombre}
                       </Typography>
-                      {variable.subvariables?.map((subvariable) => (
+                      {variable.subvariables.map((subvariable) => (
                         <Box
                           key={`${subvariable.id}-subvariable`}
                           display="flex"

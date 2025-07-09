@@ -69,7 +69,6 @@ const ListaVariablesPaper = ({
           ]
         } else {
           iniciarEstadoSwitches[variable.nombre].estado = false
-          return
         }
       })
     })

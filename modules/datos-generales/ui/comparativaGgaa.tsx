@@ -9,9 +9,10 @@ import { Servicios } from '../../../common/services'
 import { Constantes } from '../../../config'
 import { imprimir } from '../../../common/utils/imprimir'
 import { InterpreteMensajes } from '../../../common/utils'
-import FiltroComparativa from './filtroComparativaSector'
-import { Box, Grid, Paper, Typography } from '@mui/material'
-import { CustomSwitch } from '../../../common/components/ui/botones/CustomSwitch'
+import FiltroComparativa, {
+  EntidadSeleccionadaType,
+} from './filtroComparativaSector'
+import { Box, Grid } from '@mui/material'
 import VistaGraficaSelecionada from './vistaGraficaSeleccionada'
 import { CustomFrame } from '../../../stories/utils/CustomFrame'
 import { FullScreenLoading } from '../../../common/components/ui/progreso/FullScreenLoading'
@@ -29,7 +30,7 @@ const ComparativaGGAA = () => {
   const [entidadSeleccionadaB, setEntidadSeleccionadaB] =
     useState<GraficoSeleccionado[]>()
   const [estadoGraficos, setEstadoGraficos] = useState<{
-    [ket: string]: GraficoSeleccionado[]
+    [ket: string]: []
   }>({})
   const [loading, setLoading] = useState<boolean>(true)
   const [idSectorSeleccionada, setIdSectorSeleccionada] = useState<string>('')
@@ -43,25 +44,28 @@ const ComparativaGGAA = () => {
     useState<string>('')
   const [nombreEntidadSeleccionadaB, setNombreEntidadSeleccionadaB] =
     useState<string>('')
+  const [bandera, setBandera] = useState<boolean>(false)
   const { Alerta } = useAlerts()
 
   const seleccionarSector = (
     idSector: string,
-    entidadA: string,
-    entidadB: string
+    nivel: string,
+    entidadA: EntidadSeleccionadaType | undefined,
+    entidadB: EntidadSeleccionadaType | undefined
   ) => {
-    if (entidadA === '' && entidadA === '' && idSector !== '') {
-      setSectorSeleccionado(
-        datosSectoresComparativa.find((sector) => sector.id === idSector)
-      )
-    } else {
-      setIdentificadorEntidadSeleccionadaA(entidadA.split('-')[0])
-      setIdentidadEntidadSeleccionadaB(entidadB.split('-')[0])
-      setNombreEntidadSeleccionadaA(entidadA.split('-')[1])
-      setNombreEntidadSeleccionadaB(entidadB.split('-')[1])
+    if (entidadA && entidadB) {
+      setIdentificadorEntidadSeleccionadaA(entidadA.id)
+      setIdentidadEntidadSeleccionadaB(entidadB.id)
+      setNombreEntidadSeleccionadaA(entidadA.nombre)
+      setNombreEntidadSeleccionadaB(entidadB.nombre)
       setSectorSeleccionado(
         datosSectores.find((sector) => sector.id === idSector)
       )
+    } else {
+      setSectorSeleccionado(
+        datosSectoresComparativa.find((sector) => sector.id === idSector)
+      )
+      setBandera(true)
     }
     console.log('...............................')
     console.log(idSector, ' % ', entidadA, ' % ', entidadB)
@@ -110,12 +114,28 @@ const ComparativaGGAA = () => {
       ])
       setEntidadSeleccionadaA(respuestaA.datos)
       setEntidadSeleccionadaB(respuestaB.datos)
-      // setEntidadSeleccionadaA([...respuestaA.datos, ...respuestaB.datos])
     } catch (error) {
       imprimir('Error al obtener datos para los graficos')
       Alerta({ mensaje: InterpreteMensajes(error), variant: 'error' })
     } finally {
       setLoading(false)
+    }
+  }
+  const obtenerDatosComparativa = async (idSubvariable: string) => {
+    try {
+      const [respuestaA, respuestaB] = await Promise.all([
+        Servicios.get({
+          url: `${Constantes.baseUrl}/sector2/subsectores-variables`,
+        }),
+        Servicios.get({
+          url: `${Constantes.baseUrl}/sector2/subsectores-variables-subvariables-comparativa`,
+        }),
+      ])
+      setDatosSectores(respuestaA.datos)
+      setDatosSectoresComparativa(respuestaB.datos)
+    } catch (e) {
+      imprimir('Error al obtner sectores', e)
+      Alerta({ mensaje: `${InterpreteMensajes(e)}`, variant: 'error' })
     }
   }
   const graficoParaVisualizar: GraficoSeleccionado[] = Object.values(
@@ -129,7 +149,7 @@ const ComparativaGGAA = () => {
     })
   }
   const accionAgregar = (nombre: string, codigoGrafica: string) => {
-    setEstadoGraficos((datosAnteriores) => {
+    setEstadoGraficos((datosAnteriores: any) => {
       const graficosParaEsteNombre = agregarGraficos(nombre, codigoGrafica)
       return {
         ...datosAnteriores,
@@ -164,6 +184,31 @@ const ComparativaGGAA = () => {
       },
     ]
     return conjuntoDeGraficos
+  }
+  const agregarGrafico = (
+    nombre: string,
+    codigoGrafica: string
+  ): GraficoSeleccionado[] => {
+    const datosA = entidadSeleccionadaA?.find(
+      (valor) =>
+        valor.codigoGrafica === codigoGrafica && valor.titulo === nombre
+    )
+    const conjuntoDeGraficos = [
+      {
+        codigoGrafica: codigoGrafica,
+        titulo: nombreEntidadSeleccionadaA,
+        subTitulo: datosA ? datosA.subTitulo : 'graficoA',
+        datos: datosA ? datosA.datos : [],
+      },
+    ]
+    return conjuntoDeGraficos
+  }
+  const eleccionComparativaCorrecta = (
+    nombre: string,
+    idSubvariable: string,
+    codigoGrafica: string
+  ) => {
+    obtenerDatosComparativa(idSubvariable).then(() => {})
   }
 
   useEffect(() => {
@@ -237,7 +282,6 @@ const ComparativaGGAA = () => {
                   }}
                 >
                   <VistaGraficaSelecionada
-                    // El `id` para ECharts también debería ser único y estable.
                     id={`${grafico.codigoGrafica}-${grafico.titulo}-${grafico.subTitulo}-comparativa`}
                     codigoGrafica={grafico.codigoGrafica}
                     titulo={grafico.titulo}
@@ -248,6 +292,16 @@ const ComparativaGGAA = () => {
               ))}
             </Box>
           </Grid>
+          {/* {bandera && (
+            <ListaSuvbvariablesPaper
+              limite={1}
+              subsectores={
+                sectorSeleccionado?.subsectores
+                  ? sectorSeleccionado?.subsectores
+                  : []
+              }
+            />
+          )} */}
         </Grid>
       )}
     </>

@@ -13,7 +13,7 @@ export interface VariableType {
   nombre: string
   codigoGrafica: string
   dimension?: string
-  subvariables?: SubsectoresType[]
+  subvariables: SubsectoresType[]
 }
 
 export interface EntidadSelecionadaType {

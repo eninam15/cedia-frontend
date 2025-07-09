@@ -14,7 +14,12 @@ export interface FiltroSectorType {
   nivelesDisponibles: PeticionNivelType
   sectoresDisponibles: SectorType[]
   sectoresComparativaDisponibles: SectorType[]
-  accionCorrecta: (id: string, codigoMefpA: string, codigoMefpB: string) => void
+  accionCorrecta: (
+    id: string,
+    nivel: string,
+    entidadA?: EntidadSeleccionadaType,
+    entidadB?: EntidadSeleccionadaType
+  ) => void
 }
 
 export interface FiltroComparativaType {
@@ -30,6 +35,11 @@ export interface Filtro {
   nombre: string
 }
 
+export interface EntidadSeleccionadaType {
+  id: string
+  nombre: string
+}
+
 const FiltroComparativa = ({
   nivelesDisponibles,
   sectoresDisponibles,
@@ -38,7 +48,8 @@ const FiltroComparativa = ({
 }: FiltroSectorType) => {
   const [entidades, setEntidades] = useState<EntidadType[]>([])
   const [entidadesB, setEntidadesB] = useState<EntidadType[]>([])
-  const [contenedorSectoresDisponibles, setContenedorSectoresDisponibles] = useState<SectorType[]>([])
+  const [contenedorSectoresDisponibles, setContenedorSectoresDisponibles] =
+    useState<SectorType[]>([])
   const [filtrosDatas, setFiltrosDatas] = useState<Filtro[]>([])
   const [estadoEntidades, setEstadoEntidades] = useState<boolean>(true)
   const { control, watch, getValues, setValue } =
@@ -87,7 +98,8 @@ const FiltroComparativa = ({
 
   const filtroCodigoNivelWatch: string = watch('codigoNivel')
   const filtroCodigoSectorWatch: string = watch('codigoSector')
-  const filtroCodigoMefpAWatch: OpcionCodigoMefpType | null = watch('codigoMefpA')
+  const filtroCodigoMefpAWatch: OpcionCodigoMefpType | null =
+    watch('codigoMefpA')
   const filtroFiltroWatch: string = watch('filtro')
   const valorCodigoNivelGetValues: string = getValues('codigoNivel')
 
@@ -127,8 +139,9 @@ const FiltroComparativa = ({
       console.log('==============================================')
       accionCorrecta(
         codigoSector,
-        `${codigoMefpA?.key || ''}-${codigoMefpA?.value || ''}`,
-        `${codigoMefpB?.key || ''}-${codigoMefpB?.value || ''}`
+        valorCodigoNivelGetValues,
+        { id: codigoMefpA?.key || '', nombre: codigoMefpA?.value || '' },
+        { id: codigoMefpB?.key || '', nombre: codigoMefpB?.value || '' }
       )
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -145,7 +158,7 @@ const FiltroComparativa = ({
     setValue('codigoMefpA', null)
     setValue('codigoMefpB', null)
     setValue('codigoSector', '')
-    accionCorrecta('', '', '')
+    accionCorrecta('', '', undefined, undefined)
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [filtroFiltroWatch])
 
@@ -205,11 +218,15 @@ const FiltroComparativa = ({
                   name="codigoMefpA"
                   label="Gobierno Autonomo A"
                   control={control}
-                  options={entidades.filter((valor) => valor.id !== getValues('codigoMefpB.key')).map((entidad) => ({
-                    key: entidad.id,
-                    value: entidad.nombre,
-                    label: `${entidad.codigoMefp}-${entidad.nombre}`,
-                  }))}
+                  options={entidades
+                    .filter(
+                      (valor) => valor.id !== getValues('codigoMefpB.key')
+                    )
+                    .map((entidad) => ({
+                      key: entidad.id,
+                      value: entidad.nombre,
+                      label: `${entidad.codigoMefp}-${entidad.nombre}`,
+                    }))}
                   getOptionLabel={(opcion) => opcion.label}
                   renderOption={(opcion) => <>{opcion.label}</>}
                   // disabled={!valorCodigoNivelGetValues}
@@ -224,11 +241,15 @@ const FiltroComparativa = ({
                   name="codigoMefpB"
                   label="Gobierno Autonomo B"
                   control={control}
-                  options={entidades.filter((valor) => valor.id !== getValues('codigoMefpA.key')).map((entidad) => ({
-                    key: entidad.id,
-                    value: entidad.nombre,
-                    label: `${entidad.codigoMefp}-${entidad.nombre}`,
-                  }))}
+                  options={entidades
+                    .filter(
+                      (valor) => valor.id !== getValues('codigoMefpA.key')
+                    )
+                    .map((entidad) => ({
+                      key: entidad.id,
+                      value: entidad.nombre,
+                      label: `${entidad.codigoMefp}-${entidad.nombre}`,
+                    }))}
                   getOptionLabel={(opcion) => opcion.label}
                   renderOption={(opcion) => <>{opcion.label}</>}
                   // disabled={!filtroCodigoMefpAWatch}
