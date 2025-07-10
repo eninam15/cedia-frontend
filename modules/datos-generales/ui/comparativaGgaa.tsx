@@ -22,18 +22,13 @@ import ListaSuvbvariablesPaper from './listaSubvariablesPaper'
 const ComparativaGGAA = () => {
   const [datosEntidades, setDatosEntidades] = useState<PeticionNivelType>()
   const [datosSectores, setDatosSectores] = useState<SectorType[]>([])
-  const [datosSectoresComparativa, setDatosSectoresComparativa] = useState<
-    SectorType[]
-  >([])
   const [sectorSeleccionado, setSectorSeleccionado] = useState<SectorType>()
   const [entidadSeleccionadaA, setEntidadSeleccionadaA] =
     useState<GraficoSeleccionado[]>()
   const [entidadSeleccionadaB, setEntidadSeleccionadaB] =
     useState<GraficoSeleccionado[]>()
-  const [entidadSeleccionadaUnica, setEntidadSeleccionadaUnica] =
-    useState<GraficoSeleccionado>()
   const [estadoGraficos, setEstadoGraficos] = useState<{
-    [ket: string]: []
+    [ket: string]: GraficoSeleccionado[]
   }>({})
   const [loading, setLoading] = useState<boolean>(true)
   const [idSectorSeleccionada, setIdSectorSeleccionada] = useState<string>('')
@@ -54,35 +49,20 @@ const ComparativaGGAA = () => {
   const seleccionarSector = (
     idSector: string,
     nivel: string,
+    esComparativa: boolean,
     entidadA: EntidadSeleccionadaType | undefined,
-    entidadB: EntidadSeleccionadaType | undefined
+    entidadB: EntidadSeleccionadaType | undefined,
   ) => {
-    if (entidadA || entidadB) {
-      setIdentificadorEntidadSeleccionadaA(entidadA.id)
-      setIdentidadEntidadSeleccionadaB(entidadB.id)
-      setNombreEntidadSeleccionadaA(entidadA.nombre)
-      setNombreEntidadSeleccionadaB(entidadB.nombre)
-      setSectorSeleccionado(
-        datosSectores.find((sector) => sector.id === idSector)
-      )
-      setBandera(false)
-    } else {
-      setSectorSeleccionado(
-        datosSectoresComparativa.find((sector) => sector.id === idSector)
-      )
-      setBandera(true)
-      console.log('///////////////////////////////////////////// COMPARATIVA AGRUPADA')
-      console.log(sectorSeleccionado)
-    }
-    console.log('...............................')
-    console.log(idSector, ' % ', entidadA, ' % ', entidadB)
-    console.log('...............................')
     setIdSectorSeleccionada(idSector)
     setNivelSeleccionado(nivel)
-    sectorSeleccionado?.subsectores.map((iterador, index) => {
-      console.log(`${index}.- ${iterador.nombre}`)
-    })
-    
+    setSectorSeleccionado(
+      datosSectores.find((sector) => sector.id === idSector))
+    setIdentificadorEntidadSeleccionadaA(entidadA?.id ?? '')
+    setIdentidadEntidadSeleccionadaB(entidadB?.id ?? '')
+    setNombreEntidadSeleccionadaA(entidadA?.nombre ?? '')
+    setNombreEntidadSeleccionadaB(entidadB?.nombre ?? '')
+    setBandera(esComparativa)
+
   }
 
   const obtenerEntidadesPeticion = async () => {
@@ -98,16 +78,10 @@ const ComparativaGGAA = () => {
   }
   const obtenerSectoresPeticion = async () => {
     try {
-      const [respuestaA, respuestaB] = await Promise.all([
-        Servicios.get({
-          url: `${Constantes.baseUrl}/sector2/subsectores-variables`,
-        }),
-        Servicios.get({
-          url: `${Constantes.baseUrl}/sector2/subsectores-variables-subvariables-comparativa`,
-        }),
-      ])
-      setDatosSectores(respuestaA.datos)
-      setDatosSectoresComparativa(respuestaB.datos)
+      const respuesta = await Servicios.get({
+        url: `${Constantes.baseUrl}/sector2/subsectores-variables-subvariables-comparativa`,
+      })
+      setDatosSectores(respuesta?.datos)
     } catch (e) {
       imprimir('Error al obtner sectores', e)
       Alerta({ mensaje: `${InterpreteMensajes(e)}`, variant: 'error' })
@@ -135,7 +109,6 @@ const ComparativaGGAA = () => {
   }
   const obtenerDatosComparativa = async (idSubvariable: string, codigoGrafica: string) => {
     try {
-      const otro = nivelSeleccionado
       const [respuestaA, respuestaB] = await Promise.all([
         Servicios.get({
           url: `${Constantes.baseUrl}/sector2/subsectores-variables`,
@@ -147,7 +120,7 @@ const ComparativaGGAA = () => {
       setDatosSectores(respuestaA.datos)
       //usaremos
       // setEntidadSeleccionadaB
-      setDatosSectoresComparativa(respuestaB.datos)
+      // setDatosSectoresComparativa(respuestaB.datos)
     } catch (e) {
       imprimir('Error al obtner sectores', e)
       Alerta({ mensaje: `${InterpreteMensajes(e)}`, variant: 'error' })
@@ -165,10 +138,10 @@ const ComparativaGGAA = () => {
     })
   }
   const accionAgregar = (nombre: string, codigoGrafica: string) => {
-    setEstadoGraficos((datosAnteriores: any) => {
+    setEstadoGraficos((prevestados: any) => {
       const graficosParaEsteNombre = agregarGraficos(nombre, codigoGrafica)
       return {
-        ...datosAnteriores,
+        ...prevestados,
         [nombre]: graficosParaEsteNombre,
       }
     })
@@ -187,7 +160,7 @@ const ComparativaGGAA = () => {
     )
     const conjuntoDeGraficos = [
       {
-        id: datosA?.id ? datosA?.id : '1', 
+        id: datosA?.id ? datosA?.id : '1',
         codigoGrafica: codigoGrafica,
         titulo: nombreEntidadSeleccionadaA,
         subTitulo: datosA ? datosA.subTitulo : 'graficoA',
@@ -232,18 +205,16 @@ const ComparativaGGAA = () => {
         //setEntidadSeleccionadaB
         const otro = entidadSeleccionadaB?.[0]
         const valorNuevo: GraficoSeleccionado = {
-          id:otro?.id ? otro?.id : '1',
+          id: otro?.id ? otro?.id : '1',
           codigoGrafica: codigoGrafica,
           titulo: nombre,
           subTitulo: otro?.subTitulo ? otro?.subTitulo : 'graficoUnico',
           datos: otro?.datos ? otro?.datos : [],
         }
-        setEntidadSeleccionadaUnica(valorNuevo)
+        setEstadoGraficos({ [nombre]: [valorNuevo] })
       })
   }
-  const eliminar = (nombre: string) => {
-    console.log('->>>>',nombre)
-  }
+  const eliminar = () => { setEstadoGraficos({}) }
 
   useEffect(() => {
     obtenerEntidadesPeticion().then(() => obtenerSectoresPeticion())
@@ -252,7 +223,9 @@ const ComparativaGGAA = () => {
   useEffect(() => {
     setEstadoGraficos({})
     if (sectorSeleccionado) {
-      obtenerDatosGraficosEntidad()
+      if (!bandera) {
+        obtenerDatosGraficosEntidad()
+      }
       setEntidadSeleccionadaA([])
       setEntidadSeleccionadaB([])
     }
@@ -270,31 +243,38 @@ const ComparativaGGAA = () => {
         <FiltroComparativa
           nivelesDisponibles={datosEntidades}
           sectoresDisponibles={datosSectores}
-          sectoresComparativaDisponibles={datosSectoresComparativa}
           accionCorrecta={seleccionarSector}
         />
       )}
       {sectorSeleccionado && (
         <Grid container justifyContent="space-around" spacing={3}>
           <Grid item md={3} xs={12}>
-            <ListaVariablesPaper
-              limite={2}
-              subsectores={
-                sectorSeleccionado?.subsectores
-                  ? sectorSeleccionado?.subsectores
-                  : []
-              }
-              entidadSeleccionadaA={{
-                nombre: nombreEntidadSeleccionadaA,
-                datos: entidadSeleccionadaA ? entidadSeleccionadaA : [],
-              }}
-              entidadSeleccionadaB={{
-                nombre: nombreEntidadSeleccionadaB,
-                datos: entidadSeleccionadaB ? entidadSeleccionadaB : [],
-              }}
-              eleccionCorrecta={accionAgregar}
-              eliminarEleccion={accionEliminar}
-            />
+            {bandera ? (
+              <ListaSuvbvariablesPaper
+                limite={1}
+                subsectores={sectorSeleccionado?.subsectores ?? []}
+                eleccionCorrecta={eleccionComparativaCorrecta}
+                eliminarEleccion={eliminar}
+              />
+            ) :
+              (<ListaVariablesPaper
+                limite={2}
+                subsectores={
+                  sectorSeleccionado?.subsectores
+                    ? sectorSeleccionado?.subsectores
+                    : []
+                }
+                entidadSeleccionadaA={{
+                  nombre: nombreEntidadSeleccionadaA,
+                  datos: entidadSeleccionadaA ?? [],
+                }}
+                entidadSeleccionadaB={{
+                  nombre: nombreEntidadSeleccionadaB,
+                  datos: entidadSeleccionadaB ?? [],
+                }}
+                eleccionCorrecta={accionAgregar}
+                eliminarEleccion={accionEliminar}
+              />)}
           </Grid>
           <Grid item md={9} xs={12}>
             <Box
@@ -326,22 +306,8 @@ const ComparativaGGAA = () => {
               ))}
             </Box>
           </Grid>
-          {sectorSeleccionado.nombre}
-          
         </Grid>
       )}
-      {!bandera && (
-            <ListaSuvbvariablesPaper
-              limite={1}
-              subsectores={
-                sectorSeleccionado?.subsectores
-                  ? sectorSeleccionado?.subsectores
-                  : []
-              }
-              eleccionCorrecta={eleccionComparativaCorrecta}
-              eliminarEleccion={eliminar}
-            />
-          )}
     </>
   )
 }

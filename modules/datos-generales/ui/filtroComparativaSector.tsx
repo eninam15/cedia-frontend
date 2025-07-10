@@ -13,10 +13,10 @@ import { EntidadType } from '../../admin/entidades/types/entidadesCRUDTypes'
 export interface FiltroSectorType {
   nivelesDisponibles: PeticionNivelType
   sectoresDisponibles: SectorType[]
-  sectoresComparativaDisponibles: SectorType[]
   accionCorrecta: (
     id: string,
     nivel: string,
+    bandera: boolean,
     entidadA?: EntidadSeleccionadaType,
     entidadB?: EntidadSeleccionadaType
   ) => void
@@ -43,13 +43,9 @@ export interface EntidadSeleccionadaType {
 const FiltroComparativa = ({
   nivelesDisponibles,
   sectoresDisponibles,
-  sectoresComparativaDisponibles,
   accionCorrecta,
 }: FiltroSectorType) => {
   const [entidades, setEntidades] = useState<EntidadType[]>([])
-  const [entidadesB, setEntidadesB] = useState<EntidadType[]>([])
-  const [contenedorSectoresDisponibles, setContenedorSectoresDisponibles] =
-    useState<SectorType[]>([])
   const [filtrosDatas, setFiltrosDatas] = useState<Filtro[]>([])
   const [estadoEntidades, setEstadoEntidades] = useState<boolean>(true)
   const { control, watch, getValues, setValue } =
@@ -98,8 +94,6 @@ const FiltroComparativa = ({
 
   const filtroCodigoNivelWatch: string = watch('codigoNivel')
   const filtroCodigoSectorWatch: string = watch('codigoSector')
-  const filtroCodigoMefpAWatch: OpcionCodigoMefpType | null =
-    watch('codigoMefpA')
   const filtroFiltroWatch: string = watch('filtro')
   const valorCodigoNivelGetValues: string = getValues('codigoNivel')
 
@@ -134,12 +128,10 @@ const FiltroComparativa = ({
     // Object.keys(codigoMefpA).length > 0 && Object.keys(codigoMefpB).length > 0
 
     if (codigoMefpA || codigoMefpB || codigoSector) {
-      console.log('==============================================')
-      console.log(codigoSector)
-      console.log('==============================================')
       accionCorrecta(
         codigoSector,
         valorCodigoNivelGetValues,
+        !estadoEntidades,
         { id: codigoMefpA?.key || '', nombre: codigoMefpA?.value || '' },
         { id: codigoMefpB?.key || '', nombre: codigoMefpB?.value || '' }
       )
@@ -150,27 +142,15 @@ const FiltroComparativa = ({
   useEffect(() => {
     if (getValues('filtro') !== '2' && getValues('filtro') !== '3') {
       setEstadoEntidades(true)
-      setContenedorSectoresDisponibles(sectoresComparativaDisponibles)
     } else {
-      setContenedorSectoresDisponibles(sectoresDisponibles)
       setEstadoEntidades(false)
     }
     setValue('codigoMefpA', null)
     setValue('codigoMefpB', null)
     setValue('codigoSector', '')
-    accionCorrecta('', '', undefined, undefined)
+    accionCorrecta('', '', false ,undefined, undefined)
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [filtroFiltroWatch])
-
-  useEffect(() => {
-    if (filtroCodigoMefpAWatch) {
-      const filteredEntitiesB = entidades.filter(
-        (entityB) => entityB.id !== filtroCodigoMefpAWatch.key
-      )
-      setEntidadesB([...filteredEntitiesB])
-    }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [filtroCodigoMefpAWatch])
 
   return (
     <>
@@ -266,7 +246,7 @@ const FiltroComparativa = ({
               name="codigoSector"
               label="Sectores"
               control={control}
-              options={contenedorSectoresDisponibles.map((sector) => ({
+              options={sectoresDisponibles.map((sector) => ({
                 key: sector.id,
                 value: sector.id,
                 label: sector.nombre,

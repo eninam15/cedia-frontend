@@ -80,7 +80,7 @@ const CruceDeVariable = () => {
     } = {}
     sectorSeleccionado?.subsectores.forEach((subsector) => {
       subsector.variables.forEach((variable) => {
-        variable.subvariables.forEach((subvariable) => {
+        variable.subvariables?.forEach((subvariable) => {
           iniciarEstadoSwitches[subvariable.nombre] = {
             estado: false,
             idSubvariable: subvariable.id,
@@ -234,7 +234,7 @@ const CruceDeVariable = () => {
                       >
                         {variable.nombre}
                       </Typography>
-                      {variable.subvariables.map((subvariable) => (
+                      {variable.subvariables?.map((subvariable) => (
                         <Box
                           key={`${subvariable.id}-subvariable`}
                           display="flex"

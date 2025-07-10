@@ -95,6 +95,7 @@ const DatosSectoriales = () => {
         }
         if (seActiva) {
           inicioEstadoGraficos[variable.nombre] = {
+            id: variable.id,
             codigoGrafica: datos.codigoGrafica,
             titulo: datos.titulo,
             subTitulo: datos.subTitulo,
