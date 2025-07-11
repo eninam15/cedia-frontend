@@ -55,12 +55,14 @@ const ListaVariablesPaper = ({
         if (datosA && datosB) {
           inicioEstadoGraficos[variable.nombre] = [
             {
+              id: datosA.id,
               codigoGrafica: variable.codigoGrafica,
               titulo: entidadSeleccionadaA.nombre,
               subTitulo: datosA?.subTitulo,
               datos: datosA?.datos,
             },
             {
+              id: datosB.id,
               codigoGrafica: variable.codigoGrafica,
               titulo: entidadSeleccionadaB.nombre,
               subTitulo: datosB?.subTitulo,
