@@ -21,6 +21,7 @@ import ListaSuvbvariablesPaper from './listaSubvariablesPaper'
 
 const ComparativaGGAA = () => {
   const [datosEntidades, setDatosEntidades] = useState<PeticionNivelType>()
+  const [datosSectoresComparativa, setDatosSectoresComparativa] = useState<SectorType[]>([])
   const [datosSectores, setDatosSectores] = useState<SectorType[]>([])
   const [sectorSeleccionado, setSectorSeleccionado] = useState<SectorType>()
   const [entidadSeleccionadaA, setEntidadSeleccionadaA] =
@@ -56,13 +57,16 @@ const ComparativaGGAA = () => {
     setIdSectorSeleccionada(idSector)
     setNivelSeleccionado(nivel)
     setSectorSeleccionado(
-      datosSectores.find((sector) => sector.id === idSector))
+      datosSectoresComparativa.find((sector) => sector.id === idSector))
     setIdentificadorEntidadSeleccionadaA(entidadA?.id ?? '')
     setIdentidadEntidadSeleccionadaB(entidadB?.id ?? '')
     setNombreEntidadSeleccionadaA(entidadA?.nombre ?? '')
     setNombreEntidadSeleccionadaB(entidadB?.nombre ?? '')
     setBandera(esComparativa)
-
+    if (!esComparativa) {
+      setSectorSeleccionado(
+        datosSectores.find((sector) => sector.id === idSector))
+    }
   }
 
   const obtenerEntidadesPeticion = async () => {
@@ -78,10 +82,13 @@ const ComparativaGGAA = () => {
   }
   const obtenerSectoresPeticion = async () => {
     try {
-      const respuesta = await Servicios.get({
+      const [respuestaA, respuestaB] = await Promise.all([Servicios.get({
         url: `${Constantes.baseUrl}/sector2/subsectores-variables-subvariables-comparativa`,
-      })
-      setDatosSectores(respuesta?.datos)
+      }), Servicios.get({
+        url: `${Constantes.baseUrl}/sector2/subsectores-variables`,
+      })])
+      setDatosSectoresComparativa(respuestaA?.datos)
+      setDatosSectores(respuestaB?.datos)
     } catch (e) {
       imprimir('Error al obtner sectores', e)
       Alerta({ mensaje: `${InterpreteMensajes(e)}`, variant: 'error' })
@@ -117,7 +124,7 @@ const ComparativaGGAA = () => {
           url: `${Constantes.baseUrl}/sector2/subsectores-variables-subvariables-comparativa`,
         }),
       ])
-      setDatosSectores(respuestaA.datos)
+      setDatosSectoresComparativa(respuestaA.datos)
       //usaremos
       // setEntidadSeleccionadaB
       // setDatosSectoresComparativa(respuestaB.datos)
@@ -242,7 +249,7 @@ const ComparativaGGAA = () => {
       {datosEntidades && (
         <FiltroComparativa
           nivelesDisponibles={datosEntidades}
-          sectoresDisponibles={datosSectores}
+          sectoresDisponibles={datosSectoresComparativa}
           accionCorrecta={seleccionarSector}
         />
       )}
@@ -252,7 +259,7 @@ const ComparativaGGAA = () => {
             {bandera ? (
               <ListaSuvbvariablesPaper
                 limite={1}
-                subsectores={sectorSeleccionado?.subsectores ?? []}
+                subsectores={sectorSeleccionado?.subsectores ? sectorSeleccionado?.subsectores : []}
                 eleccionCorrecta={eleccionComparativaCorrecta}
                 eliminarEleccion={eliminar}
               />

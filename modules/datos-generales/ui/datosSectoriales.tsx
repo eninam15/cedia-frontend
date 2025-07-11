@@ -144,7 +144,7 @@ const DatosSectoriales = () => {
       datos: [],
     }
     if (!estaActivo) {
-      setEstadoGraficos((graficosAnteriores) => ({
+      setEstadoGraficos((graficosAnteriores: any) => ({
         ...graficosAnteriores,
         [graficoDatos ? graficoDatos.titulo : id]: graficoDatos
           ? graficoDatos

@@ -17,7 +17,7 @@ interface DatosEntradaTypes {
   eleccionCorrecta: (
     nombre: string,
     idSubvariable: string,
-    codigoGrafica: string
+    codigoGrafica: string,
   ) => void
   eliminarEleccion: (nombre: string) => void
 }
@@ -48,7 +48,7 @@ const ListaSuvbvariablesPaper = ({
     subsectores.forEach((subsector) => {
       subsector.variables?.forEach((variable) => {
         variable.subvariables?.forEach((subvariable) => {
-          iniciarEstadoSwitches[subvariable.nombre] = {
+          iniciarEstadoSwitches[`${subvariable.nombre}-${variable.nombre}`] = {
             estado: false,
             idSubvariable: subvariable.id,
             codigoGrafica: variable.codigoGrafica,
@@ -69,14 +69,15 @@ const ListaSuvbvariablesPaper = ({
         variant: 'warning',
       })
     } else {
+      const nombre = nombreIdendificador.split('-')[0]
       if (!estaActivo) {
         eleccionCorrecta(
-          nombreIdendificador,
+          nombre,
           estadoSwitches[nombreIdendificador].idSubvariable,
           estadoSwitches[nombreIdendificador].codigoGrafica
         )
       } else {
-        eliminarEleccion(nombreIdendificador)
+        eliminarEleccion(nombre)
       }
 
       setEstadoSwitches((prevEstado) => ({
@@ -147,9 +148,9 @@ const ListaSuvbvariablesPaper = ({
                       id={`${subvariable.id}-switch`}
                       titulo=""
                       marcado={
-                        estadoSwitches[subvariable.nombre]?.estado || false
+                        estadoSwitches[`${subvariable.nombre}-${variable.nombre}`]?.estado || false
                       }
-                      accion={() => controlEstadoSwitches(subvariable.nombre)}
+                      accion={() => controlEstadoSwitches(`${subvariable.nombre}-${variable.nombre}`)}
                       name="boton"
                       color="success"
                     />
