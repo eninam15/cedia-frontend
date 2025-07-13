@@ -31,6 +31,12 @@ const CruceDeVariable = () => {
 
   const { Alerta } = useAlerts()
 
+  const limpiar = () => {
+    setMostrarSideBar(false)
+    setEstadoSwitches({})
+    setParDatos([])
+  }
+
   const seleccionarAmbosSectores = (
     sectorA: string,
     sectorB: string,
@@ -38,18 +44,9 @@ const CruceDeVariable = () => {
     codigoNivel: string
   ) => {
     if (repetido) {
-      const sectorSeleccionado = datosSectores.find(
-        (sector) => sector.id === sectorA
+      setSectorSeleccionado(
+        datosSectores.find((sector) => sector.id === sectorA)
       )
-      if (sectorSeleccionado) {
-        setSectorSeleccionado(sectorSeleccionado)
-      } else {
-        Alerta({
-          mensaje: 'Error al obtener datos de las subvariables',
-          variant: 'warning',
-        })
-        return
-      }
     } else {
       const subsectoresA = datosSectores.find((sector) => sector.id === sectorA)
       const subsectoresB = datosSectores.find((sector) => sector.id === sectorB)
@@ -64,7 +61,7 @@ const CruceDeVariable = () => {
         setSectorSeleccionado(combinedSector)
       } else {
         Alerta({
-          mensaje: 'Error al obtener datos de las subvariables',
+          mensaje: '------------',
           variant: 'warning',
         })
         return
@@ -91,7 +88,7 @@ const CruceDeVariable = () => {
     setEstadoSwitches(iniciarEstadoSwitches)
   }
   const controlEstadoSwitches = (id: string) => {
-    const estaActivo = estadoSwitches[id].estado === true
+    const estaActivo = estadoSwitches[id]?.estado === true
     const activos = Object.values(estadoSwitches).filter(
       (estado) => estado.estado === true
     ).length
@@ -191,6 +188,7 @@ const CruceDeVariable = () => {
           nivelesDisponibles={datosEntidades}
           sectoresDisponibles={datosSectores}
           accionCorrecta={seleccionarAmbosSectores}
+          limpiar={limpiar}
         />
       )}
       {mostrarSideBar && (

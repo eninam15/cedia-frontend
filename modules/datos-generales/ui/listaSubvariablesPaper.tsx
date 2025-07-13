@@ -17,7 +17,7 @@ interface DatosEntradaTypes {
   eleccionCorrecta: (
     nombre: string,
     idSubvariable: string,
-    codigoGrafica: string,
+    codigoGrafica: string
   ) => void
   eliminarEleccion: (nombre: string) => void
 }
@@ -148,9 +148,15 @@ const ListaSuvbvariablesPaper = ({
                       id={`${subvariable.id}-switch`}
                       titulo=""
                       marcado={
-                        estadoSwitches[`${subvariable.nombre}-${variable.nombre}`]?.estado || false
+                        estadoSwitches[
+                          `${subvariable.nombre}-${variable.nombre}`
+                        ]?.estado || false
                       }
-                      accion={() => controlEstadoSwitches(`${subvariable.nombre}-${variable.nombre}`)}
+                      accion={() =>
+                        controlEstadoSwitches(
+                          `${subvariable.nombre}-${variable.nombre}`
+                        )
+                      }
                       name="boton"
                       color="success"
                     />

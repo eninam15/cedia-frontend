@@ -148,7 +148,7 @@ const FiltroComparativa = ({
     setValue('codigoMefpA', null)
     setValue('codigoMefpB', null)
     setValue('codigoSector', '')
-    accionCorrecta('', '', false ,undefined, undefined)
+    accionCorrecta('', '', false, undefined, undefined)
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [filtroFiltroWatch])
 
