@@ -2,7 +2,7 @@ import { NextPage } from 'next'
 import { ReactNode, useEffect, useState } from 'react'
 import { useAlerts, useSession } from '../../common/hooks'
 import { CriterioOrdenType } from '../../common/components/ui/datatable/ordenTypes'
-import { Box, Button, Stack, Typography, useTheme } from '@mui/material'
+import { Box, Button, Chip, Stack, Typography, useTheme } from '@mui/material'
 import CustomMensajeEstado from '../../common/components/ui/estados/CustomMensajeEstado'
 import { CustomSwitch } from '../../common/components/ui/botones/CustomSwitch'
 import { imprimir } from '../../common/utils/imprimir'
@@ -10,6 +10,7 @@ import {
   AlertDialog,
   CustomDataTable,
   CustomDialog,
+  Icono,
   IconoTooltip,
 } from '../../common/components/ui'
 import { Constantes, EstadoSector } from '../../config'
@@ -22,8 +23,11 @@ import {
 import { IconoBoton } from '../../common/components/ui/botones/IconoBoton'
 import { LayoutUser } from '../../common/components/layouts'
 import { Paginacion } from '../../common/components/ui/datatable/Paginacion'
-import { SectorCRUDType } from '../../modules/admin/sectores/types/sectorCRUDTypes'
-import { VistaModalSector } from '../../modules/admin/sectores/ui/modalSectores'
+import {
+  vistaType,
+  SectorCRUDType,
+} from '../../modules/admin/sectores/types/sectorCRUDTypes'
+import { ModalSector } from '../../modules/admin/sectores/ui/ModalSector'
 import { CustomToggleButton } from '../../common/components/ui/botones/CustomToogleButton'
 import { FiltroSectores } from '../../modules/admin/sectores/ui/FiltroSectores'
 import { ordenFiltrado } from '../../common/components/ui/datatable/utils'
@@ -51,6 +55,7 @@ const Sectores: NextPage = () => {
   const [pagina, setPagina] = useState<number>(1)
   const [total, setTotal] = useState<number>(0)
   const { sesionPeticion } = useSession()
+  const [vistasData, setVistasData] = useState<vistaType[]>([])
   const { estaAutenticado, permisoUsuario } = useAuth()
   const [permisos, setPermisos] = useState<CasbinTypes>({
     read: false,
@@ -65,6 +70,7 @@ const Sectores: NextPage = () => {
     { campo: 'colorPrimario', nombre: 'Color Primario' },
     { campo: 'colorSecundario', nombre: 'Color Secundario' },
     { campo: 'colorTerciario', nombre: 'Color Terciario' },
+    { campo: 'subsectores', nombre: 'Subsectores' },
     { campo: 'estado', nombre: 'Estado', ordenar: true },
     { campo: 'acciones', nombre: 'Acciones' },
   ])
@@ -81,7 +87,7 @@ const Sectores: NextPage = () => {
         key={`${sectorData.id}-${indexSector}-colorPrimario`}
         sx={{
           display: 'flex',
-          width: 100,
+          width: 90,
           height: 30,
           backgroundColor: sectorData.colorPrimario,
           textTransform: 'uppercase',
@@ -112,7 +118,7 @@ const Sectores: NextPage = () => {
         key={`${sectorData.id}-${indexSector}-colorSecundario`}
         sx={{
           display: 'flex',
-          width: 100,
+          width: 90,
           height: 30,
           backgroundColor: sectorData.colorSecundario,
           textTransform: 'uppercase',
@@ -126,7 +132,6 @@ const Sectores: NextPage = () => {
         }}
       >
         <Typography
-          // TODO: Mejorar paleta de colores
           color={`${theme.palette.primary}`}
           sx={{
             opacity: 0,
@@ -143,7 +148,7 @@ const Sectores: NextPage = () => {
         key={`${sectorData.id}-${indexSector}-colorTerciario`}
         sx={{
           display: 'flex',
-          width: 100,
+          width: 90,
           height: 30,
           backgroundColor: sectorData.colorTerciario,
           textTransform: 'uppercase',
@@ -157,7 +162,6 @@ const Sectores: NextPage = () => {
         }}
       >
         <Typography
-          // TODO: Mejorar paleta de colores
           color={`${theme.palette.primary}`}
           sx={{
             opacity: 0,
@@ -171,7 +175,40 @@ const Sectores: NextPage = () => {
           {sectorData.colorTerciario}
         </Typography>
       </Box>,
-
+      <Box
+        key={`${sectorData.id}-${indexSector}-subsectores`}
+        sx={{
+          maxWidth: 180,
+          minHeight: 45,
+        }}
+      >
+        <Stack
+          direction="row"
+          flexWrap="wrap"
+          sx={{
+            overflowY: 'scroll-visible',
+            scrollbarColor: 'gray transparent',
+            overflowX: 'hidden',
+            width: '100%',
+            justifyContent: 'center',
+            maxHeight: 70,
+            paddingLeft: 1,
+          }}
+        >
+          {sectorData.subsectores.map((subsector, index) => (
+            <Chip
+              key={index}
+              label={subsector.nombre}
+              variant="outlined"
+              icon={<Icono color="secondary">{subsector.icono}</Icono>}
+              sx={{
+                padding: 1,
+                margin: '0 0.85rem 0.19rem 0',
+              }}
+            />
+          ))}
+        </Stack>
+      </Box>,
       <Typography
         component="div"
         key={`${sectorData.id}-${indexSector}-estado`}
@@ -204,7 +241,8 @@ const Sectores: NextPage = () => {
             accion={() => {
               editarEstadoSectorModal(sectorData)
             }}
-            desactivado={sectorData.estado === EstadoSector.INACTIVO}
+            // desactivado={sectorData.estado === EstadoSector.INACTIVO}
+            desactivado={false} //TODO: COMPRENDER COMO TRABAJA ESTO
             color={
               sectorData.estado === EstadoSector.ACTIVO ? 'success' : 'error'
             }
@@ -254,11 +292,21 @@ const Sectores: NextPage = () => {
       texto="Agregar"
       icono="add_circle_outline"
       descripcion="Agregar sector"
-      accion={() => {
-        agregarSectorModal()
+      accion={async () => {
+        await agregarSectorModal()
       }}
     />,
   ]
+
+  const mostrarAlertaRespuesta = (
+    respuesta: any,
+    tipo: 'success' | 'error'
+  ) => {
+    Alerta({
+      mensaje: InterpreteMensajes(respuesta),
+      variant: tipo,
+    })
+  }
 
   const obtenerSectoresPeticion = async () => {
     try {
@@ -280,35 +328,50 @@ const Sectores: NextPage = () => {
       setSectoresData(respuesta.datos?.filas)
       setTotal(respuesta.datos?.total)
       setErrorData(null)
-    } catch (e) {
-      imprimir('Error al obtener sectores', e)
-      setErrorData(e)
-      Alerta({ mensaje: `${InterpreteMensajes(e)}`, variant: 'error' })
+    } catch (error) {
+      imprimir('Error al obtener sectores', error)
+      setErrorData(error)
+      mostrarAlertaRespuesta(error, 'error')
     } finally {
       setLoading(false)
     }
   }
+
   const cambiarEstadoSectorPeticion = async (sector: SectorCRUDType) => {
     try {
       // TODO: Cuando se arregle en la parte de backend cambiar "sector2" a "sector"
       const url = `${Constantes.baseUrl}/sector2/${sector.id}/${
-        sector.estado === EstadoSector.ACTIVO ? 'Inactivacion' : 'Activacion'
+        sector.estado === EstadoSector.ACTIVO ? 'inactivacion' : 'activacion'
       }`
       const respuesta = await sesionPeticion({
         url: url,
         method: 'patch',
       })
-      Alerta({
-        mensaje: InterpreteMensajes(respuesta),
-        variant: 'success',
-      })
+      mostrarAlertaRespuesta(respuesta, 'success')
       await obtenerSectoresPeticion()
     } catch (e) {
-      Alerta({ mensaje: `${InterpreteMensajes(e)}`, variant: 'error' })
+      mostrarAlertaRespuesta(e, 'error')
     } finally {
       setLoading(false)
     }
   }
+
+  const obtenerVistasPeticion = async () => {
+    try {
+      setLoading(true)
+      await delay(500)
+      const respuesta = await sesionPeticion({
+        url: `${Constantes.baseUrl}/parametros/TVIS/listado`,
+      })
+      setVistasData(respuesta.datos)
+    } catch (e) {
+      imprimir(`Error al obtener vistar`, e)
+      mostrarAlertaRespuesta(e, 'error')
+    } finally {
+      setLoading(false)
+    }
+  }
+
   const editarEstadoSectorModal = (sector: SectorCRUDType) => {
     setSectorEdicion(sector)
     setMostrarAlertaEstadoSector(true)
@@ -363,6 +426,16 @@ const Sectores: NextPage = () => {
   ])
 
   useEffect(() => {
+    if (estaAutenticado) {
+      obtenerVistasPeticion()
+        .catch(() => {})
+        .finally(() => {})
+    }
+
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [estaAutenticado])
+
+  useEffect(() => {
     if (!mostrarFiltroSectores) {
       setFiltroSector('')
     }
@@ -390,9 +463,11 @@ const Sectores: NextPage = () => {
         isOpen={modalSector}
         handleClose={cerrarModalSector}
         title={`${sectorEdicion ? 'Editar' : 'Nuevo'} sector`}
+        maxWidth="md"
       >
-        <VistaModalSector
+        <ModalSector
           sector={sectorEdicion}
+          vistasData={vistasData}
           accionCorrecta={async () => {
             await cerrarModalSector().finally()
             await obtenerSectoresPeticion().finally()

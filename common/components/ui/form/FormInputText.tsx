@@ -105,7 +105,7 @@ export const FormInputText = <
               error={!!error}
               rows={rows}
               multiline={multiline}
-              type={showPassword ? 'text' : type}
+              type={type === 'color' ? 'text' : showPassword ? 'text' : type}
               onChange={(event) => {
                 if (onChange) {
                   onChange(event)
@@ -145,19 +145,17 @@ export const FormInputText = <
                         )}
                       </IconButton>
                     </InputAdornment>
-                  ) : type === 'colorPicker' ? (
+                  ) : type == 'color' ? (
                     <input
                       type="color"
-                      value= {field.value}
-                      onChange= {(e) => {
-                        const colorSeleccionado = e.target.value.toUpperCase()
-                        field.onChange(colorSeleccionado)
-                      }}
+                      value={field.value}
+                      onChange={(color) => field.onChange(color)}
                       style={{
-                        width: 120,
-                        height: 30,
+                        padding: 0,
+                        maxWidth: 25,
+                        maxHeight: 25,
                         border: 'none',
-                        cursor: 'pointer',
+                        background: 'transparent',
                       }}
                     />
                   ) : undefined,
