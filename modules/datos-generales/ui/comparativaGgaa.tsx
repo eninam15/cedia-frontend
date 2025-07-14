@@ -114,20 +114,14 @@ const ComparativaGGAA = () => {
       setLoading(false)
     }
   }
-  const obtenerDatosComparativa = async (idSubvariable: string, codigoGrafica: string) => {
+  const obtenerDatosComparativa = async (idSubvariable: string) => {
     try {
-      const [respuestaA, respuestaB] = await Promise.all([
+      //:idSubvariable/:codigoNivel/comparativa
+      const respuesta = await 
         Servicios.get({
-          url: `${Constantes.baseUrl}/sector2/subsectores-variables`,
-        }),
-        Servicios.get({
-          url: `${Constantes.baseUrl}/sector2/subsectores-variables-subvariables-comparativa`,
-        }),
-      ])
-      setDatosSectoresComparativa(respuestaA.datos)
-      //usaremos
-      // setEntidadSeleccionadaB
-      // setDatosSectoresComparativa(respuestaB.datos)
+          url: `${Constantes.baseUrl}/subvariable2/${idSubvariable}/${nivelSeleccionado}/comparativa`,
+        })
+      setEntidadSeleccionadaB(respuesta.datos)
     } catch (e) {
       imprimir('Error al obtner sectores', e)
       Alerta({ mensaje: `${InterpreteMensajes(e)}`, variant: 'error' })
@@ -207,9 +201,8 @@ const ComparativaGGAA = () => {
     idSubvariable: string,
     codigoGrafica: string
   ) => {
-    obtenerDatosComparativa(idSubvariable, codigoGrafica)
+    obtenerDatosComparativa(idSubvariable)
       .then(() => {
-        //setEntidadSeleccionadaB
         const otro = entidadSeleccionadaB?.[0]
         const valorNuevo: GraficoSeleccionado = {
           id: otro?.id ? otro?.id : '1',
