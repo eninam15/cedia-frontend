@@ -49,7 +49,7 @@ const Mapa = ({
   mapRef,
   markers,
   centro = [-15.405356227442883, -66.15823659326952],
-  height = 400,
+  height = '78vh',
   width = '100%',
   onClick,
   id,
@@ -82,6 +82,13 @@ const Mapa = ({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [zoom])
 
+  useEffect(() => {
+    if (mapRef.current) {
+      const limites = mapRef.current.getBounds()
+      mapRef.current.setMaxBounds(limites)
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [mapRef.current])
   return (
     <>
       <div>

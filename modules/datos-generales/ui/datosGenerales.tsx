@@ -5,13 +5,12 @@ import { PeticionNivelType } from '../types/sectorTypes'
 import { imprimir } from '../../../common/utils/imprimir'
 import { delay, InterpreteMensajes } from '../../../common/utils'
 import { useAlerts } from '../../../common/hooks'
+
 import {
   EntidadCoordenadasType,
   mapaGobiernoAutonomoType,
 } from '../../admin/entidades/types/entidadesCRUDTypes'
-
-import FiltroDatosGenerales from './filtroDatosGenerales'
-
+import FiltroDatosGenerales from './filtros/filtroDatosGenerales'
 import { PoligonoData } from '../../../common/components/ui/mapas/Mapa'
 import { LatLngExpression, LatLngTuple } from 'leaflet'
 import dynamic from 'next/dynamic'
@@ -27,7 +26,6 @@ const DatosGenerales = () => {
   const [mapaDataCompleta, setMapaDataCompleta] = useState<
     mapaGobiernoAutonomoType | undefined
   >()
-  const [errorData, setErrorData] = useState<unknown | null>(null)
   const [nivelGobiernoSeleccionado, setNivelGobiernoSeleccionado] = useState<
     string | null
   >(null)
@@ -57,11 +55,9 @@ const DatosGenerales = () => {
       const datosMapa: mapaGobiernoAutonomoType = respuesta.datos
       setMapaDataCompleta(datosMapa)
       setNivelesParaFiltro(datosMapa)
-      setErrorData(null)
-    } catch (e: unknown) {
-      imprimir('Error al cargar todos los datos geográficos', e)
-      setErrorData(e)
-      Alerta({ mensaje: InterpreteMensajes(e), variant: 'error' })
+    } catch (error) {
+      imprimir('Error al cargar todos los datos geográficos', error)
+      Alerta({ mensaje: InterpreteMensajes(error), variant: 'error' })
     } finally {
       setLoading(false)
     }
@@ -162,8 +158,8 @@ const DatosGenerales = () => {
         <FiltroDatosGenerales
           nivelesDisponibles={nivelesParaFiltro}
           accionCorrecta={manejarSeleccionEntidadDesdeFiltro}
-          onNivelSeleccionado={setNivelGobiernoSeleccionado}
-          onLImpiarFiltros={manejarReseteoDeFiltros}
+          enNivelSeleccionado={setNivelGobiernoSeleccionado}
+          limpiarFiltros={manejarReseteoDeFiltros}
         />
       )}
       <MapaDatosGenerales
@@ -171,7 +167,7 @@ const DatosGenerales = () => {
         entidadesParaMostrar={todasLasEntidades}
         entidadSeleccionadaParaDestacar={entidadSeleccionadaPorFiltro}
         recuperarDatos={loading}
-        reseteoVISta={resetearSeleccionEntidad}
+        reseteoVista={resetearSeleccionEntidad}
         abrirPanel={mostrarMapPanel}
         accionarPanel={accionarPanelDeMapa}
         nivelGobierno={nivelGobiernoSeleccionado || 'GAD'}

@@ -31,6 +31,15 @@ export interface CrearEditarEntidadType {
   coordenadas: any
 }
 
+export interface CrearEditarAutoridadType {
+  id?: string
+  nombre: string
+  sexo: string
+  organizacionPolitica: string
+  cargo: string
+  votacion: string
+  idEntidad: string
+}
 export interface NivelType {
   id: string
   codigo: string
@@ -64,7 +73,7 @@ export interface EntidadType {
 }
 export interface AutoridadType {
   nombre: string
-  genero: string
+  sexo: string
   organizacionPolitica: string
   cargo: string
   votacion: number
@@ -83,5 +92,5 @@ export interface DatosGeneralesType {
 }
 export interface DatoEntidadGeneralType {
   valor: string
-  datogeneral: { nombre: string; tipo: string }
+  datoGeneral: { nombre: string; tipo: string }
 }

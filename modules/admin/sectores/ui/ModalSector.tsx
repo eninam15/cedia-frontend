@@ -25,7 +25,6 @@ import {
   FormInputDropdownMultiple,
   optionType,
 } from '../../../../common/components/ui/form'
-import { AddCircleOutline, Delete } from '@mui/icons-material'
 import { FormInputAutocomplete } from '../../../../common/components/ui/form/FormInputAutocomplete'
 import { Icono } from '../../../../common/components/ui'
 import { isHexColor } from '../../../../common/utils/validations'
@@ -228,7 +227,7 @@ export const ModalSector = ({
                   },
                 ])
               }}
-              startIcon={<AddCircleOutline />}
+              startIcon="add_circle_outlined"
               disabled={loadingModal}
             >
               Agregar Subsector
@@ -317,7 +316,7 @@ export const ModalSector = ({
                     disabled={loadingModal}
                     size="small"
                   >
-                    <Delete sx={{ fontSize: 30 }} />
+                    delete
                   </IconButton>
                 </Grid>
               </Grid>

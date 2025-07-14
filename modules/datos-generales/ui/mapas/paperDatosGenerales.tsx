@@ -28,26 +28,28 @@ const PaperDatosGenerales: React.FC<PaperDatosGeneralesProps> = ({
   onResetView,
   nivelGobierno,
 }) => {
-  const formateandoValor = (
-    value: string | number | null | undefined
-  ): string => {
-    if (value === null) return 'No Disponible'
-    if (value === undefined) return 'No Disponible'
-    return String(value)
+  const valorCadenas = (valor: string | number | null | undefined): string => {
+    if (valor === null) {
+      return 'No Disponible'
+    }
+    if (valor === undefined) {
+      return 'No Disponible'
+    }
+    return String(valor)
   }
 
-  const formateandoPorcentaje = (
-    value: string | number | null | undefined
+  const valorPorcentaje = (
+    valor: string | number | null | undefined
   ): string => {
-    if (value === null || value === undefined) {
+    if (valor === null || valor === undefined) {
       return 'No Disponible'
     }
-    const valor = typeof value === 'string' ? parseFloat(value) : value
+    const porcentaje = typeof valor === 'string' ? parseFloat(valor) : valor
 
-    if (isNaN(valor)) {
+    if (isNaN(porcentaje)) {
       return 'No Disponible'
     }
-    const numero = valor.toLocaleString('es-BO', {
+    const numero = porcentaje.toLocaleString('es-BO', {
       minimumFractionDigits: 2,
       maximumFractionDigits: 2,
     })
@@ -55,42 +57,67 @@ const PaperDatosGenerales: React.FC<PaperDatosGeneralesProps> = ({
     return `${numero} %`
   }
 
-  const formatearNumeroLatino = (
-    value: string | number | null | undefined
+  const valorFormatoLatino = (
+    valor: string | number | null | undefined
   ): string => {
-    if (value === null) return 'No Disponible'
-    if (value === undefined) return 'No Disponible'
+    if (valor === null) {
+      return 'No Disponible'
+    }
+    if (valor === undefined) {
+      return 'No Disponible'
+    }
 
-    const numero = Number(value)
-    if (isNaN(numero)) return String(value)
+    const numero = Number(valor)
+    if (isNaN(numero)) {
+      return String(valor)
+    }
 
     return new Intl.NumberFormat('es-BO', {
       minimumFractionDigits: 2,
       maximumFractionDigits: 2,
     }).format(numero)
   }
+  const valorHabitantes = (
+    valor: string | number | null | undefined
+  ): string => {
+    if (valor === null) {
+      return 'No Disponible'
+    }
+    if (valor === undefined) {
+      return 'No Disponible'
+    }
+    const habitantes = Number(valor)
+    if (isNaN(habitantes)) {
+      return String(habitantes)
+    }
+    const personas = habitantes.toLocaleString(`es-BO`)
+    return `${personas} habitantes`
+  }
 
   interface itemEnSeccion {
     icono: string
     titulo: string
     contenido: string
+    organizacionPolitica?: string
+    votacion?: string
   }
 
   interface seccion {
     titulo: string
     items: itemEnSeccion[]
   }
-
   const agruparAutoridades = (
     autoridades: AutoridadType[] | undefined
   ): seccion[] => {
-    const grouped =
+    const grupo =
       autoridades?.reduce((acc: seccion[], item: AutoridadType) => {
-        const cargo = formateandoValor(item.cargo)
-        const genero = item.genero
-        const icono = genero === 'Femenino' ? 'woman' : 'man'
+        const cargo = valorCadenas(item.cargo)
+        const sexo = item.sexo
+        const icono = sexo === 'Mujer' ? 'woman' : 'man'
+        const nombreAutoridad = valorCadenas(item.nombre)
+        const organizacionPolitica = item.organizacionPolitica
+        const votacion = valorPorcentaje(item.votacion)
 
-        const nombreAutoridad = formateandoValor(item.nombre)
         if (nombreAutoridad !== 'No Disponible') {
           const seccion = acc.find((sec) => sec.titulo === cargo)
           if (seccion) {
@@ -98,6 +125,8 @@ const PaperDatosGenerales: React.FC<PaperDatosGeneralesProps> = ({
               icono: icono,
               titulo: cargo,
               contenido: nombreAutoridad,
+              organizacionPolitica: organizacionPolitica,
+              votacion: votacion,
             })
           } else {
             acc.push({
@@ -107,6 +136,8 @@ const PaperDatosGenerales: React.FC<PaperDatosGeneralesProps> = ({
                   icono: icono,
                   titulo: cargo,
                   contenido: nombreAutoridad,
+                  organizacionPolitica: organizacionPolitica,
+                  votacion: votacion,
                 },
               ],
             })
@@ -115,22 +146,21 @@ const PaperDatosGenerales: React.FC<PaperDatosGeneralesProps> = ({
         return acc
       }, []) || []
 
-    return grouped.filter((section) => section.items.length > 0)
+    return grupo.filter((seccio) => seccio.items.length > 0)
   }
 
   const agruparDatosEntidadGenerales = (
     datosGenerales: DatoEntidadGeneralType[] | undefined
   ): seccion[] => {
-    const grouped =
+    const grupo =
       datosGenerales?.reduce((acc: seccion[], item: DatoEntidadGeneralType) => {
-        const tipo = formateandoValor(item.datogeneral?.tipo)
-        const nombre = formateandoValor(item.datogeneral?.nombre)
-
+        const tipo = valorCadenas(item.datoGeneral?.tipo)
+        const nombre = valorCadenas(item.datoGeneral?.nombre)
         const valor = isNaN(Number(item.valor))
-          ? formateandoValor(item.valor)
-          : formatearNumeroLatino(item.valor)
+          ? valorCadenas(item.valor)
+          : valorFormatoLatino(item.valor)
         if (valor !== 'No Disponible') {
-          const seccion = acc.find((sec) => sec.titulo === tipo)
+          const seccion = acc.find((seccio) => seccio.titulo === tipo)
           if (seccion) {
             seccion.items.push({
               icono: 'dataset',
@@ -153,7 +183,7 @@ const PaperDatosGenerales: React.FC<PaperDatosGeneralesProps> = ({
         return acc
       }, []) || []
 
-    return grouped.filter((section) => section.items.length > 0)
+    return grupo.filter((section) => section.items.length > 0)
   }
 
   const datosEntidadItems = [
@@ -166,42 +196,39 @@ const PaperDatosGenerales: React.FC<PaperDatosGeneralesProps> = ({
       icono: 'account_balance',
       titulo: 'Organización Política',
       contenido:
-        formateandoValor(datosGenerales?.autoridad[0]?.organizacionPolitica) ||
+        valorCadenas(datosGenerales?.autoridad[0]?.organizacionPolitica) ||
         'No Disponible',
     },
     {
       icono: 'hail',
       titulo: 'Nombre Autoridad',
       contenido:
-        formateandoValor(datosGenerales?.autoridad[0]?.nombre) ||
-        'No Disponible',
+        valorCadenas(datosGenerales?.autoridad[0]?.nombre) || 'No Disponible',
     },
     {
       icono: 'how_to_vote',
       titulo: 'Votación (%)',
       contenido:
-        formateandoPorcentaje(datosGenerales?.autoridad[0]?.votacion) ||
+        valorPorcentaje(datosGenerales?.autoridad[0]?.votacion) ||
         'No Disponible',
     },
     {
       icono: 'groups_3',
       titulo: 'Censo - 2012',
       contenido:
-        formatearNumeroLatino(datosGenerales?.poblacionAnterior) ||
-        'No Disponible',
+        valorHabitantes(datosGenerales?.poblacionAnterior) || 'No Disponible',
     },
     {
       icono: 'people_alt',
       titulo: 'Censo - 2024',
       contenido:
-        formatearNumeroLatino(datosGenerales?.poblacionActual) ||
-        'No Disponible',
+        valorHabitantes(datosGenerales?.poblacionActual) || 'No Disponible',
     },
     {
       icono: 'percent',
       titulo: 'Variación 2012-2024 (%)',
       contenido:
-        formateandoPorcentaje(datosGenerales?.progresionPoblacional) ||
+        valorPorcentaje(datosGenerales?.progresionPoblacional) ||
         'No Disponible',
     },
     ...(nivelGobierno === 'GAM'
@@ -210,8 +237,7 @@ const PaperDatosGenerales: React.FC<PaperDatosGeneralesProps> = ({
             icono: 'category',
             titulo: 'Categoría Poblacional',
             contenido:
-              formateandoValor(datosGenerales?.poblacionActual) ||
-              'No Disponible',
+              valorCadenas(datosGenerales?.poblacionActual) || 'No Disponible',
           },
         ]
       : []),
@@ -219,8 +245,9 @@ const PaperDatosGenerales: React.FC<PaperDatosGeneralesProps> = ({
 
   const secciones = [
     ...(datosEntidadItems.length > 0
-      ? [{ titulo: 'Datos de la Entidad', items: datosEntidadItems }]
+      ? [{ titulo: 'Detalles de la entidad', items: datosEntidadItems }]
       : []),
+
     ...agruparDatosEntidadGenerales(datosGenerales?.datosEntidadGeneral),
     ...agruparAutoridades(datosGenerales?.autoridad),
   ].filter((seccion) => seccion.items.length > 0)
@@ -236,13 +263,13 @@ const PaperDatosGenerales: React.FC<PaperDatosGeneralesProps> = ({
         overflow: 'auto',
         display: 'flex',
         flexDirection: 'column',
-        height: '70vh',
+        height: '72vh',
         marginLeft: '2%',
       }}
     >
       <Box
         sx={{
-          bgcolor: '#32867c',
+          bgcolor: '#f7931e',
           color: 'white',
           p: 1.5,
           display: 'flex',
@@ -254,7 +281,7 @@ const PaperDatosGenerales: React.FC<PaperDatosGeneralesProps> = ({
           DATOS GENERALES
         </Typography>
         <IconoTooltip
-          color="warning"
+          color="error"
           titulo="Imprimir Datos Generales"
           icono="print"
           accion={onResetView}
@@ -262,7 +289,7 @@ const PaperDatosGenerales: React.FC<PaperDatosGeneralesProps> = ({
           id="imprimir-datos-generales"
         />
         <IconoTooltip
-          color="warning"
+          color="action"
           titulo={
             openPanel ? 'Ocultar Datos Generales' : 'Mostrar Datos Generales'
           }

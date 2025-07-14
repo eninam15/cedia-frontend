@@ -16,7 +16,7 @@ interface MapaDatosGeneralesProps {
   entidadesParaMostrar: EntidadCoordenadasType[]
   entidadSeleccionadaParaDestacar: EntidadCoordenadasType | null
   recuperarDatos: boolean
-  reseteoVISta: () => void
+  reseteoVista: () => void
   abrirPanel: boolean
   accionarPanel: () => void
   enDobleClickAlPoligono: (entidad: EntidadCoordenadasType) => void
@@ -27,7 +27,7 @@ const MapaDatosGenerales: React.FC<MapaDatosGeneralesProps> = ({
   entidadesParaMostrar,
   entidadSeleccionadaParaDestacar,
   recuperarDatos: loadingData,
-  reseteoVISta: onResetView,
+  reseteoVista: onResetView,
   abrirPanel: openPanel,
   accionarPanel: onTogglePanel,
   enDobleClickAlPoligono: onPolygonDoubleClick,
@@ -36,11 +36,10 @@ const MapaDatosGenerales: React.FC<MapaDatosGeneralesProps> = ({
   const referenciaMapa = useRef<L.Map | null>(null)
   const referenciaPoligonos = useRef<{ [key: string]: L.Polygon }>({})
   const referenciaPopup = useRef<L.Popup | null>(null)
-  const [mostrarDrawer, setMostrarDrawer] = useState(false)
+  const [mostrarDrawer, setMostrarDrawer] = useState<boolean>(false)
   const [datosGenerales, setDatosGenerales] =
     useState<DatosGeneralesType | null>(null)
-  const [cargandoDatos, setCargandoDatos] = useState(false)
-
+  const [cargandoDatos, setCargandoDatos] = useState<boolean>(false)
   const centroMapa = [-16.4817, -57.3814]
   const zoomPorDefecto = 5.5
   const zoomMinimo = 5
@@ -63,9 +62,6 @@ const MapaDatosGenerales: React.FC<MapaDatosGeneralesProps> = ({
         centroMapa as [number, number],
         zoomPorDefecto
       )
-      Object.values(referenciaPoligonos.current).forEach((poly) =>
-        aplicarEstiloPoligonoNoSeleccionado(poly)
-      )
     }
     onResetView()
   }
@@ -75,46 +71,18 @@ const MapaDatosGenerales: React.FC<MapaDatosGeneralesProps> = ({
       poligono.setStyle({
         color: 'black',
         fillColor: colorMapaSeleccionado,
-        weight: 1,
+        weight: 2,
         fillOpacity: 0.9,
       })
       poligono.bringToFront()
     }
   }
 
-  const aplicarEstiloPoligonoNoSeleccionado = (poligono: L.Polygon) => {
-    if (poligono) {
-      poligono.setStyle({
-        color: '#a3a19b',
-        fillColor: colorMapaNoSeleccionado,
-        fillOpacity: 0.1,
-        weight: 1,
-      })
-    }
-  }
-
-  const centrarPoligonoPersistente = (idPoligono: string) => {
-    const mapa = referenciaMapa.current
-    const poligono = referenciaPoligonos.current[idPoligono]
-    if (mapa && poligono) {
-      Object.values(referenciaPoligonos.current).forEach((p) =>
-        aplicarEstiloPoligonoNoSeleccionado(p)
-      )
-      aplicarEstiloPoligonoSeleccionado(poligono)
-      const bounds = poligono.getBounds()
-      mapa.flyToBounds(bounds, {
-        maxZoom: 8,
-        duration: 2,
-        easeLinearity: 0.1,
-      })
-    }
-  }
-
   const cargarDatosGenerales = async (idEntidad: string) => {
-    if (!idEntidad) return
-
+    if (!idEntidad) {
+      return
+    }
     setCargandoDatos(true)
-
     try {
       const respuesta = await Servicios.get({
         url: `${Constantes.baseUrl}/entidad2/datosGenerales/${idEntidad}`,
@@ -132,44 +100,47 @@ const MapaDatosGenerales: React.FC<MapaDatosGeneralesProps> = ({
     id: entidad.id || `polygon-${index}`,
     positions: transformarCoordenadas(entidad.coordenadasGeograficas),
     pathOptions: {
-      color: 'black',
+      color: 'gray',
       fillColor:
         entidadSeleccionadaParaDestacar?.id === entidad.id
           ? colorMapaSeleccionado
           : colorMapaNoSeleccionado,
-      fillOpacity: 0.8,
+      fillOpacity: 0.1,
       pane: 'sombreado',
       weight: 0.5,
     },
-    onMount: (polygon: L.Polygon) => {
+    onMount: (poligono: L.Polygon) => {
       if (entidad.id) {
-        referenciaPoligonos.current[entidad.id] = polygon
-        polygon.on('mouseover', (e: L.LeafletMouseEvent) =>
-          hoverPoligonoCursorEncima(e, entidad)
+        referenciaPoligonos.current[entidad.id] = poligono
+        poligono.on('mouseover', (e: L.LeafletMouseEvent) =>
+          mostrarInformacionEnPoligono(e, entidad)
         )
-        polygon.on('mouseout', () => hoverPoligonoCursorFuera(entidad))
-        polygon.on('dblclick', () => ingresarConDobleClick(entidad))
+        poligono.on('mouseout', () => ocultarInformacionEnPoligono(entidad))
+        poligono.on('dblclick', () => ingresarConDobleClick(entidad))
       }
     },
   }))
 
-  const hoverPoligonoCursorEncima = (
+  const mostrarInformacionEnPoligono = (
     event: L.LeafletMouseEvent,
     entidad: EntidadCoordenadasType
   ) => {
     const mapa = referenciaMapa.current
-    if (!mapa || !entidad.id) return
+    if (!mapa || !entidad.id) {
+      return
+    }
     const contenido = `
       <div>
         <strong>${entidad.nombre}</strong><br/>
         Código MEFP: ${entidad.codigoMefp}<br/>
       </div>
     `
-
-    if (referenciaPopup.current) {
-      mapa.closePopup(referenciaPopup.current)
+    const popUp = referenciaPopup.current
+    if (popUp) {
+      mapa.closePopup(popUp)
       referenciaPopup.current = null
     }
+
     const popup = L.popup({
       closeButton: false,
       autoPan: false,
@@ -181,31 +152,32 @@ const MapaDatosGenerales: React.FC<MapaDatosGeneralesProps> = ({
     referenciaPopup.current = popup
   }
 
+  const ocultarInformacionEnPoligono = (entidad: EntidadCoordenadasType) => {
+    const mapa = referenciaMapa.current
+    if (!mapa || !entidad.id) {
+      return
+    }
+    if (referenciaPopup.current) {
+      mapa.closePopup(referenciaPopup.current)
+      referenciaPopup.current = null
+    }
+  }
+
   const centrarPoligono = (idPoligono: string) => {
     const mapa = referenciaMapa.current
     const poligono = referenciaPoligonos.current[idPoligono]
     if (mapa && poligono) {
       poligono.off('dblclick')
-      Object.entries(referenciaPoligonos.current).forEach(([, poly]) => {
-        aplicarEstiloPoligonoNoSeleccionado(poly)
-      })
       aplicarEstiloPoligonoSeleccionado(poligono)
       const bordes = poligono.getBounds()
       if (bordes.isValid()) {
         mapa.flyToBounds(bordes, {
-          duration: 2,
+          duration: 1,
           easeLinearity: 0.5,
           maxZoom: 8,
         })
       }
-    }
-  }
-  const hoverPoligonoCursorFuera = (entidad: EntidadCoordenadasType) => {
-    const mapa = referenciaMapa.current
-    if (!mapa || !entidad.id) return
-    if (referenciaPopup.current) {
-      mapa.closePopup(referenciaPopup.current)
-      referenciaPopup.current = null
+      mapa.setMaxBounds(mapa.getBounds())
     }
   }
 
@@ -226,31 +198,27 @@ const MapaDatosGenerales: React.FC<MapaDatosGeneralesProps> = ({
   }, [openPanel])
 
   useEffect(() => {
-    if (!entidadSeleccionadaParaDestacar || entidadesParaMostrar.length === 0) {
-      Object.values(referenciaPoligonos.current).forEach((poly) =>
-        aplicarEstiloPoligonoNoSeleccionado(poly)
-      )
+    const entidad = entidadSeleccionadaParaDestacar
+    if (!entidad || entidadesParaMostrar.length === 0) {
       setDatosGenerales(null)
-      return
-    }
-
-    cargarDatosGenerales(entidadSeleccionadaParaDestacar.id)
-
-    const poligono =
-      referenciaPoligonos.current[entidadSeleccionadaParaDestacar.id]
-    if (poligono) {
-      centrarPoligonoPersistente(entidadSeleccionadaParaDestacar.id)
     } else {
-      const timeout = setTimeout(() => {
-        const poligonoRetry =
-          referenciaPoligonos.current[entidadSeleccionadaParaDestacar.id]
-        if (poligonoRetry) {
-          centrarPoligonoPersistente(entidadSeleccionadaParaDestacar.id)
+      cargarDatosGenerales(entidad.id)
+
+      const poligono = referenciaPoligonos.current[entidad.id]
+      if (poligono) {
+        centrarPoligono(entidad.id)
+        return
+      }
+      const tiempo = setTimeout(() => {
+        const reintentar = referenciaPoligonos.current[entidad.id]
+        if (reintentar) {
+          centrarPoligono(entidad.id)
         }
       }, 300)
 
-      return () => clearTimeout(timeout)
+      return () => clearTimeout(tiempo)
     }
+
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [entidadSeleccionadaParaDestacar, entidadesParaMostrar])
 
@@ -261,10 +229,11 @@ const MapaDatosGenerales: React.FC<MapaDatosGeneralesProps> = ({
         width: '100%',
         height: '74vh',
         position: 'relative',
-        boxShadow: 1,
+        p: 0.5,
+        overflowY: 'hidden',
       }}
     >
-      <Grid container spacing={0} sx={{ height: '100%', width: '100%', p: 1 }}>
+      <Grid container spacing={0} sx={{ height: '100%', width: '100%' }}>
         <Grid
           item
           xs={mostrarDrawer ? 8 : 12}

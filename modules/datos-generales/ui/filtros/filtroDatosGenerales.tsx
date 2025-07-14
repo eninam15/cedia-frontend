@@ -16,15 +16,15 @@ interface OptionType {
 interface FiltroSectorType {
   nivelesDisponibles: PeticionNivelType
   accionCorrecta: (id: string, codigoNivel: string) => void
-  onNivelSeleccionado?: (codigoNivel: string) => void
-  onLImpiarFiltros?: () => void
+  enNivelSeleccionado?: (codigoNivel: string) => void
+  limpiarFiltros?: () => void
 }
 
 const FiltroDatosGenerales = ({
   nivelesDisponibles,
   accionCorrecta,
-  onNivelSeleccionado,
-  onLImpiarFiltros,
+  enNivelSeleccionado: onNivelSeleccionado,
+  limpiarFiltros: onLImpiarFiltros,
 }: FiltroSectorType) => {
   const [entidades, setEntidades] = useState<EntidadType[]>([])
 
@@ -38,7 +38,6 @@ const FiltroDatosGenerales = ({
 
   const filtroCodigoNivelWatch: string = watch('codigoNivel')
   const filtroCodigoMefpWatch: string = watch('codigoMefp.value')
-
   const valorCodigoNivelGetValues: string = getValues('codigoNivel')
 
   const limpiarFiltros = () => {
@@ -58,7 +57,6 @@ const FiltroDatosGenerales = ({
     } else {
       setEntidades([])
     }
-
     if (onNivelSeleccionado) {
       onNivelSeleccionado(valorCodigoNivelGetValues)
     }
@@ -76,7 +74,7 @@ const FiltroDatosGenerales = ({
   return (
     <Box
       sx={{
-        padding: 0,
+        padding: 0.5,
         display: 'flex',
         justifyContent: 'flex-start',
         alignItems: 'center',
@@ -85,7 +83,7 @@ const FiltroDatosGenerales = ({
       <Grid container spacing={1} justifyContent="center">
         <Grid item xs={11} sm={4} md={3}>
           <FormInputDropdown
-            id="CodigoNivel"
+            id="codigoNivel"
             name="codigoNivel"
             label="Nivel Gobierno Autonomo"
             control={control}
@@ -99,14 +97,14 @@ const FiltroDatosGenerales = ({
 
         <Grid item xs={11} sm={4} md={3}>
           <FormInputAutocomplete
-            id="CodigoMefp"
+            id="codigoMefp"
             name="codigoMefp"
             label="Nombre del Gobierno Autonomo"
             control={control}
             options={Object.values(entidades)
               .sort((a, b) => a.codigoMefp.localeCompare(b.codigoMefp))
               .map((entidad, index) => ({
-                key: `${entidad.codigoMefp}-${entidad.nombre}-${index}`,
+                key: `- ${index}-${entidad.codigoMefp} `,
                 value: entidad.codigoMefp,
                 label: `${entidad.codigoMefp} - ${entidad.nombre}`,
               }))}
@@ -129,8 +127,8 @@ const FiltroDatosGenerales = ({
         <Grid item xs={11} sm={4} md={3} mt={3}>
           <IconoTooltip
             color="warning"
-            titulo={'Limpiar Filtros'}
-            icono={'cleaning_services'}
+            titulo="Limpiar Filtros"
+            icono="delete_forever"
             accion={limpiarFiltros}
             name="Limpiar Filtros"
             id="limpiaFiltrosDatosGenerales"

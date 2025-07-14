@@ -14,23 +14,24 @@ export const lightTheme = createTheme({
     mode: 'light',
     background: {
       default: '#FAFAFA',
-      paper: '#Fff',
+      paper: '#fff',
     },
     primary: {
-      main: '#255EA6',
+      main: '#50C0B2', //celeste
     },
     secondary: {
-      main: '#555F71',
+      main: '#F7931E', //naranja
     },
     error: {
-      main: '#BA1B1B',
+      main: '#A6CE3E', // verde claro
     },
     action: {
-      active: '#757575',
+      active: '#B3B3B3', //gris
     },
     text: {
-      primary: '#1A1A1A',
+      primary: '#515151', //marengo
     },
+    warning: { main: '#000000' },
   },
   typography: {
     fontFamily: OpenSansFont.style.fontFamily,

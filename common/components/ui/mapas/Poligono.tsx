@@ -21,7 +21,7 @@ const Poligono = ({
   positions,
   pathOptions = {
     color: 'gray',
-    fillColor: '#50c0b2',
+    fillColor: '#primary',
     fillOpacity: 0.1,
     weight: 1,
   },

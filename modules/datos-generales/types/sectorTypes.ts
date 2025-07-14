@@ -8,7 +8,7 @@ export interface GraficoSeleccionado {
   datos: ChartDataType[]
 }
 
-export interface VariabeType {
+export interface VariableType {
   id: string
   nombre: string
   codigoGrafica: string
@@ -19,9 +19,35 @@ export interface SubsectoresType {
   id: string
   nombre: string
   icono: string
-  variables: VariabeType[]
+  variables: VariableType[]
 }
-
+export interface SubsectoresMapasType {
+  id: string
+  nombre: string
+  icono: string
+  variables: VariableMapaType[]
+}
+export interface VariableMapaType {
+  id: string
+  nombre: string
+  subvariables: SubvariableMapaType[]
+}
+export interface SubvariableMapaType {
+  id: string
+  nombre: string
+  agrupador: boolean
+  registros: RegistroMapaType[]
+}
+export interface RegistroMapaType {
+  idEntidad: string
+  idSubvariable: string
+  valor: string
+}
+export interface SectorMapaType {
+  id: string
+  nombre: string
+  subsectores: SubsectoresMapasType[]
+}
 export interface SectorType {
   id: string
   nombre: string

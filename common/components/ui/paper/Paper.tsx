@@ -1,5 +1,6 @@
-import { Paper, Typography, Grid } from '@mui/material'
+import { Paper, Typography, Grid, Tooltip } from '@mui/material'
 import { Icono } from '..'
+import React from 'react'
 
 interface DataCardProps {
   icono: string
@@ -8,6 +9,8 @@ interface DataCardProps {
   flexIcono?: number
   flexTitulo?: number
   flexContenido?: number
+  organizacionPolitica?: string
+  votacion?: number
 }
 
 const DataCard: React.FC<DataCardProps> = ({
@@ -15,39 +18,66 @@ const DataCard: React.FC<DataCardProps> = ({
   titulo,
   contenido,
   flexIcono = 0.1,
-  flexTitulo = 0.25,
-  flexContenido = 0.55,
-}) => (
-  <Paper
-    variant="outlined"
-    sx={{
-      p: 1,
-      display: 'flex',
-      flexDirection: 'row',
-      justifyContent: 'flex-start',
-      alignItems: 'center',
-      mt: 1,
-    }}
-  >
-    <Icono color="secondary" sx={{ textAlign: 'left', flex: flexIcono }}>
-      {icono}
-    </Icono>
-    <Typography
-      variant="caption"
-      color="text.secondary"
-      sx={{ textAlign: 'left', flex: flexTitulo }}
+  flexTitulo = 0.4,
+  flexContenido = 0.5,
+  organizacionPolitica,
+  votacion,
+}) => {
+  const tieneFlotantes = organizacionPolitica && votacion !== undefined
+
+  const flotantes = (
+    <>
+      {organizacionPolitica && (
+        <Typography color="inherit" variant="body2">
+          <b>Organizacion Politica:</b> {organizacionPolitica}
+        </Typography>
+      )}
+      {votacion !== undefined && (
+        <Typography color="inherit" variant="body2">
+          <b>Votacion:</b> {votacion}
+        </Typography>
+      )}
+    </>
+  )
+
+  const tarjetas = (
+    <Paper
+      variant="outlined"
+      sx={{
+        p: 1,
+        display: 'flex',
+        flexDirection: 'row',
+        justifyContent: 'flex-start',
+        alignItems: 'center',
+        mt: 1,
+      }}
     >
-      {titulo}
-    </Typography>
-    <Typography
-      variant="body2"
-      fontWeight="bold"
-      sx={{ textAlign: 'left', flex: flexContenido }}
-    >
-      {contenido}
-    </Typography>
-  </Paper>
-)
+      <Icono color="secondary" sx={{ textAlign: 'left', flex: flexIcono }}>
+        {icono || 'help_outline'}
+      </Icono>
+      <Typography
+        variant="caption"
+        fontWeight="bold"
+        sx={{ textAlign: 'left', flex: flexTitulo }}
+      >
+        {titulo}
+      </Typography>
+      <Typography
+        variant="body2"
+        color="text.secondary"
+        sx={{ textAlign: 'left', flex: flexContenido }}
+      >
+        {contenido}
+      </Typography>
+    </Paper>
+  )
+
+  return tieneFlotantes ? (
+    <Tooltip title={flotantes}>{tarjetas}</Tooltip>
+  ) : (
+    tarjetas
+  )
+}
 
 interface DataSectionProps {
   titulo: string
@@ -61,7 +91,7 @@ const DataSection: React.FC<DataSectionProps> = ({
   children,
 }) => (
   <>
-    <Typography variant="subtitle2" sx={{ mt: 2, mb: 1 }}>
+    <Typography variant="subtitle2" sx={{ mt: 1, mb: 1 }} fontWeight="bold">
       {titulo}
     </Typography>
     <Grid container spacing={1}>
