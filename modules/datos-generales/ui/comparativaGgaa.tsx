@@ -116,7 +116,6 @@ const ComparativaGGAA = () => {
   }
   const obtenerDatosComparativa = async (idSubvariable: string) => {
     try {
-      //:idSubvariable/:codigoNivel/comparativa
       const respuesta = await 
         Servicios.get({
           url: `${Constantes.baseUrl}/subvariable2/${idSubvariable}/${nivelSeleccionado}/comparativa`,
@@ -124,6 +123,28 @@ const ComparativaGGAA = () => {
       setEntidadSeleccionadaB(respuesta.datos)
     } catch (e) {
       imprimir('Error al obtner sectores', e)
+      Alerta({ mensaje: `${InterpreteMensajes(e)}`, variant: 'error' })
+    }
+  }
+  const obtenerDatosDeComparativaPorDepartamento = async () => {
+    try{
+      const respuesta = await Servicios.get({
+        url: `${Constantes.baseUrl}/subvaraible2/{idSubvariable}/comparativa-gam-por-departamentos`
+      })
+      setEntidadSeleccionadaB(respuesta.datos)
+    }catch(e){
+      imprimir('Error al obtener datos agrupados por departamento', e)
+      Alerta({ mensaje: `${InterpreteMensajes(e)}`, variant: 'error' })
+    }
+  }
+  const obtenerDatosDeComparativaPorCategoria = async () => {
+    try{
+      const respuesta = await Servicios.get({
+        url: `${Constantes.baseUrl}/subvaraible2/{idSubvariable}/comparativa-por-categoria`
+      })
+      setEntidadSeleccionadaB(respuesta.datos)
+    }catch(e){
+      imprimir('Error al obtener datos agrupados por departamento', e)
       Alerta({ mensaje: `${InterpreteMensajes(e)}`, variant: 'error' })
     }
   }
