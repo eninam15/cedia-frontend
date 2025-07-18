@@ -21,7 +21,9 @@ import ListaSuvbvariablesPaper from './listaSubvariablesPaper'
 
 const ComparativaGGAA = () => {
   const [datosEntidades, setDatosEntidades] = useState<PeticionNivelType>()
-  const [datosSectoresComparativa, setDatosSectoresComparativa] = useState<SectorType[]>([])
+  const [datosSectoresComparativa, setDatosSectoresComparativa] = useState<
+    SectorType[]
+  >([])
   const [datosSectores, setDatosSectores] = useState<SectorType[]>([])
   const [sectorSeleccionado, setSectorSeleccionado] = useState<SectorType>()
   const [entidadSeleccionadaA, setEntidadSeleccionadaA] =
@@ -45,6 +47,7 @@ const ComparativaGGAA = () => {
     useState<string>('')
   const [nivelSeleccionado, setNivelSeleccionado] = useState<string>('')
   const [bandera, setBandera] = useState<boolean>(false)
+  const [peticionEspecial, setPericionEspecial] = useState<boolean>(false)
   const { Alerta } = useAlerts()
 
   const seleccionarSector = (
@@ -52,12 +55,13 @@ const ComparativaGGAA = () => {
     nivel: string,
     esComparativa: boolean,
     entidadA: EntidadSeleccionadaType | undefined,
-    entidadB: EntidadSeleccionadaType | undefined,
+    entidadB: EntidadSeleccionadaType | undefined
   ) => {
     setIdSectorSeleccionada(idSector)
     setNivelSeleccionado(nivel)
     setSectorSeleccionado(
-      datosSectoresComparativa.find((sector) => sector.id === idSector))
+      datosSectoresComparativa.find((sector) => sector.id === idSector)
+    )
     setIdentificadorEntidadSeleccionadaA(entidadA?.id ?? '')
     setIdentidadEntidadSeleccionadaB(entidadB?.id ?? '')
     setNombreEntidadSeleccionadaA(entidadA?.nombre ?? '')
@@ -65,8 +69,19 @@ const ComparativaGGAA = () => {
     setBandera(esComparativa)
     if (!esComparativa) {
       setSectorSeleccionado(
-        datosSectores.find((sector) => sector.id === idSector))
+        datosSectores.find((sector) => sector.id === idSector)
+      )
     }
+  }
+
+  const peticionesEspeciales = (idSector: string, peticion: boolean) => {
+    // true es el 2(categoria) - false es la 3(departamentos)
+    setIdSectorSeleccionada(idSector)
+    setSectorSeleccionado(
+      datosSectoresComparativa.find((sector) => sector.id === idSector)
+    )
+    setPericionEspecial(peticion)
+    setBandera(true)
   }
 
   const obtenerEntidadesPeticion = async () => {
@@ -82,11 +97,14 @@ const ComparativaGGAA = () => {
   }
   const obtenerSectoresPeticion = async () => {
     try {
-      const [respuestaA, respuestaB] = await Promise.all([Servicios.get({
-        url: `${Constantes.baseUrl}/sector2/subsectores-variables-subvariables-comparativa`,
-      }), Servicios.get({
-        url: `${Constantes.baseUrl}/sector2/subsectores-variables`,
-      })])
+      const [respuestaA, respuestaB] = await Promise.all([
+        Servicios.get({
+          url: `${Constantes.baseUrl}/sector2/subsectores-variables-subvariables-comparativa`,
+        }),
+        Servicios.get({
+          url: `${Constantes.baseUrl}/sector2/subsectores-variables`,
+        }),
+      ])
       setDatosSectoresComparativa(respuestaA?.datos)
       setDatosSectores(respuestaB?.datos)
     } catch (e) {
@@ -117,16 +135,42 @@ const ComparativaGGAA = () => {
   const obtenerDatosComparativa = async (idSubvariable: string) => {
     try {
       //:idSubvariable/:codigoNivel/comparativa
-      const respuesta = await 
-        Servicios.get({
-          url: `${Constantes.baseUrl}/subvariable2/${idSubvariable}/${nivelSeleccionado}/comparativa`,
-        })
+      const respuesta = await Servicios.get({
+        url: `${Constantes.baseUrl}/subvariable2/${idSubvariable}/${nivelSeleccionado}/comparativa`,
+      })
       setEntidadSeleccionadaB(respuesta.datos)
     } catch (e) {
       imprimir('Error al obtner sectores', e)
       Alerta({ mensaje: `${InterpreteMensajes(e)}`, variant: 'error' })
     }
   }
+  const obtenerDatosComparativaPorCategoria = async (idSubvariable: string) => {
+    try {
+      //:idSubvariable/:codigoNivel/comparativa
+      const respuesta = await Servicios.get({
+        url: `${Constantes.baseUrl}/subvariable2/${idSubvariable}/comparativa-por-categorias`,
+      })
+      setEntidadSeleccionadaB(respuesta.datos)
+    } catch (e) {
+      imprimir('Error al obtner sectores', e)
+      Alerta({ mensaje: `${InterpreteMensajes(e)}`, variant: 'error' })
+    }
+  }
+  const obtenerDatosComparativaPorDepartamento = async (
+    idSubvariable: string
+  ) => {
+    try {
+      //:idSubvariable/:codigoNivel/comparativa
+      const respuesta = await Servicios.get({
+        url: `${Constantes.baseUrl}/subvariable2/${idSubvariable}/comparativa-gam-por-departamentos`,
+      })
+      setEntidadSeleccionadaB(respuesta.datos)
+    } catch (e) {
+      imprimir('Error al obtner sectores', e)
+      Alerta({ mensaje: `${InterpreteMensajes(e)}`, variant: 'error' })
+    }
+  }
+  // const obtenerDatospor
   const graficoParaVisualizar: GraficoSeleccionado[] = Object.values(
     estadoGraficos
   ).flatMap((graficosArray) => graficosArray)
@@ -201,20 +245,55 @@ const ComparativaGGAA = () => {
     idSubvariable: string,
     codigoGrafica: string
   ) => {
-    obtenerDatosComparativa(idSubvariable)
-      .then(() => {
-        const otro = entidadSeleccionadaB?.[0]
+    if (!bandera) {
+      obtenerDatosComparativa(idSubvariable).then(() => {
+        const entidadEntrante = entidadSeleccionadaB?.[0]
         const valorNuevo: GraficoSeleccionado = {
-          id: otro?.id ? otro?.id : '1',
+          id: entidadEntrante?.id ? entidadEntrante?.id : '1',
           codigoGrafica: codigoGrafica,
           titulo: nombre,
-          subTitulo: otro?.subTitulo ? otro?.subTitulo : 'graficoUnico',
-          datos: otro?.datos ? otro?.datos : [],
+          subTitulo: entidadEntrante?.subTitulo
+            ? entidadEntrante?.subTitulo
+            : 'graficoUnico',
+          datos: entidadEntrante?.datos ? entidadEntrante?.datos : [],
         }
         setEstadoGraficos({ [nombre]: [valorNuevo] })
       })
+    } else {
+      if (peticionEspecial) {
+        obtenerDatosComparativaPorCategoria(idSubvariable).then(() => {
+          const entidadEntrante = entidadSeleccionadaB?.[0]
+          const valorNuevo: GraficoSeleccionado = {
+            id: entidadEntrante?.id ? entidadEntrante?.id : '1',
+            codigoGrafica: 'GBH',
+            titulo: nombre,
+            subTitulo: entidadEntrante?.subTitulo
+              ? entidadEntrante?.subTitulo
+              : 'graficoUnico',
+            datos: entidadEntrante?.datos ? entidadEntrante?.datos : [],
+          }
+          setEstadoGraficos({ [nombre]: [valorNuevo] })
+        })
+      } else {
+        obtenerDatosComparativaPorDepartamento(idSubvariable).then(() => {
+          const entidadEntrante = entidadSeleccionadaB?.[0]
+          const valorNuevo: GraficoSeleccionado = {
+            id: entidadEntrante?.id ? entidadEntrante?.id : '1',
+            codigoGrafica: 'GBH',
+            titulo: nombre,
+            subTitulo: entidadEntrante?.subTitulo
+              ? entidadEntrante?.subTitulo
+              : 'graficoUnico',
+            datos: entidadEntrante?.datos ? entidadEntrante?.datos : [],
+          }
+          setEstadoGraficos({ [nombre]: [valorNuevo] })
+        })
+      }
+    }
   }
-  const eliminar = () => { setEstadoGraficos({}) }
+  const eliminar = () => {
+    setEstadoGraficos({})
+  }
 
   useEffect(() => {
     obtenerEntidadesPeticion().then(() => obtenerSectoresPeticion())
@@ -244,6 +323,7 @@ const ComparativaGGAA = () => {
           nivelesDisponibles={datosEntidades}
           sectoresDisponibles={datosSectoresComparativa}
           accionCorrecta={seleccionarSector}
+          accionEspecial={peticionesEspeciales}
         />
       )}
       {sectorSeleccionado && (
@@ -252,12 +332,16 @@ const ComparativaGGAA = () => {
             {bandera ? (
               <ListaSuvbvariablesPaper
                 limite={1}
-                subsectores={sectorSeleccionado?.subsectores ? sectorSeleccionado?.subsectores : []}
+                subsectores={
+                  sectorSeleccionado?.subsectores
+                    ? sectorSeleccionado?.subsectores
+                    : []
+                }
                 eleccionCorrecta={eleccionComparativaCorrecta}
                 eliminarEleccion={eliminar}
               />
-            ) :
-              (<ListaVariablesPaper
+            ) : (
+              <ListaVariablesPaper
                 limite={2}
                 subsectores={
                   sectorSeleccionado?.subsectores
@@ -274,7 +358,8 @@ const ComparativaGGAA = () => {
                 }}
                 eleccionCorrecta={accionAgregar}
                 eliminarEleccion={accionEliminar}
-              />)}
+              />
+            )}
           </Grid>
           <Grid item md={9} xs={12}>
             <Box

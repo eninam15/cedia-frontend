@@ -20,6 +20,7 @@ export interface FiltroSectorType {
     entidadA?: EntidadSeleccionadaType,
     entidadB?: EntidadSeleccionadaType
   ) => void
+  accionEspecial: (id: string, peticion: boolean) => void
 }
 
 export interface FiltroComparativaType {
@@ -44,6 +45,7 @@ const FiltroComparativa = ({
   nivelesDisponibles,
   sectoresDisponibles,
   accionCorrecta,
+  accionEspecial,
 }: FiltroSectorType) => {
   const [entidades, setEntidades] = useState<EntidadType[]>([])
   const [filtrosDatas, setFiltrosDatas] = useState<Filtro[]>([])
@@ -116,6 +118,7 @@ const FiltroComparativa = ({
     setValue('codigoMefpA', null)
     setValue('codigoMefpB', null)
     setValue('codigoSector', '')
+    setEstadoEntidades(false)
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [filtroCodigoNivelWatch])
 
@@ -123,11 +126,12 @@ const FiltroComparativa = ({
     const codigoMefpA = getValues('codigoMefpA')
     const codigoMefpB = getValues('codigoMefpB')
     const codigoSector = getValues('codigoSector')
-    // if (!codigoMefpA || !codigoMefpB) return
-    // const verificacion =
-    // Object.keys(codigoMefpA).length > 0 && Object.keys(codigoMefpB).length > 0
-
-    if (codigoMefpA || codigoMefpB || codigoSector) {
+    if (valorCodigoNivelGetValues === 'GAM' && getValues('filtro') !== '1') {
+      const codigoSector = getValues('codigoSector')
+      const codigoFiltro = getValues('filtro')
+      // console.log('------>> tenemos la opcion', getValues('filtro'))
+      accionEspecial(codigoSector, codigoFiltro === '2' ? true : false)
+    } else {
       accionCorrecta(
         codigoSector,
         valorCodigoNivelGetValues,
@@ -140,7 +144,7 @@ const FiltroComparativa = ({
   }, [filtroCodigoSectorWatch, getValues('codigoSector')])
 
   useEffect(() => {
-    if (getValues('filtro') !== '2' && getValues('filtro') !== '3') {
+    if (getValues('filtro') === '1') {
       setEstadoEntidades(true)
     } else {
       setEstadoEntidades(false)
