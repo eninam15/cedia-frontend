@@ -134,7 +134,6 @@ const ComparativaGGAA = () => {
   }
   const obtenerDatosComparativa = async (idSubvariable: string) => {
     try {
-      //:idSubvariable/:codigoNivel/comparativa
       const respuesta = await Servicios.get({
         url: `${Constantes.baseUrl}/subvariable2/${idSubvariable}/${nivelSeleccionado}/comparativa`,
       })
@@ -146,7 +145,6 @@ const ComparativaGGAA = () => {
   }
   const obtenerDatosComparativaPorCategoria = async (idSubvariable: string) => {
     try {
-      //:idSubvariable/:codigoNivel/comparativa
       const respuesta = await Servicios.get({
         url: `${Constantes.baseUrl}/subvariable2/${idSubvariable}/comparativa-por-categorias`,
       })
@@ -160,7 +158,6 @@ const ComparativaGGAA = () => {
     idSubvariable: string
   ) => {
     try {
-      //:idSubvariable/:codigoNivel/comparativa
       const respuesta = await Servicios.get({
         url: `${Constantes.baseUrl}/subvariable2/${idSubvariable}/comparativa-gam-por-departamentos`,
       })
@@ -170,7 +167,6 @@ const ComparativaGGAA = () => {
       Alerta({ mensaje: `${InterpreteMensajes(e)}`, variant: 'error' })
     }
   }
-  // const obtenerDatospor
   const graficoParaVisualizar: GraficoSeleccionado[] = Object.values(
     estadoGraficos
   ).flatMap((graficosArray) => graficosArray)
