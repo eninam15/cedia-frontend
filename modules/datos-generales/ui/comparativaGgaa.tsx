@@ -221,25 +221,6 @@ const ComparativaGGAA = () => {
     ]
     return conjuntoDeGraficos
   }
-  const agregarGrafico = (
-    nombre: string,
-    codigoGrafica: string
-  ): GraficoSeleccionado[] => {
-    const datosA = entidadSeleccionadaA?.find(
-      (valor) =>
-        valor.codigoGrafica === codigoGrafica && valor.titulo === nombre
-    )
-    const conjuntoDeGraficos = [
-      {
-        id: datosA?.id ? datosA?.id : '1',
-        codigoGrafica: codigoGrafica,
-        titulo: nombreEntidadSeleccionadaA,
-        subTitulo: datosA ? datosA.subTitulo : 'graficoA',
-        datos: datosA ? datosA.datos : [],
-      },
-    ]
-    return conjuntoDeGraficos
-  }
   const eleccionComparativaCorrecta = (
     nombre: string,
     idSubvariable: string,

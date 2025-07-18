@@ -1,13 +1,8 @@
 import { useEffect, useState } from 'react'
-import { GraficoSeleccionado, SubsectoresType } from '../types/sectorTypes'
+import { SubsectoresType } from '../types/sectorTypes'
 import { useAlerts } from '../../../common/hooks'
 import { Box, Paper, Typography } from '@mui/material'
 import { CustomSwitch } from '../../../common/components/ui/botones/CustomSwitch'
-
-interface DatosEntidadTypes {
-  nombre: string
-  datos: GraficoSeleccionado[]
-}
 
 interface DatosEntradaTypes {
   limite: number
