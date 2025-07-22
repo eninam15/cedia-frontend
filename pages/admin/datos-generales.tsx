@@ -6,6 +6,7 @@ import { useRouter } from 'next/router'
 import { CriterioOrdenType } from '../../common/components/ui/datatable/ordenTypes'
 import {
   Box,
+  Button,
   Chip,
   Grid,
   Stack,
@@ -15,18 +16,21 @@ import {
 } from '@mui/material'
 import CustomMensajeEstado from '../../common/components/ui/estados/CustomMensajeEstado'
 import { CustomSwitch } from '../../common/components/ui/botones/CustomSwitch'
-import { CustomDataTable, IconoTooltip } from '../../common/components/ui'
+import { AlertDialog, CustomDataTable, CustomDialog, IconoTooltip } from '../../common/components/ui'
 import { useAuth } from '../../context/auth'
 import { Constantes } from '../../config'
 import { ordenFiltrado } from '../../common/components/ui/datatable/utils'
 import { imprimir } from '../../common/utils/imprimir'
-import { InterpreteMensajes } from '../../common/utils'
+import { delay, InterpreteMensajes, siteName, titleCase } from '../../common/utils'
 import { RolType } from '../../modules/admin/usuarios/types/usuariosCRUDTypes'
 import { DatoGeneralCRUDType } from '../../modules/datos-generales/types/datosGeneralesCRUDType'
 import { Paginacion } from '../../common/components/ui/datatable/Paginacion'
 import { CustomToggleButton } from '../../common/components/ui/botones/CustomToogleButton'
 import { BotonOrdenar } from '../../common/components/ui/botones/BotonOrdenar'
 import { IconoBoton } from '../../common/components/ui/botones/IconoBoton'
+import { LayoutUser } from '../../common/components/layouts'
+import { FitroDatosGenerales, NivelType } from '../../modules/datos-generales/ui/FiltroDatosGenerales'
+import { VistaModalDatoGeneral } from '../../modules/datos-generales/ui/ModalDatoGeneral'
 
 const DatosGenerales = () => {
   const [datoGeneralData, setDatoGeneralData] = useState<DatoGeneralCRUDType[]>(
@@ -37,17 +41,19 @@ const DatosGenerales = () => {
   const [modalDatoGeneral, setModalDatoGeneral] = useState(false)
   const [mostrarAlertaEstadoDatoGeneral, setMostrarAlertaEstadoDatoGeneral] =
     useState(false)
-  //   const [usuarioEdicion, setUsuarioEdicion] = useState<
-  //   UsuarioCRUDType | undefined | null
-  // >()
+  const [datoGeneralEdicion, setDatoGeneralEdicion] = useState<
+    DatoGeneralCRUDType | undefined | null
+  >()
 
   const [rolesData, setRolesData] = useState<RolType[]>([])
+  const [nivelesData, setNivelesData] = useState<NivelType[]>([])
 
   const [limite, setLimite] = useState<number>(10)
   const [pagina, setPagina] = useState<number>(1)
   const [total, setTotal] = useState<number>(0)
 
   const [filtroDatoGeneral, setFiltroDatoGeneral] = useState<string>('')
+  const [filtroNiveles, setFitlroNiveles] = useState<string[]>([])
   const [mostrarFiltroDatosGenerales, setMostrarFiltroDatosGenerales] =
     useState(false)
 
@@ -128,7 +134,7 @@ const DatosGenerales = () => {
               datoGeneralDatas.estado == 'ACTIVO' ? 'Inactivar' : 'Activar'
             }
             accion={() => {
-              // editarEstadoUsuarioModal(usuarioData)
+              editarEstadoUsuarioModal(datoGeneralDatas)
             }}
             desactivado={datoGeneralDatas.estado == 'PENDIENTE'}
             color={datoGeneralDatas.estado == 'ACTIVO' ? 'success' : 'error'}
@@ -146,8 +152,8 @@ const DatosGenerales = () => {
             titulo={'Editar'}
             color={'primary'}
             accion={() => {
-              // imprimir(`Editaremos`, usuarioData)
-              // editarUsuarioModal(usuarioData)
+              imprimir(`Editaremos`, datoGeneralDatas)
+              editarDatoGeneralModal(datoGeneralDatas)
             }}
             icono={'edit'}
             name={'Editar dato general'}
@@ -178,7 +184,7 @@ const DatosGenerales = () => {
       id="actualizarDatoGeneral"
       titulo="Actualizar"
       key="actualizarDatosGeneral"
-      accion={() => {}}
+      accion={async () => { await obtenerDatoGeneralPeticion() }}
       icono="refresh"
       name="Actualizar lista de datos generales"
     />,
@@ -190,7 +196,7 @@ const DatosGenerales = () => {
         variante={xs ? 'icono' : 'boton'}
         icono="add_circle_outline"
         descripcion="Agregar dato general"
-        accion={() => {}}
+        accion={() => { agregarDatoGeneralModal() }}
       />
     ),
   ]
@@ -209,8 +215,8 @@ const DatosGenerales = () => {
           ...(ordenFiltrado(ordenCriterios).length == 0
             ? {}
             : {
-                orden: ordenFiltrado(ordenCriterios).join(','),
-              }),
+              orden: ordenFiltrado(ordenCriterios).join(','),
+            }),
         },
       })
       const [filas, total] = respuesta.datos
@@ -240,8 +246,62 @@ const DatosGenerales = () => {
     }
   }
 
+  const cambiarEstadoDatoGeneralPeticion = async (datoGeneral: DatoGeneralCRUDType) => {
+    try {
+      const respuesta = await sesionPeticion({
+        url: `${Constantes.baseUrl}/datoGeneral2/${datoGeneral.id}/${datoGeneral.estado == 'ACTIVO' ? 'inactivacion' : 'activacion'}`,
+        method: 'patch',
+      })
+      imprimir(`respuesta inactivar dato general: ${respuesta}`)
+      Alerta({
+        mensaje: InterpreteMensajes(respuesta),
+        variant: 'success',
+      })
+    } catch (e) {
+      imprimir(`Error al inactivar dato general`, e)
+      Alerta({ mensaje: `${InterpreteMensajes(e)}`, variant: 'error' })
+    } finally {
+      setLoading(false)
+    }
+  }
+
+  const agregarDatoGeneralModal = () => {
+    setDatoGeneralEdicion(null)
+    setModalDatoGeneral(true)
+  }
+
+  const editarDatoGeneralModal = (datoGeneral: DatoGeneralCRUDType) => {
+    setDatoGeneralEdicion(datoGeneral)
+    setModalDatoGeneral(true)
+  }
+
+  const cancelarAlertaEstadoDatoGeneral = async () => {
+    setMostrarAlertaEstadoDatoGeneral(false)
+    await delay(500)
+    setDatoGeneralEdicion(null)
+  }
+
+  const aceptarAlertaEstadoDatoGeneral = async () => {
+    setMostrarAlertaEstadoDatoGeneral(false)
+    if (datoGeneralEdicion) {
+      await cambiarEstadoDatoGeneralPeticion(datoGeneralEdicion)
+    }
+    setDatoGeneralEdicion(null)
+  }
+
+  const editarEstadoUsuarioModal = (datoGeneral: DatoGeneralCRUDType) => {
+    setDatoGeneralEdicion(datoGeneral)
+    setMostrarAlertaEstadoDatoGeneral(true)
+  }
+
   const definirPermisos = async () => {
     setPermisos(await permisoUsuario(router.pathname))
+  }
+
+  const cerrarModalDatoGeneral = async () => {
+    setModalDatoGeneral(false)
+    await delay(500)
+    setDatoGeneralEdicion(null)
   }
 
   useEffect(() => {
@@ -254,11 +314,11 @@ const DatosGenerales = () => {
       obtenerRolesPeticion()
         .then(() => {
           obtenerDatoGeneralPeticion()
-            .catch(() => {})
-            .finally(() => {})
+            .catch(() => { })
+            .finally(() => { })
         })
-        .catch(() => {})
-        .finally(() => {})
+        .catch(() => { })
+        .finally(() => { })
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [
     estaAutenticado,
@@ -269,25 +329,78 @@ const DatosGenerales = () => {
     filtroDatoGeneral,
   ])
 
+  useEffect(() => {
+    if (!mostrarFiltroDatosGenerales) {
+      setFiltroDatoGeneral('')
+      setFitlroNiveles([])
+    }
+  }, [mostrarFiltroDatosGenerales])
+
   return (
     <>
-      <CustomDataTable
-        titulo="Datos Generales"
-        cargando={loading}
-        acciones={acciones}
-        columnas={ordenCriterios}
-        cambioOrdenCriterios={setOrdenCriterios}
-        contenidoTabla={contenidoTabla}
-        paginacion={
-          <Paginacion
-            pagina={pagina}
-            limite={limite}
-            total={total}
-            cambioPagina={setPagina}
-            cambioLimite={setLimite}
-          />
-        }
-      ></CustomDataTable>
+      <AlertDialog
+        isOpen={mostrarAlertaEstadoDatoGeneral}
+        titulo={'Alerta'}
+        texto={`¿Está seguro de ${datoGeneralEdicion?.estado == 'ACTIVO' ? 'inactivar' : 'activar'} a ${titleCase(datoGeneralEdicion?.nombre ?? '')} ?`}
+      >
+        <Button variant="outlined" onClick={cancelarAlertaEstadoDatoGeneral}>
+          Cancelar
+        </Button>
+        <Button variant="contained" onClick={aceptarAlertaEstadoDatoGeneral}>
+          Aceptar
+        </Button>
+      </AlertDialog>
+      <CustomDialog
+        isOpen={modalDatoGeneral}
+        handleClose={cerrarModalDatoGeneral}
+        title={datoGeneralEdicion ? 'Editar dato general' : 'Nuevo dato general'}
+      >
+        <VistaModalDatoGeneral
+          datoGeneral={datoGeneralEdicion}
+          niveles={nivelesData}
+          accionCorrecta={() => {
+            cerrarModalDatoGeneral().finally()
+            obtenerDatoGeneralPeticion().finally()
+          }}
+          accionCancelar={cerrarModalDatoGeneral}
+        />
+      </CustomDialog>
+
+      <LayoutUser title={`Datos Generales - ${siteName()}`}>
+        <CustomDataTable
+          titulo="Datos Generales"
+          cargando={loading}
+          acciones={acciones}
+          columnas={ordenCriterios}
+          cambioOrdenCriterios={setOrdenCriterios}
+          contenidoTabla={contenidoTabla}
+          filtros={
+            mostrarFiltroDatosGenerales && (
+              <FitroDatosGenerales
+                nivelesDisponibles={nivelesData}
+                filtroNiveles={filtroNiveles}
+                filtroDatoGeneral={filtroDatoGeneral}
+                accionCorrecta={(filtros) => {
+                  setPagina(1)
+                  setLimite(10)
+                  setFitlroNiveles(filtros.niveles)
+                  setFiltroDatoGeneral(filtros.datoGeneral)
+                }}
+                accioncerrar={() => { }}
+              />
+            )
+          }
+          paginacion={
+            <Paginacion
+              pagina={pagina}
+              limite={limite}
+              total={total}
+              cambioPagina={setPagina}
+              cambioLimite={setLimite}
+            />
+          }
+        ></CustomDataTable>
+      </LayoutUser>
     </>
   )
 }
