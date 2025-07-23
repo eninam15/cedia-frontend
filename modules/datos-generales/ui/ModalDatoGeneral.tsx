@@ -1,6 +1,6 @@
 import { useState } from "react"
 import { NivelType } from "../../admin/entidades/types/entidadesCRUDTypes"
-import { CreaEtidatDatoGeneralType, DatoGeneralCRUDType } from "../types/datoGeneralCRUDType"
+import { CreaEtidatDatoGeneralType, DatoGeneralCRUDType, TipoDeDatoType } from "../types/datoGeneralCRUDType"
 import { useAlerts, useSession } from "../../../common/hooks"
 import { useForm } from "react-hook-form"
 import { delay, InterpreteMensajes } from "../../../common/utils"
@@ -13,27 +13,13 @@ import ProgresoLineal from "../../../common/components/ui/progreso/ProgresoLinea
 export interface ModalDatoGeneralType {
     datoGeneral?: DatoGeneralCRUDType | undefined | null
     niveles: NivelType[]
+    tipoDatos: TipoDeDatoType[]
     accionCorrecta: () => void
     accionCancelar: () => void
 }
 
-const tipo: {id: string, nombre: string}[] = [
-    {
-        id: '1',
-        nombre: 'Texto',
-    },
-    {
-        id: '2',
-        nombre: 'Numero',
-    },
-    {
-        id: '3',
-        nombre: 'Fecha',
-    },
-]
-
 export const VistaModalDatoGeneral = ({
-    datoGeneral, niveles, accionCorrecta, accionCancelar
+    datoGeneral, niveles, tipoDatos, accionCorrecta, accionCancelar
 }: ModalDatoGeneralType) => {
     const [loadingModal, setLoadingModal] = useState<boolean>(false)
     const { Alerta } = useAlerts()
@@ -45,7 +31,7 @@ export const VistaModalDatoGeneral = ({
             nombre: datoGeneral?.nombre,
             estado: datoGeneral?.estado,
             tipo: datoGeneral?.tipo,
-            niveles: datoGeneral?.niveles
+            // niveles: datoGeneral?.niveles.map((nivel) => nivel.codigo)
         }
     })
 
@@ -91,41 +77,41 @@ export const VistaModalDatoGeneral = ({
                     <Box height={'20px'} />
                     <Grid container direction="row" spacing={{ xs: 2, sm: 1, md: 2 }}>
                         <Grid item xs={12} sm={12} md={12}>
-                            <FormInputDropdownMultiple
-                                id={'roles'}
+                            <FormInputDropdown
+                                id={'tipo'}
                                 name="tipo"
                                 control={control}
                                 label="Tipo"
                                 disabled={loadingModal}
-                                options={tipo.map((nivel) => ({
-                                    key: nivel.id,
-                                    value: nivel.id,
-                                    label: nivel.nombre,
+                                options={tipoDatos.map((tipo) => ({
+                                    key: tipo.id,
+                                    value: tipo.codigo,
+                                    label: tipo.nombre
                                 }))}
                                 rules={{ required: 'Este campo es requerido' }}
                             />
                         </Grid>
                         <Grid item xs={12} sm={12} md={12}>
-                            <FormInputDropdown
-                                id={'roles'}
+                            <FormInputDropdownMultiple
+                                id={'niveles'}
                                 name="niveles"
                                 control={control}
-                                label="Niveles"
+                                label="Nivel"
                                 disabled={loadingModal}
                                 options={niveles.map((nivel) => ({
                                     key: nivel.id,
-                                    value: nivel.id,
-                                    label: nivel.nombre,
+                                    value: nivel.codigo,
+                                    label: nivel.codigo,
                                 }))}
                                 rules={{ required: 'Este campo es requerido' }}
                             />
                         </Grid>
                         <Grid item xs={12} sm={12} md={12}>
                             <FormInputText
-                                id={'correoElectronico'}
+                                id={'nombre'}
                                 control={control}
                                 name="nombre"
-                                label="Correo electrónico"
+                                label="Nombre"
                                 disabled={loadingModal}
                                 rules={{ required: 'Este campo es requerido' }}
                             />

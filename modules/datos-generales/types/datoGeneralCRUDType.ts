@@ -2,6 +2,7 @@
 export interface NivelCRUDType {
     id: string
     codigo: string
+    nombre: string
 }
 
 export interface DatoGeneralCRUDType {
@@ -18,6 +19,12 @@ export interface CreaEtidatDatoGeneralType {
     estado: string
     tipo: string
     niveles: NivelCRUDType[]
+}
+
+export interface TipoDeDatoType {
+    id: string 
+    codigo: string
+    nombre: string
 }
 
 

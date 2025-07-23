@@ -1,5 +1,5 @@
 /* eslint-disable react/jsx-key */
-import { ReactNode, useEffect, useState } from 'react'
+import { AwaitedReactNode, JSXElementConstructor, ReactElement, ReactNode, ReactPortal, useEffect, useState } from 'react'
 import { useAlerts, useSession } from '../../common/hooks'
 import { CasbinTypes } from '../../common/types'
 import { useRouter } from 'next/router'
@@ -23,7 +23,7 @@ import { ordenFiltrado } from '../../common/components/ui/datatable/utils'
 import { imprimir } from '../../common/utils/imprimir'
 import { delay, InterpreteMensajes, siteName, titleCase } from '../../common/utils'
 import { RolType } from '../../modules/admin/usuarios/types/usuariosCRUDTypes'
-import { DatoGeneralCRUDType } from '../../modules/datos-generales/types/datosGeneralesCRUDType'
+import { CreaEtidatDatoGeneralType, DatoGeneralCRUDType, TipoDeDatoType } from '../../modules/datos-generales/types/datoGeneralCRUDType'
 import { Paginacion } from '../../common/components/ui/datatable/Paginacion'
 import { CustomToggleButton } from '../../common/components/ui/botones/CustomToogleButton'
 import { BotonOrdenar } from '../../common/components/ui/botones/BotonOrdenar'
@@ -31,6 +31,8 @@ import { IconoBoton } from '../../common/components/ui/botones/IconoBoton'
 import { LayoutUser } from '../../common/components/layouts'
 import { FitroDatosGenerales, NivelType } from '../../modules/datos-generales/ui/FiltroDatosGenerales'
 import { VistaModalDatoGeneral } from '../../modules/datos-generales/ui/ModalDatoGeneral'
+import { Servicios } from '../../common/services'
+import { CrearEditarEntidadType } from '../../modules/admin/entidades/types/entidadesCRUDTypes'
 
 const DatosGenerales = () => {
   const [datoGeneralData, setDatoGeneralData] = useState<DatoGeneralCRUDType[]>(
@@ -47,6 +49,7 @@ const DatosGenerales = () => {
 
   const [rolesData, setRolesData] = useState<RolType[]>([])
   const [nivelesData, setNivelesData] = useState<NivelType[]>([])
+  const [tipoDatos, setTipoDatos] = useState<TipoDeDatoType[]>([])
 
   const [limite, setLimite] = useState<number>(10)
   const [pagina, setPagina] = useState<number>(1)
@@ -98,7 +101,7 @@ const DatosGenerales = () => {
         />
       </Box>,
       <Grid key={`${datoGeneralDatas.id}-${indexDatoGeneral}-niveles`}>
-        {datoGeneralDatas.niveles.map((itemNivel, indexNivel) => (
+        {datoGeneralDatas.niveles.map((itemNivel: { id: any; codigo: string | number | bigint | boolean | ReactElement<any, string | JSXElementConstructor<any>> | Iterable<ReactNode> | ReactPortal | Promise<AwaitedReactNode> | null | undefined }, indexNivel: any) => (
           <Chip
             key={`nivel-dato-general-${indexNivel}-${itemNivel.id}`}
             label={itemNivel.codigo}
@@ -246,6 +249,35 @@ const DatosGenerales = () => {
     }
   }
 
+  const obtenerDatoNiveles = async () => {
+    try {
+      setLoading(true)
+      const respuesta = await Servicios.get({
+        url: `${Constantes.baseUrl}/entidad2/niveles-gobierno`
+      })
+      setNivelesData(respuesta.datos)
+    } catch (e) {
+      imprimir('Error al obtener los niveles')
+      Alerta({ mensaje: `${InterpreteMensajes(e)}`, variant: 'error' })
+    } finally {
+      setLoading(false)
+    }
+  }
+
+  const obtenerTipoDatos = async () => {
+    try {
+      setLoading(true)
+      const respuesta = await sesionPeticion({
+        url: `${Constantes.baseUrl}/parametros/DAT/listado`
+      })
+      setTipoDatos(respuesta.datos)
+    } catch (e) {
+      Alerta({ mensaje: `${InterpreteMensajes(e)}`, variant: 'error' })
+    } finally {
+      setLoading(false)
+    }
+  }
+
   const cambiarEstadoDatoGeneralPeticion = async (datoGeneral: DatoGeneralCRUDType) => {
     try {
       const respuesta = await sesionPeticion({
@@ -306,6 +338,8 @@ const DatosGenerales = () => {
 
   useEffect(() => {
     definirPermisos().finally()
+    obtenerTipoDatos().finally()
+    obtenerDatoNiveles().finally()
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [estaAutenticado])
 
@@ -358,6 +392,7 @@ const DatosGenerales = () => {
         <VistaModalDatoGeneral
           datoGeneral={datoGeneralEdicion}
           niveles={nivelesData}
+          tipoDatos={tipoDatos}
           accionCorrecta={() => {
             cerrarModalDatoGeneral().finally()
             obtenerDatoGeneralPeticion().finally()
