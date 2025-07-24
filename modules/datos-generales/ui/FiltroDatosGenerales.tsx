@@ -79,3 +79,5 @@ export const FitroDatosGenerales = ({ nivelesDisponibles, filtroNiveles, filtroD
         </Box>
     )
 }
+
+export { NivelType }

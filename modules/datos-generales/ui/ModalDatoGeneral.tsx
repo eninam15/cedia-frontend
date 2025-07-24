@@ -31,7 +31,7 @@ export const VistaModalDatoGeneral = ({
             nombre: datoGeneral?.nombre,
             estado: datoGeneral?.estado,
             tipo: datoGeneral?.tipo,
-            // niveles: datoGeneral?.niveles.map((nivel) => nivel.codigo)
+            niveles: datoGeneral?.niveles.map((nivel) => nivel.codigo)
         }
     })
 
@@ -46,7 +46,7 @@ export const VistaModalDatoGeneral = ({
             setLoadingModal(true)
             await delay(1000)
             const respuesta = await sesionPeticion({
-                url: `${Constantes.baseUrl}/datoGeneral2/${datoGeneral.id ? `/${datoGeneral.id}` : ''}`,
+                url: `${Constantes.baseUrl}/datoGeneral2${datoGeneral.id ? `/${datoGeneral.id}` : ''}`,
                 method: !!datoGeneral.id ? 'patch' : 'post',
                 body: {
                     ...datoGeneral,

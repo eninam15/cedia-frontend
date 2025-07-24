@@ -18,7 +18,7 @@ export interface CreaEtidatDatoGeneralType {
     nombre?: string
     estado: string
     tipo: string
-    niveles: NivelCRUDType[]
+    niveles: string[]
 }
 
 export interface TipoDeDatoType {

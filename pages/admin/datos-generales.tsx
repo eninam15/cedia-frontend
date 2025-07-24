@@ -289,6 +289,7 @@ const DatosGenerales = () => {
         mensaje: InterpreteMensajes(respuesta),
         variant: 'success',
       })
+      await obtenerDatoGeneralPeticion() 
     } catch (e) {
       imprimir(`Error al inactivar dato general`, e)
       Alerta({ mensaje: `${InterpreteMensajes(e)}`, variant: 'error' })
