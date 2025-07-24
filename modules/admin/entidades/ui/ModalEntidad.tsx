@@ -1,9 +1,8 @@
 import { useState } from 'react'
 import { useAlerts, useSession } from '../../../../common/hooks'
 import {
-  CrearEditarEntidadType,
+  CrearEditarEntidadType2,
   DepartamentoType,
-  EntidadCRUDType,
   NivelType,
 } from '../types/entidadesCRUDTypes'
 import { useForm } from 'react-hook-form'
@@ -16,9 +15,10 @@ import { delay, InterpreteMensajes } from '../../../../common/utils'
 import { Constantes } from '../../../../config'
 import { imprimir } from '../../../../common/utils/imprimir'
 import FormInputFile from '../../../../common/components/ui/form/FormInputFile'
+import { FormDatoGeneral } from './FormDatoGeneral'
 
 export interface ModalEntidadType {
-  entidad?: EntidadCRUDType | undefined | null
+  entidad?: CrearEditarEntidadType2 | undefined | null
   nivelesData: NivelType[]
   departamentosData: DepartamentoType[]
   accionCorrecta: () => void
@@ -36,25 +36,28 @@ export const ModalEntidad = ({
   const { Alerta } = useAlerts()
   const { sesionPeticion } = useSession()
 
-  const { handleSubmit, control, getValues } = useForm<CrearEditarEntidadType>({
-    defaultValues: {
-      id: entidad?.id,
-      codigoMefp: entidad?.codigoMefp,
-      codigoDepartamento: departamentosData.find(
-        (departamento) => departamento.codigo === entidad?.codigoDepartamento
-      )?.codigo,
-      nombre: entidad?.nombre,
-      codigoNivel: nivelesData.find(
-        (nivel) => nivel.codigo === entidad?.codigoNivel
-      )?.codigo,
-      poblacionActual: entidad?.poblacionActual,
-      poblacionAnterior: entidad?.poblacionAnterior,
-      normaBasica: entidad?.normaBasica,
-      coordenadas: entidad?.coordenadas,
-    },
-  })
+  const { handleSubmit, control, getValues } = useForm<CrearEditarEntidadType2>(
+    {
+      defaultValues: {
+        id: entidad?.id,
+        codigoMefp: entidad?.codigoMefp,
+        codigoDepartamento: departamentosData.find(
+          (departamento) => departamento.codigo === entidad?.codigoDepartamento
+        )?.codigo,
+        nombre: entidad?.nombre,
+        codigoNivel: nivelesData.find(
+          (nivel) => nivel.codigo === entidad?.codigoNivel
+        )?.codigo,
+        poblacionActual: entidad?.poblacionActual,
+        poblacionAnterior: entidad?.poblacionAnterior,
+        normaBasica: entidad?.normaBasica,
+        coordenadas: entidad?.coordenadas,
+        datosGenerales: entidad?.datosGenerales ?? [],
+      },
+    }
+  )
 
-  const guardarActualizarEntidad = async (data: CrearEditarEntidadType) => {
+  const guardarActualizarEntidad = async (data: CrearEditarEntidadType2) => {
     const formData = new FormData()
     // formData.append('id', data.id || '')
     formData.append('nombre', data.nombre)
@@ -97,15 +100,6 @@ export const ModalEntidad = ({
     <form onSubmit={handleSubmit(guardarActualizarEntidad)}>
       <DialogContent dividers>
         <Grid container spacing={{ xs: 2, sm: 1, md: 2 }}>
-          <Grid item xs={12} sm={12} md={12}>
-            <FormInputText
-              id="nombre"
-              control={control}
-              name="nombre"
-              label="Nombre"
-              rules={{ required: 'Este campo es requerido' }}
-            />
-          </Grid>
           <Grid item xs={12} sm={12} md={6}>
             <FormInputDropdown
               id="codigoNivel"
@@ -121,8 +115,29 @@ export const ModalEntidad = ({
               rules={{ required: 'Este campo es requerido' }}
             />
           </Grid>
-
           <Grid item xs={12} sm={12} md={6}>
+            <FormInputDropdown
+              id="codigoDepartamento"
+              name="codigoDepartamento"
+              control={control}
+              label="Departamento"
+              options={departamentosData.map((dpto) => ({
+                key: dpto.id,
+                value: dpto.codigo,
+                label: dpto.nombre,
+              }))}
+            />
+          </Grid>
+          <Grid item xs={12} sm={12} md={12}>
+            <FormInputText
+              id="nombre"
+              control={control}
+              name="nombre"
+              label="Nombre"
+              rules={{ required: 'Este campo es requerido' }}
+            />
+          </Grid>
+          <Grid item xs={12} sm={12} md={4}>
             <FormInputText
               id="codigoMefp"
               control={control}
@@ -138,20 +153,8 @@ export const ModalEntidad = ({
               }}
             />
           </Grid>
-          <Grid item xs={12} sm={12} md={12}>
-            <FormInputDropdown
-              id="codigoDepartamento"
-              name="codigoDepartamento"
-              control={control}
-              label="Departamento"
-              options={departamentosData.map((dpto) => ({
-                key: dpto.id,
-                value: dpto.codigo,
-                label: dpto.nombre,
-              }))}
-            />
-          </Grid>
-          <Grid item xs={12} sm={12} md={6}>
+
+          <Grid item xs={12} sm={12} md={4}>
             <FormInputText
               id="poblacionAnterior"
               name="poblacionAnterior"
@@ -160,7 +163,7 @@ export const ModalEntidad = ({
               type="number"
             />
           </Grid>
-          <Grid item xs={12} sm={12} md={6}>
+          <Grid item xs={12} sm={12} md={4}>
             <FormInputText
               id="poblacionActual"
               name="poblacionActual"
@@ -170,6 +173,7 @@ export const ModalEntidad = ({
             />
           </Grid>
           <Grid item xs={12} sm={12} md={12}>
+            {/*TODO: POSIBLE CAMBIO A FORM INPUT FILE*/}
             <FormInputText
               id="normaBasica"
               name="normaBasica"
@@ -183,6 +187,25 @@ export const ModalEntidad = ({
               name="coordenadas"
               control={control}
               label="Coordenadas"
+            />
+          </Grid>
+          <Grid item xs={12} sm={12} md={12}>
+            {/* <Fdatogeneral
+              id={''}
+              control={control}
+              name={'id'}
+              label={'Datos Generales'}
+              accionCorrecta={function (): void {
+                throw new Error('Function not implemented.')
+              }}
+              accionCancelar={function (): void {
+                throw new Error('Function not implemented.')
+              }}
+            /> */}
+            <FormDatoGeneral
+              control={control}
+              name="datosGenerales"
+              label="Datos Generales"
             />
           </Grid>
         </Grid>

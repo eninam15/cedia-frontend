@@ -1,3 +1,5 @@
+import { FieldValues } from 'react-hook-form'
+
 export interface EntidadCRUDType {
   id: string
   nombre: string
@@ -29,6 +31,7 @@ export interface CrearEditarEntidadType {
   poblacionAnterior: number
   normaBasica: string
   coordenadas: any
+  datosGenerales: DatoGeneralArrayType[]
 }
 
 export interface CrearEditarAutoridadType {
@@ -39,6 +42,11 @@ export interface CrearEditarAutoridadType {
   cargo: string
   votacion: string
   idEntidad: string
+  datosGenerales: DatoGeneralArrayType[]
+  autoridades: CrearEditarAutoridadType[]
+}
+export interface subirAutoridadArchivoType {
+  archivo: FileList
 }
 export interface NivelType {
   id: string
@@ -93,4 +101,31 @@ export interface DatosGeneralesType {
 export interface DatoEntidadGeneralType {
   valor: string
   datoGeneral: { nombre: string; tipo: string }
+}
+export interface DatoGeneralType {
+  id: string
+  nombre: string
+  valor: string
+}
+export interface CrearEditarDatoGeneralType {
+  nombre: string
+  valor: string
+}
+
+export interface DatoGeneralArrayType {
+  id: string
+  nombre: string
+  valor: string
+}
+export interface CrearEditarEntidadType2 extends FieldValues {
+  id?: string
+  codigoMefp: string
+  codigoDepartamento: string
+  nombre: string
+  codigoNivel: string
+  poblacionActual: number
+  poblacionAnterior: number
+  normaBasica: string
+  coordenadas: any
+  datosGenerales: DatoGeneralArrayType[]
 }

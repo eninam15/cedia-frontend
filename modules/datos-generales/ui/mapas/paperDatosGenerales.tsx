@@ -18,6 +18,18 @@ interface PaperDatosGeneralesProps {
   onResetView: () => void
   nivelGobierno?: string
 }
+interface itemEnSeccion {
+  icono: string
+  titulo: string
+  contenido: string
+  organizacionPolitica?: string
+  votacion?: string | number
+}
+
+interface seccion {
+  titulo: string
+  items: itemEnSeccion[]
+}
 
 const PaperDatosGenerales: React.FC<PaperDatosGeneralesProps> = ({
   entidadSeleccionadaParaDestacar,
@@ -53,7 +65,6 @@ const PaperDatosGenerales: React.FC<PaperDatosGeneralesProps> = ({
       minimumFractionDigits: 2,
       maximumFractionDigits: 2,
     })
-
     return `${numero} %`
   }
 
@@ -66,17 +77,16 @@ const PaperDatosGenerales: React.FC<PaperDatosGeneralesProps> = ({
     if (valor === undefined) {
       return 'No Disponible'
     }
-
     const numero = Number(valor)
     if (isNaN(numero)) {
       return String(valor)
     }
-
     return new Intl.NumberFormat('es-BO', {
       minimumFractionDigits: 2,
       maximumFractionDigits: 2,
     }).format(numero)
   }
+
   const valorHabitantes = (
     valor: string | number | null | undefined
   ): string => {
@@ -94,18 +104,6 @@ const PaperDatosGenerales: React.FC<PaperDatosGeneralesProps> = ({
     return `${personas} habitantes`
   }
 
-  interface itemEnSeccion {
-    icono: string
-    titulo: string
-    contenido: string
-    organizacionPolitica?: string
-    votacion?: string
-  }
-
-  interface seccion {
-    titulo: string
-    items: itemEnSeccion[]
-  }
   const agruparAutoridades = (
     autoridades: AutoridadType[] | undefined
   ): seccion[] => {
@@ -154,7 +152,7 @@ const PaperDatosGenerales: React.FC<PaperDatosGeneralesProps> = ({
   ): seccion[] => {
     const grupo =
       datosGenerales?.reduce((acc: seccion[], item: DatoEntidadGeneralType) => {
-        const tipo = valorCadenas(item.datoGeneral?.tipo)
+        const tipo = valorCadenas(item.datoGeneral?.tipo ?? 'Datos Generales')
         const nombre = valorCadenas(item.datoGeneral?.nombre)
         const valor = isNaN(Number(item.valor))
           ? valorCadenas(item.valor)

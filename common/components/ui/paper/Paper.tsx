@@ -10,7 +10,7 @@ interface DataCardProps {
   flexTitulo?: number
   flexContenido?: number
   organizacionPolitica?: string
-  votacion?: number
+  votacion?: number | string
 }
 
 const DataCard: React.FC<DataCardProps> = ({

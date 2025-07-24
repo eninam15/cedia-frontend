@@ -10,7 +10,6 @@ import {
   FormInputDropdown,
   FormInputText,
 } from '../../../../common/components/ui/form'
-import FormInputFile from '../../../../common/components/ui/form/FormInputFile'
 
 interface ModalAutoridadType {
   autoridad?: CrearEditarAutoridadType | null
@@ -121,14 +120,6 @@ export const ModalAutoridad = ({
               options={[]}
             />
           </Grid>
-          {/* <Grid item xs={12} sm={12} md={12}>
-            <FormInputFile
-              id="autoridad"
-              name="idEntidad"
-              control={control}
-              label="Añadir mas de una autoridad desde Excel"
-            />
-          </Grid> */}
         </Grid>
       </DialogContent>
       <DialogActions

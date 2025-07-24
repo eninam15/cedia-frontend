@@ -36,7 +36,6 @@ import { Paginacion } from '../../common/components/ui/datatable/Paginacion'
 import { LayoutUser } from '../../common/components/layouts'
 import { CustomToggleButton } from '../../common/components/ui/botones/CustomToogleButton'
 import {
-  AutoridadType,
   DepartamentoType,
   EntidadCRUDType,
   NivelType,
@@ -44,7 +43,7 @@ import {
 import { ModalEntidad } from '../../modules/admin/entidades/ui/ModalEntidad'
 import { FiltroEntidades } from '../../modules/admin/entidades/ui/FiltroEntidades'
 import { ModalAutoridad } from '../../modules/admin/entidades/ui/ModalAutoridad'
-import FormInputFile from '../../common/components/ui/form/FormInputFile'
+import { ModalCargarAutoridadesExcel } from '../../modules/admin/entidades/ui/ModalCargarAutoridadesExcel'
 
 const Entidades: NextPage = () => {
   const [entidadData, setEntidadData] = useState<EntidadCRUDType[]>([])
@@ -52,11 +51,13 @@ const Entidades: NextPage = () => {
     DepartamentoType[]
   >([])
   const [nivelesData, setNivelesData] = useState<NivelType[]>([])
-  const [autoridadData, setAutoridadData] = useState<AutoridadType[]>([])
   const [loading, setLoading] = useState<boolean>(true)
   const { Alerta } = useAlerts()
   const [errorData, setErrorData] = useState<any>()
   const [modalEntidad, setModalEntidad] = useState<boolean>(false)
+  const [modalAutoridad, setModalAutoridad] = useState<boolean>(false)
+  const [modalCargarAutoridadDesdeExcel, setModalCargarAutoridadDesdeExcel] =
+    useState<boolean>(false)
 
   const [mostrarAlertaEstadoEntidad, setMostrarAlertaEstadoEntidad] =
     useState<boolean>(false)
@@ -185,17 +186,6 @@ const Entidades: NextPage = () => {
           icono="edit"
           name="Editar entidad"
         />
-
-        <IconoTooltip
-          id={`editarEntidad-${entidadData.id}`}
-          titulo="Eliminar"
-          color="secondary"
-          accion={() => {
-            eliminarEntidadModal(entidadData)
-          }}
-          icono="delete"
-          name="Eliminar entidad"
-        />
         <IconoTooltip
           id={`editarEntidad-${entidadData.id}`}
           titulo="Ver Autoridades"
@@ -203,6 +193,16 @@ const Entidades: NextPage = () => {
           accion={() => {}}
           icono="hail"
           name="Ver todas las autoridades de la entidad"
+        />
+        <IconoTooltip
+          id={`editarEntidad-${entidadData.id}`}
+          titulo="Ver Datos Generales"
+          color="secondary"
+          accion={() => {
+            //  eliminarEntidadModal(entidadData)
+          }}
+          icono="addchart"
+          name="Ver datos generales de la entidad"
         />
       </Stack>,
     ]
@@ -240,7 +240,7 @@ const Entidades: NextPage = () => {
       titulo="Cargar Autoridades"
       key="cargarAutoridades"
       accion={async () => {
-        await cargarAutoridadesPeticion()
+        await setModalCargarAutoridadDesdeExcel(true)
       }}
       icono="upload_file"
       name="Cargar Autoridades desde excel"
@@ -373,24 +373,6 @@ const Entidades: NextPage = () => {
     }
   }
 
-  const cargarAutoridadesPeticion = async () => {
-    try {
-      setLoading(true)
-      const respuesta = await sesionPeticion({
-        url: `${Constantes.baseUrl}/entidad2/cargarAutoridadesMedianteArchivoExcel`,
-        method: 'post',
-      })
-      setAutoridadData(respuesta)
-      setErrorData(null)
-    } catch (e) {
-      imprimir(`Error al cargar Autoridades`, e)
-      setErrorData(e)
-      Alerta({ mensaje: InterpreteMensajes(e), variant: 'error' })
-    } finally {
-      setLoading(false)
-    }
-  }
-
   const agregarEntidadModal = () => {
     setEntidadEdicion(null)
     setModalEntidad(true)
@@ -399,11 +381,6 @@ const Entidades: NextPage = () => {
   const editarEstadoEntidadModal = (entidad: EntidadCRUDType) => {
     setEntidadEdicion(entidad)
     setMostrarAlertaEstadoEntidad(true)
-  }
-
-  const eliminarEntidadModal = (entidad: EntidadCRUDType) => {
-    setEntidadEdicion(entidad)
-    setMostrarAlertaEliminarEntidad(true)
   }
 
   const editarEntidadModal = (entidad: EntidadCRUDType) => {
@@ -443,6 +420,15 @@ const Entidades: NextPage = () => {
     setModalEntidad(false)
     await delay(500)
     setEntidadEdicion(null)
+  }
+
+  const cerrarModalAutoridad = async () => {
+    setModalAutoridad(false)
+    await delay(500)
+  }
+  const cerrarModalCargarAutoridadDesdeExcel = async () => {
+    setModalCargarAutoridadDesdeExcel(false)
+    await delay(500)
   }
 
   const definirPermisos = async () => {
@@ -549,14 +535,14 @@ const Entidades: NextPage = () => {
           accionCancelar={cerrarModalEntidad}
         />
       </CustomDialog>
-      {/* <CustomDialog
-        isOpen={modalEntidad}
+      <CustomDialog
+        isOpen={modalAutoridad}
         title={
           entidadEdicion
             ? `Editar Autoridades ${titleCase(entidadEdicion?.nombre ?? '')}`
-            : 'Agregar nueva entidad'
+            : 'Crear autoridades'
         }
-        handleClose={cerrarModalEntidad}
+        handleClose={cerrarModalAutoridad}
       >
         <ModalAutoridad
           accionCorrecta={function (): void {
@@ -566,7 +552,25 @@ const Entidades: NextPage = () => {
             throw new Error('Function not implemented.')
           }}
         />
-      </CustomDialog> */}
+      </CustomDialog>
+      <CustomDialog
+        isOpen={modalCargarAutoridadDesdeExcel}
+        title={
+          entidadEdicion
+            ? `Editar Autoridades ${titleCase(entidadEdicion?.nombre ?? '')}`
+            : 'Crear autoridades'
+        }
+        handleClose={cerrarModalCargarAutoridadDesdeExcel}
+      >
+        <ModalCargarAutoridadesExcel
+          accionCorrecta={function (): void {
+            throw new Error('Function not implemented.')
+          }}
+          accionCancelar={function (): void {
+            throw new Error('Function not implemented.')
+          }}
+        />
+      </CustomDialog>
       <LayoutUser title={`Entidades - ${siteName()}`}>
         <CustomDataTable
           titulo="Entidades"
