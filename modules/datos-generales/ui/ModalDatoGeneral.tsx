@@ -45,14 +45,15 @@ export const VistaModalDatoGeneral = ({
         try {
             setLoadingModal(true)
             await delay(1000)
+            const {id, ...datos } = datoGeneral
             const respuesta = await sesionPeticion({
-                url: `${Constantes.baseUrl}/datoGeneral2${datoGeneral.id ? `/${datoGeneral.id}` : ''}`,
+                url: `${Constantes.baseUrl}/datoGeneral2${id ? `/${id}` : ''}`,
                 method: !!datoGeneral.id ? 'patch' : 'post',
                 body: {
-                    ...datoGeneral,
+                        ...datos,
+                    },
                 }
-
-            })
+            )
             Alerta({
                 mensaje: InterpreteMensajes(respuesta),
                 variant: 'success',
@@ -101,7 +102,7 @@ export const VistaModalDatoGeneral = ({
                                 options={niveles.map((nivel) => ({
                                     key: nivel.id,
                                     value: nivel.codigo,
-                                    label: nivel.codigo,
+                                    label: nivel.nombre,
                                 }))}
                                 rules={{ required: 'Este campo es requerido' }}
                             />
