@@ -190,18 +190,6 @@ export const ModalEntidad = ({
             />
           </Grid>
           <Grid item xs={12} sm={12} md={12}>
-            {/* <Fdatogeneral
-              id={''}
-              control={control}
-              name={'id'}
-              label={'Datos Generales'}
-              accionCorrecta={function (): void {
-                throw new Error('Function not implemented.')
-              }}
-              accionCancelar={function (): void {
-                throw new Error('Function not implemented.')
-              }}
-            /> */}
             <FormDatoGeneral
               control={control}
               name="datosGenerales"

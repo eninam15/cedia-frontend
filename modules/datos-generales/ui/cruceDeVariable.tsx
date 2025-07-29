@@ -1,6 +1,5 @@
 import { useEffect, useState } from 'react'
 import { PeticionNivelType, SectorType } from '../types/sectorTypes'
-import FiltroCruceDeVariable from './filtroCruceDeVariable'
 import { useAlerts } from '../../../common/hooks'
 import { Servicios } from '../../../common/services'
 import { Constantes } from '../../../config'
@@ -11,6 +10,7 @@ import { CustomSwitch } from '../../../common/components/ui/botones/CustomSwitch
 import ScatterChart, {
   CoordenadasType,
 } from '../../../common/components/ui/echarts/scatterChart/ScatterChart'
+import FiltroCruceDeVariable from './filtros/filtroCruceDeVariable'
 
 const CruceDeVariable = () => {
   const [datosEntidades, setDatosEntidades] = useState<PeticionNivelType>()

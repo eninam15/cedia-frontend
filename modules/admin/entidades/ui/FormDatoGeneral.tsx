@@ -6,10 +6,14 @@ import {
   FieldValues,
   useFieldArray,
 } from 'react-hook-form'
-import { Box, Grid, Typography } from '@mui/material'
+import { Box, Grid, Stack, Typography } from '@mui/material'
 import { Variant } from '@mui/material/styles/createTypography'
 import { IconoTooltip } from '../../../../common/components/ui'
 import { FormInputText } from '../../../../common/components/ui/form'
+import { InterpreteMensajes } from '../../../../common/utils'
+import { useAlerts, useSession } from '../../../../common/hooks'
+import { Constantes } from '../../../../config'
+import { imprimir } from '../../../../common/utils/imprimir'
 
 type FormDatoGeneralType<TFormValues extends FieldValues> = {
   control: Control<TFormValues>
@@ -32,6 +36,8 @@ export const FormDatoGeneral = <TFormValues extends FieldValues>({
     name,
     keyName: 'id',
   })
+  const { Alerta } = useAlerts()
+  const { sesionPeticion } = useSession()
 
   const agregarDatoGeneral = () => {
     let c = 0
@@ -45,6 +51,21 @@ export const FormDatoGeneral = <TFormValues extends FieldValues>({
   // -> tipo Array<DatoGeneralType>
   // export interface DatoGeneralType
   // { nombre: String, valor: String}
+
+  const recuperarDatosGeneralesDeLaEntidad = async () => {
+    try {
+      const id = 'id'
+      const respuesta = await sesionPeticion({
+        url: `${Constantes.baseUrl}/datosGenerales2/datos-generales`,
+        method: !!id ? 'patch' : 'post',
+      })
+      Alerta({ mensaje: InterpreteMensajes(respuesta), variant: 'success' })
+    } catch (error) {
+      imprimir(`Error al crear o actualizar el Dato General: `, error)
+      Alerta({ mensaje: InterpreteMensajes(error), variant: 'error' })
+    }
+  }
+
   return (
     <Box>
       <Box
@@ -57,61 +78,68 @@ export const FormDatoGeneral = <TFormValues extends FieldValues>({
         <IconoTooltip
           color="primary"
           titulo="Agregar datos generales"
-          icono="add"
+          icono="add_circle"
           accion={agregarDatoGeneral}
           name="Agrega datos generales a la entidad"
           id="agregarDatosGeneralesDesdeEntidad"
         />
       </Box>
-      {fields.length === 0 && (
-        <Typography mb={2}>Haz click en + para agregar uno.</Typography>
-      )}
-      {fields.map((campo, i) => (
-        <Box
-          key={campo.id}
-          border="1px solid #ccc"
-          borderRadius={2}
-          p={2}
-          mb={2}
-        >
-          <Box display="flex" gap={2} flexWrap="wrap">
-            <Grid item xs={12} sm={12} md={5}>
-              <FormInputText
-                id=""
-                name={`${name}.${i}.nombre` as FieldPath<TFormValues>}
-                control={control}
-                label="Nombre"
-                variant="outlined"
-                labelVariant={labelVariant}
-                clearable
-              />
-            </Grid>
-            <Grid item xs={12} sm={12} md={5}>
-              <FormInputText
-                id=""
-                name={`${name}.${i}.valor` as FieldPath<TFormValues>}
-                control={control}
-                label="Valor"
-                variant="outlined"
-                labelVariant={labelVariant}
-                clearable
-              />
-            </Grid>
-            <Grid item xs={12} sm={12} md={1} mt={3}>
-              <IconoTooltip
-                color="secondary"
-                titulo="Eliminar Dato General"
-                icono="close"
-                accion={() => {
-                  remove(i)
-                }}
-                name="Elimina el dato general"
-                id="Eliminar dato general desde el form"
-              />
-            </Grid>
+      <Stack direction={'column'}>
+        {fields.length === 0 && (
+          <Typography mb={2}>Haz click en + para agregar uno.</Typography>
+        )}
+        {fields.map((campo, i) => (
+          <Box
+            key={campo.id}
+            border="1px solid #ccc"
+            sx={{
+              borderRadius: 3,
+              pl: 2,
+              pr: 1,
+              pb: 2,
+              pt: 2,
+              mt: 1,
+            }}
+          >
+            <Box display="flex" gap={2}>
+              <Grid item xs={5} sm={8} md={5}>
+                <FormInputText
+                  id=""
+                  name={`${name}.${i}.nombre` as FieldPath<TFormValues>}
+                  control={control}
+                  label="Nombre"
+                  variant="outlined"
+                  labelVariant={labelVariant}
+                  clearable
+                />
+              </Grid>
+              <Grid item xs={5} sm={8} md={5}>
+                <FormInputText
+                  id=""
+                  name={`${name}.${i}.valor` as FieldPath<TFormValues>}
+                  control={control}
+                  label="Valor"
+                  variant="outlined"
+                  labelVariant={labelVariant}
+                  clearable
+                />
+              </Grid>
+              <Grid item xs={1} sm={1} md={1} mt={3} mr={1}>
+                <IconoTooltip
+                  color="secondary"
+                  titulo="Eliminar Dato General"
+                  icono="cancel"
+                  accion={() => {
+                    remove(i)
+                  }}
+                  name="Elimina el dato general"
+                  id={`id-quitar-dato-general-${i}`}
+                />
+              </Grid>
+            </Box>
           </Box>
-        </Box>
-      ))}
+        ))}
+      </Stack>
     </Box>
   )
 }
