@@ -42,6 +42,7 @@ export interface CrearEditarAutoridadType {
   cargo: string
   votacion: string
   idEntidad: string
+  tipo: string
   datosGenerales: DatoGeneralArrayType[]
   autoridades: CrearEditarAutoridadType[]
 }

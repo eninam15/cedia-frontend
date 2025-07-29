@@ -35,6 +35,7 @@ export const ModalAutoridad = ({
         organizacionPolitica: autoridad?.organizacionPolitica,
         votacion: autoridad?.votacion,
         idEntidad: autoridad?.idEntidad,
+        tipo: autoridad?.tipo,
       },
     })
 
@@ -48,6 +49,7 @@ export const ModalAutoridad = ({
     formulario.append('organizacionPolitica', autoridad.organizacionPolitica)
     formulario.append('votacion', autoridad.votacion)
     formulario.append('idEntidad', autoridad.idEntidad)
+    formulario.append('tipo', autoridad.tipo)
     await guardarActualizarAutoridadPeticion(formulario)
   }
 
@@ -92,16 +94,6 @@ export const ModalAutoridad = ({
               rules={{ required: 'Este campo es requerido' }}
             />
           </Grid>
-
-          <Grid item xs={12} sm={6} md={6}>
-            <FormInputText
-              id="votacion"
-              control={control}
-              name="votacion"
-              label="Votacion"
-              rules={{ required: 'Este campo es requerido' }}
-            />
-          </Grid>
           <Grid item xs={12} sm={6} md={6}>
             <FormInputText
               id="organizacionPolitica"
@@ -111,13 +103,31 @@ export const ModalAutoridad = ({
               rules={{ required: 'Este campo es requerido' }}
             />
           </Grid>
-          <Grid item xs={12} sm={6} md={6}>
+          <Grid item xs={12} sm={6} md={4}>
+            <FormInputText
+              id="votacion"
+              control={control}
+              name="votacion"
+              label="Votacion"
+              rules={{ required: 'Este campo es requerido' }}
+            />
+          </Grid>
+          <Grid item xs={12} sm={6} md={4}>
             <FormInputDropdown
               id="sexo"
               control={control}
               name="sexo"
               label="Sexo"
               options={[]}
+            />
+          </Grid>
+          <Grid item xs={12} sm={6} md={4}>
+            <FormInputText
+              id="tipo"
+              control={control}
+              name="tipo"
+              label="Tipo"
+              rules={{ required: 'Este campo es requerido' }}
             />
           </Grid>
         </Grid>
