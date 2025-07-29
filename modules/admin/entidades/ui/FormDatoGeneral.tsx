@@ -36,11 +36,10 @@ export const FormDatoGeneral = <TFormValues extends FieldValues>({
   const agregarDatoGeneral = () => {
     let c = 0
     append({
-      // id: crypto.randomUUID(),
       id: `field-${c++}`,
       nombre: '',
       valor: '',
-    } as unknown as FieldArray<TFormValues, ArrayPath<TFormValues>>)
+    } as FieldArray<TFormValues, ArrayPath<TFormValues>>)
   }
   //datosGenerales: entidad.datoGenerales
   // -> tipo Array<DatoGeneralType>

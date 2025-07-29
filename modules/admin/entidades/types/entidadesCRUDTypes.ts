@@ -85,6 +85,7 @@ export interface AutoridadType {
   organizacionPolitica: string
   cargo: string
   votacion: number
+  tipo: string
 }
 export interface DatosGeneralesType {
   id: string

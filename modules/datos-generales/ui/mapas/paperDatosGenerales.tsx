@@ -109,15 +109,18 @@ const PaperDatosGenerales: React.FC<PaperDatosGeneralesProps> = ({
   ): seccion[] => {
     const grupo =
       autoridades?.reduce((acc: seccion[], item: AutoridadType) => {
+        const tipo = valorCadenas(
+          item.tipo === 'OTRO' ? 'GOBIERNO GAIOC' : item.tipo
+        )
         const cargo = valorCadenas(item.cargo)
         const sexo = item.sexo
-        const icono = sexo === 'Mujer' ? 'woman' : 'man'
+        const icono = sexo === 'MUJER' ? 'woman' : 'man'
         const nombreAutoridad = valorCadenas(item.nombre)
         const organizacionPolitica = item.organizacionPolitica
         const votacion = valorPorcentaje(item.votacion)
 
         if (nombreAutoridad !== 'No Disponible') {
-          const seccion = acc.find((sec) => sec.titulo === cargo)
+          const seccion = acc.find((sec) => sec.titulo === tipo)
           if (seccion) {
             seccion.items.push({
               icono: icono,
@@ -128,7 +131,7 @@ const PaperDatosGenerales: React.FC<PaperDatosGeneralesProps> = ({
             })
           } else {
             acc.push({
-              titulo: cargo,
+              titulo: tipo,
               items: [
                 {
                   icono: icono,
