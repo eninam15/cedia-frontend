@@ -1,15 +1,19 @@
 import { useForm } from 'react-hook-form'
 import { FormInputDropdown } from '../../../../common/components/ui/form'
 import { Grid, Box } from '@mui/material'
-import { FormInputAutocomplete } from '../../../../common/components/ui/form/FormInputAutocomplete'
 import { useEffect, useState } from 'react'
-import { SectorType, PeticionNivelType } from '../../types/sectorTypes'
-import { EntidadType } from '../../../admin/entidades/types/entidadesCRUDTypes'
+import { SectorType, PeticionNivelType } from '../types/sectorTypes'
 
 export interface FiltroSectorType {
   nivelesDisponibles: PeticionNivelType
   sectoresDisponibles: SectorType[]
-  accionCorrecta: (sectorA: string, sectorB: string, repedido: boolean) => void
+  accionCorrecta: (
+    sectorA: string,
+    sectorB: string,
+    repedido: boolean,
+    codigoNivel: string
+  ) => void
+  limpiar: () => void
 }
 
 export interface FiltroCruceDeVariableType {
@@ -27,31 +31,54 @@ const FiltroCruceDeVariable = ({
   nivelesDisponibles,
   sectoresDisponibles,
   accionCorrecta,
+  limpiar,
 }: FiltroSectorType) => {
-  const { control, watch, getValues } = useForm<FiltroCruceDeVariableType>({
-    defaultValues: {
-      // codigoNivel: nivelesDisponibles[0]?.nombre,
-      codigoNivel: '',
-      codigoSectorB: '',
-      codigoSectorA: '',
-    },
-  })
+  const { control, watch, getValues, setValue } =
+    useForm<FiltroCruceDeVariableType>({
+      defaultValues: {
+        codigoNivel: '',
+        codigoSectorB: '',
+        codigoSectorA: '',
+      },
+    })
 
-  const filtroSectorWatchA: string = watch('codigoSectorA')
+  const [seActivoA, setSeActivoA] = useState<boolean>(false)
+
+  const filtroSectorWatchA = watch('codigoSectorA')
   const filtroSectorWatchB: string = watch('codigoSectorB')
   const sectorSeleccionadoA: string = getValues('codigoSectorA')
   const sectorSeleccionadoB: string = getValues('codigoSectorB')
+  const nivelSeleccionado: string = getValues('codigoNivel')
+  const nivelSelecciondoWatch: string = watch('codigoNivel')
 
   useEffect(() => {
-    if (sectorSeleccionadoA && sectorSeleccionadoB) {
+    if (nivelSeleccionado) {
+      setValue('codigoSectorA', '')
+      setValue('codigoSectorB', '')
+      limpiar()
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [nivelSelecciondoWatch])
+
+  useEffect(() => {
+    if (sectorSeleccionadoA) {
+      setSeActivoA(true)
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [filtroSectorWatchA])
+
+  useEffect(() => {
+    if (seActivoA && sectorSeleccionadoB) {
+      const esIgual = sectorSeleccionadoA === sectorSeleccionadoB
       accionCorrecta(
         sectorSeleccionadoA,
         sectorSeleccionadoB,
-        sectorSeleccionadoA === sectorSeleccionadoB ? true : false
+        esIgual,
+        nivelSeleccionado
       )
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [filtroSectorWatchA, filtroSectorWatchB])
+  }, [filtroSectorWatchB])
 
   return (
     <>
@@ -63,7 +90,12 @@ const FiltroCruceDeVariable = ({
           alignItems: 'center',
         }}
       >
-        <Grid container spacing={2} justifyContent="center">
+        <Grid
+          container
+          spacing={2}
+          justifyContent="center"
+          alignContent="center"
+        >
           <Grid item xs={11} sm={4} md={2}>
             <FormInputDropdown
               id="CodigoNivel"
@@ -88,6 +120,7 @@ const FiltroCruceDeVariable = ({
                 value: sector.id,
                 label: sector.nombre,
               }))}
+              disabled={!nivelSeleccionado}
             />
           </Grid>
           <Grid item xs={11} sm={4} md={2}>
@@ -101,6 +134,7 @@ const FiltroCruceDeVariable = ({
                 value: sector.id,
                 label: sector.nombre,
               }))}
+              disabled={!sectorSeleccionadoA}
             />
           </Grid>
         </Grid>

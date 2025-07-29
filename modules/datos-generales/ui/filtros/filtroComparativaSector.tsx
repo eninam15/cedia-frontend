@@ -13,7 +13,14 @@ import { EntidadType } from '../../../admin/entidades/types/entidadesCRUDTypes'
 export interface FiltroSectorType {
   nivelesDisponibles: PeticionNivelType
   sectoresDisponibles: SectorType[]
-  accionCorrecta: (id: string, codigoMefpA: string, codigoMefpB: string) => void
+  accionCorrecta: (
+    id: string,
+    nivel: string,
+    bandera: boolean,
+    entidadA?: EntidadSeleccionadaType,
+    entidadB?: EntidadSeleccionadaType
+  ) => void
+  accionEspecial: (id: string, peticion: boolean) => void
 }
 
 export interface FiltroComparativaType {
@@ -29,10 +36,16 @@ export interface Filtro {
   nombre: string
 }
 
+export interface EntidadSeleccionadaType {
+  id: string
+  nombre: string
+}
+
 const FiltroComparativa = ({
   nivelesDisponibles,
   sectoresDisponibles,
   accionCorrecta,
+  accionEspecial,
 }: FiltroSectorType) => {
   const [entidades, setEntidades] = useState<EntidadType[]>([])
   const [filtrosDatas, setFiltrosDatas] = useState<Filtro[]>([])
@@ -83,8 +96,6 @@ const FiltroComparativa = ({
 
   const filtroCodigoNivelWatch: string = watch('codigoNivel')
   const filtroCodigoSectorWatch: string = watch('codigoSector')
-  const filtroCodigoMefpAWatch: string = watch('codigoMefpA.key')
-  const filtroCodigoMefpBWatch: string = watch('codigoMefpB.key')
   const filtroFiltroWatch: string = watch('filtro')
   const valorCodigoNivelGetValues: string = getValues('codigoNivel')
 
@@ -107,6 +118,7 @@ const FiltroComparativa = ({
     setValue('codigoMefpA', null)
     setValue('codigoMefpB', null)
     setValue('codigoSector', '')
+    setEstadoEntidades(false)
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [filtroCodigoNivelWatch])
 
@@ -114,28 +126,33 @@ const FiltroComparativa = ({
     const codigoMefpA = getValues('codigoMefpA')
     const codigoMefpB = getValues('codigoMefpB')
     const codigoSector = getValues('codigoSector')
-    if (!codigoMefpA || !codigoMefpB) return
-    const verificacion =
-      Object.keys(codigoMefpA).length > 0 && Object.keys(codigoMefpB).length > 0
-
-    if (verificacion && codigoSector) {
+    if (valorCodigoNivelGetValues === 'GAM' && getValues('filtro') !== '1') {
+      const codigoSector = getValues('codigoSector')
+      const codigoFiltro = getValues('filtro')
+      // console.log('------>> tenemos la opcion', getValues('filtro'))
+      accionEspecial(codigoSector, codigoFiltro === '2' ? true : false)
+    } else {
       accionCorrecta(
         codigoSector,
-        `${codigoMefpA.key}-${codigoMefpA.value}`,
-        `${codigoMefpB.key}-${codigoMefpB.value}`
+        valorCodigoNivelGetValues,
+        !estadoEntidades,
+        { id: codigoMefpA?.key || '', nombre: codigoMefpA?.value || '' },
+        { id: codigoMefpB?.key || '', nombre: codigoMefpB?.value || '' }
       )
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [filtroCodigoSectorWatch, filtroCodigoMefpAWatch, filtroCodigoMefpBWatch])
+  }, [filtroCodigoSectorWatch, getValues('codigoSector')])
 
   useEffect(() => {
-    setEstadoEntidades(
-      getValues('filtro') !== '2' && getValues('filtro') !== '3'
-    )
+    if (getValues('filtro') === '1') {
+      setEstadoEntidades(true)
+    } else {
+      setEstadoEntidades(false)
+    }
     setValue('codigoMefpA', null)
     setValue('codigoMefpB', null)
     setValue('codigoSector', '')
-    accionCorrecta('', '', '')
+    accionCorrecta('', '', false, undefined, undefined)
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [filtroFiltroWatch])
 
@@ -152,7 +169,7 @@ const FiltroComparativa = ({
         <Grid container spacing={2} justifyContent="center">
           <Grid item xs={11} sm={4} md={2}>
             <FormInputDropdown
-              id="CodigoNivel"
+              id="codigoNivel"
               name="codigoNivel"
               label="Nivel de Gobierno"
               control={control}
@@ -165,7 +182,7 @@ const FiltroComparativa = ({
           </Grid>
           <Grid item xs={11} sm={4} md={2}>
             <FormInputDropdown
-              id="filtro"
+              id="filtroParaEntidades"
               name="filtro"
               label="Filtro"
               control={control}
@@ -181,18 +198,22 @@ const FiltroComparativa = ({
             <>
               <Grid item xs={11} sm={4} md={2}>
                 <FormInputAutocomplete
-                  id="CodigoMefpA"
+                  id="codigoMefpA"
                   name="codigoMefpA"
                   label="Gobierno Autonomo A"
                   control={control}
-                  options={Object.values(entidades).map((entidad) => ({
-                    key: entidad.id,
-                    value: entidad.nombre,
-                    label: `${entidad.codigoMefp}-${entidad.nombre}`,
-                  }))}
+                  options={entidades
+                    .filter(
+                      (valor) => valor.id !== getValues('codigoMefpB.key')
+                    )
+                    .map((entidad) => ({
+                      key: entidad.id,
+                      value: entidad.nombre,
+                      label: `${entidad.codigoMefp}-${entidad.nombre}`,
+                    }))}
                   getOptionLabel={(opcion) => opcion.label}
                   renderOption={(opcion) => <>{opcion.label}</>}
-                  disabled={!valorCodigoNivelGetValues}
+                  // disabled={!valorCodigoNivelGetValues}
                   isOptionEqualToValue={(opcion, valor) =>
                     opcion.value === valor.value
                   }
@@ -200,18 +221,22 @@ const FiltroComparativa = ({
               </Grid>
               <Grid item xs={11} sm={4} md={2}>
                 <FormInputAutocomplete
-                  id="CodigoMefpB"
+                  id="codigoMefpB"
                   name="codigoMefpB"
                   label="Gobierno Autonomo B"
                   control={control}
-                  options={Object.values(entidades).map((entidad) => ({
-                    key: entidad.id,
-                    value: entidad.nombre,
-                    label: `${entidad.codigoMefp}-${entidad.nombre}`,
-                  }))}
+                  options={entidades
+                    .filter(
+                      (valor) => valor.id !== getValues('codigoMefpA.key')
+                    )
+                    .map((entidad) => ({
+                      key: entidad.id,
+                      value: entidad.nombre,
+                      label: `${entidad.codigoMefp}-${entidad.nombre}`,
+                    }))}
                   getOptionLabel={(opcion) => opcion.label}
                   renderOption={(opcion) => <>{opcion.label}</>}
-                  disabled={!valorCodigoNivelGetValues}
+                  // disabled={!filtroCodigoMefpAWatch}
                   isOptionEqualToValue={(opcion, valor) =>
                     opcion.value === valor.value
                   }
@@ -221,7 +246,7 @@ const FiltroComparativa = ({
           )}
           <Grid item xs={11} sm={4} md={2}>
             <FormInputDropdown
-              id="CodigoSector"
+              id="codigoSector"
               name="codigoSector"
               label="Sectores"
               control={control}

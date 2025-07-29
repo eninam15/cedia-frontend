@@ -13,13 +13,6 @@ import FiltroSector from './filtros/filtroSector'
 import { Box, Grid, Paper, Typography } from '@mui/material'
 import { CustomSwitch } from '../../../common/components/ui/botones/CustomSwitch'
 import VistaGraficaSelecionada from './vistaGraficaSeleccionada'
-import {
-  datosIconosDetallados,
-  datosCanesFelinosAvesMuestraReloj,
-  quemandoDatosCanesAgrupados,
-  quemandoDatosFelinos,
-  quemandoDatosFelinosAgrupados,
-} from '../types/selectorDinamico'
 
 const DatosSectoriales = () => {
   const [datosEntidades, setDatosEntidades] = useState<PeticionNivelType>()
@@ -34,54 +27,8 @@ const DatosSectoriales = () => {
   const [datosGraficos, setDatosGraficos] = useState<GraficoSeleccionado[]>([])
   const [idEntidadSeleccionada, setIdEntidadSeleccionada] = useState<string>('')
   const [idSectorSeleccionada, setIdSectorSeleccionada] = useState<string>('')
-  const [estadoNoHayDatos, setEstadoNoHayDatos] = useState<boolean>(false)
 
   const { Alerta } = useAlerts()
-
-  const quemandoGraficosIniciales: GraficoSeleccionado[] = [
-    {
-      codigoGrafica: 'GBV',
-      titulo: 'Ejecución del gasto total (MM Bs. y porcentaje)',
-      subTitulo: 'Poblacions de canes agrupados',
-      datos: quemandoDatosCanesAgrupados,
-    },
-    {
-      codigoGrafica: 'GBA',
-      titulo: 'variable1',
-      subTitulo: 'Poblacion de felinos',
-      datos: quemandoDatosFelinos,
-    },
-    {
-      codigoGrafica: 'GIC',
-      titulo: 'variable2',
-      subTitulo: 'Poblacion de felinos grandes',
-      datos: datosCanesFelinosAvesMuestraReloj,
-    },
-    {
-      codigoGrafica: 'GDP',
-      titulo: 'variable3',
-      subTitulo: 'Unidades educativas',
-      datos: quemandoDatosCanesAgrupados,
-    },
-    {
-      codigoGrafica: 'GBV',
-      titulo: 'variable4',
-      subTitulo: 'Poblacion de felinos grandes',
-      datos: quemandoDatosFelinos,
-    },
-    {
-      codigoGrafica: 'GBO',
-      titulo: 'variable5',
-      subTitulo: 'Poblacion de felinos grandes',
-      datos: quemandoDatosFelinosAgrupados,
-    },
-    {
-      codigoGrafica: 'GID',
-      titulo: 'variable6',
-      subTitulo: 'Poblacion de felinos grandes',
-      datos: quemandoDatosFelinosAgrupados,
-    },
-  ]
 
   const seleccionarSector = (idSector: string, idEndidad: string) => {
     setSectorSeleccionado(
@@ -130,11 +77,9 @@ const DatosSectoriales = () => {
       [key: string]: { codigoGrafica: string; estado: boolean }
     } = {}
     const inicioEstadoGraficos: { [key: string]: GraficoSeleccionado } = {}
-    let activados = 0
-
     sectorSeleccionado?.subsectores.forEach((subsector) => {
       subsector.variables.forEach((variable) => {
-        const seActiva = activados < 4
+        const seActiva = false
         iniciarEstadoSwitches[variable.nombre] = {
           codigoGrafica: variable.codigoGrafica,
           estado: seActiva,
@@ -150,12 +95,12 @@ const DatosSectoriales = () => {
         }
         if (seActiva) {
           inicioEstadoGraficos[variable.nombre] = {
+            id: variable.id,
             codigoGrafica: datos.codigoGrafica,
             titulo: datos.titulo,
             subTitulo: datos.subTitulo,
             datos: datos.datos,
           }
-          activados++
         }
       })
     })
@@ -192,22 +137,23 @@ const DatosSectoriales = () => {
         graficoBusca.codigoGrafica === estadoSwitches[id].codigoGrafica &&
         graficoBusca.titulo === id
     )
-    if (!graficoDatos) {
-      Alerta({
-        mensaje: 'No hay datos para mostrar en el grafico',
-        variant: 'warning',
-      })
-      return false
+    const aux = {
+      codigoGrafica: 'GBV',
+      titulo: '',
+      subTitulo: '',
+      datos: [],
     }
     if (!estaActivo) {
-      setEstadoGraficos((graficosAnteriores) => ({
+      setEstadoGraficos((graficosAnteriores: any) => ({
         ...graficosAnteriores,
-        [graficoDatos.titulo]: graficoDatos,
+        [graficoDatos ? graficoDatos.titulo : id]: graficoDatos
+          ? graficoDatos
+          : aux,
       }))
     } else {
       setEstadoGraficos((graficosAnteriores) => {
         const nuevoEstadoGrafico = { ...graficosAnteriores }
-        delete nuevoEstadoGrafico[graficoDatos.titulo]
+        delete nuevoEstadoGrafico[graficoDatos ? graficoDatos.titulo : id]
         return nuevoEstadoGrafico
       })
     }
@@ -217,21 +163,12 @@ const DatosSectoriales = () => {
   useEffect(() => {
     obtenerEntidadesPeticion()
       .then(() => obtenerSectoresPeticion())
-      .catch((e) => {
-        imprimir('Error al obtener entidades', e)
-        Alerta({ mensaje: `${InterpreteMensajes(e)}`, variant: 'error' })
-      })
-
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
   useEffect(() => {
     if (sectorSeleccionado) {
       obtenerDatosGraficos(idSectorSeleccionada, idEntidadSeleccionada)
         .then(() => inicioEstadoSwitches())
-        .catch((e) => {
-          imprimir('Error al obrener datos', e)
-          Alerta({ mensaje: `${InterpreteMensajes(e)}`, variant: 'error' })
-        })
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [sectorSeleccionado])
@@ -252,9 +189,17 @@ const DatosSectoriales = () => {
           alignContent="center"
           alignItems="flex-start"
         >
-          <Grid item md={4} xs={12}>
+          <Grid item md={3} xs={12}>
             <>Seleccione hasta 4 varibales para su visualizacion</>
-            <Paper elevation={10} sx={{ padding: 2 }}>
+            <Paper
+              elevation={10}
+              sx={{
+                padding: 2,
+                width: 'auto',
+                height: { md: '75vh', xs: 'auto' },
+                overflow: 'auto',
+              }}
+            >
               {sectorSeleccionado.subsectores.map(
                 (subsectorData, indexSubsector) => {
                   return (
@@ -299,7 +244,7 @@ const DatosSectoriales = () => {
               )}
             </Paper>
           </Grid>
-          <Grid item md={8} xs={12}>
+          <Grid item md={9} xs={12}>
             <Box
               sx={{
                 display: 'flex',
@@ -311,11 +256,15 @@ const DatosSectoriales = () => {
             >
               {Object.keys(estadoGraficos).map((key, indexGrafico) => (
                 <Box
-                  key={`${indexGrafico}-contenedor`}
-                  sx={{ width: { md: '50%', xs: '100%' }, height: 'auto' }}
+                  key={`${key}-${indexGrafico}-contenedor`}
+                  sx={{
+                    width: { md: '50%', xs: '100%' },
+                    height: 'auto',
+                    padding: '10px',
+                  }}
                 >
                   <VistaGraficaSelecionada
-                    id={`${estadoGraficos[key].titulo}-${indexGrafico}-grafico`}
+                    id={`${key}-${estadoGraficos[key].titulo}-${indexGrafico}-grafico`}
                     codigoGrafica={estadoGraficos[key].codigoGrafica}
                     titulo={estadoGraficos[key].titulo}
                     subTitulo={estadoGraficos[key].subTitulo}

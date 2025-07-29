@@ -9,53 +9,80 @@ import { Servicios } from '../../../common/services'
 import { Constantes } from '../../../config'
 import { imprimir } from '../../../common/utils/imprimir'
 import { InterpreteMensajes } from '../../../common/utils'
-import FiltroComparativa from './filtros/filtroComparativaSector'
-import { Box, Grid, Paper, Typography } from '@mui/material'
-import { CustomSwitch } from '../../../common/components/ui/botones/CustomSwitch'
+
+import { Box, Grid } from '@mui/material'
 import VistaGraficaSelecionada from './vistaGraficaSeleccionada'
 import { CustomFrame } from '../../../stories/utils/CustomFrame'
 import { FullScreenLoading } from '../../../common/components/ui/progreso/FullScreenLoading'
+import ListaVariablesPaper from './listaVariablesPaper'
+import ListaSuvbvariablesPaper from './listaSubvariablesPaper'
+import FiltroComparativa, {
+  EntidadSeleccionadaType,
+} from './filtros/filtroComparativaSector'
 
 const ComparativaGGAA = () => {
   const [datosEntidades, setDatosEntidades] = useState<PeticionNivelType>()
+  const [datosSectoresComparativa, setDatosSectoresComparativa] = useState<
+    SectorType[]
+  >([])
   const [datosSectores, setDatosSectores] = useState<SectorType[]>([])
   const [sectorSeleccionado, setSectorSeleccionado] = useState<SectorType>()
   const [entidadSeleccionadaA, setEntidadSeleccionadaA] =
     useState<GraficoSeleccionado[]>()
   const [entidadSeleccionadaB, setEntidadSeleccionadaB] =
     useState<GraficoSeleccionado[]>()
-  const [estadoSwitches, setEstadoSwitches] = useState<{
-    [key: string]: { codigoGrafica: string; estado: boolean }
-  }>({})
   const [estadoGraficos, setEstadoGraficos] = useState<{
-    [ket: string]: Set<GraficoSeleccionado>
+    [ket: string]: GraficoSeleccionado[]
   }>({})
   const [loading, setLoading] = useState<boolean>(true)
   const [idSectorSeleccionada, setIdSectorSeleccionada] = useState<string>('')
-  const [idEntidadSeleccionadaA, setIdEntidadSeleccionadaA] =
-    useState<string>('')
-  const [idEntidadSeleccionadaB, setIdEntidadSeleccionadaB] =
+  const [
+    identificadorEntidadSeleccionadaA,
+    setIdentificadorEntidadSeleccionadaA,
+  ] = useState<string>('')
+  const [identificadorEntidadSeleccionadaB, setIdentidadEntidadSeleccionadaB] =
     useState<string>('')
   const [nombreEntidadSeleccionadaA, setNombreEntidadSeleccionadaA] =
     useState<string>('')
   const [nombreEntidadSeleccionadaB, setNombreEntidadSeleccionadaB] =
     useState<string>('')
+  const [nivelSeleccionado, setNivelSeleccionado] = useState<string>('')
+  const [bandera, setBandera] = useState<boolean>(false)
+  const [peticionEspecial, setPericionEspecial] = useState<boolean>(false)
   const { Alerta } = useAlerts()
 
   const seleccionarSector = (
     idSector: string,
-    entidadA: string,
-    entidadB: string
+    nivel: string,
+    esComparativa: boolean,
+    entidadA: EntidadSeleccionadaType | undefined,
+    entidadB: EntidadSeleccionadaType | undefined
   ) => {
-    setSectorSeleccionado(
-      datosSectores.find((sector) => sector.id === idSector)
-    )
-    setIdEntidadSeleccionadaA(entidadA.split('-')[0])
-    setIdEntidadSeleccionadaB(entidadB.split('-')[0])
-    setNombreEntidadSeleccionadaA(entidadA.split('-')[1])
-    setNombreEntidadSeleccionadaB(entidadB.split('-')[1])
     setIdSectorSeleccionada(idSector)
-    setEstadoSwitches({})
+    setNivelSeleccionado(nivel)
+    setSectorSeleccionado(
+      datosSectoresComparativa.find((sector) => sector.id === idSector)
+    )
+    setIdentificadorEntidadSeleccionadaA(entidadA?.id ?? '')
+    setIdentidadEntidadSeleccionadaB(entidadB?.id ?? '')
+    setNombreEntidadSeleccionadaA(entidadA?.nombre ?? '')
+    setNombreEntidadSeleccionadaB(entidadB?.nombre ?? '')
+    setBandera(esComparativa)
+    if (!esComparativa) {
+      setSectorSeleccionado(
+        datosSectores.find((sector) => sector.id === idSector)
+      )
+    }
+  }
+
+  const peticionesEspeciales = (idSector: string, peticion: boolean) => {
+    // true es el 2(categoria) - false es la 3(departamentos)
+    setIdSectorSeleccionada(idSector)
+    setSectorSeleccionado(
+      datosSectoresComparativa.find((sector) => sector.id === idSector)
+    )
+    setPericionEspecial(peticion)
+    setBandera(true)
   }
 
   const obtenerEntidadesPeticion = async () => {
@@ -71,187 +98,193 @@ const ComparativaGGAA = () => {
   }
   const obtenerSectoresPeticion = async () => {
     try {
-      const respuesta = await Servicios.get({
-        url: `${Constantes.baseUrl}/sector2/subsectores-variables`,
-      })
-      setDatosSectores(respuesta.datos)
+      const [respuestaA, respuestaB] = await Promise.all([
+        Servicios.get({
+          url: `${Constantes.baseUrl}/sector2/subsectores-variables-subvariables-comparativa`,
+        }),
+        Servicios.get({
+          url: `${Constantes.baseUrl}/sector2/subsectores-variables`,
+        }),
+      ])
+      setDatosSectoresComparativa(respuestaA?.datos)
+      setDatosSectores(respuestaB?.datos)
     } catch (e) {
       imprimir('Error al obtner sectores', e)
       Alerta({ mensaje: `${InterpreteMensajes(e)}`, variant: 'error' })
     }
   }
-  const obtenerDatosGraficosEntidadA = async (
-    idSector: string,
-    idEntidad: string
-  ) => {
+  const obtenerDatosGraficosEntidad = async () => {
     try {
       setLoading(true)
-      const respuesta = await Servicios.get({
-        url: `${Constantes.baseUrl}/sector2/${idSector}/${idEntidad}`,
-      })
-      setEntidadSeleccionadaA(respuesta.datos)
-    } catch (e) {
+      const [respuestaA, respuestaB] = await Promise.all([
+        Servicios.get({
+          url: `${Constantes.baseUrl}/sector2/${idSectorSeleccionada}/${identificadorEntidadSeleccionadaA}`,
+        }),
+        Servicios.get({
+          url: `${Constantes.baseUrl}/sector2/${idSectorSeleccionada}/${identificadorEntidadSeleccionadaB}`,
+        }),
+      ])
+      setEntidadSeleccionadaA(respuestaA.datos)
+      setEntidadSeleccionadaB(respuestaB.datos)
+    } catch (error) {
       imprimir('Error al obtener datos para los graficos')
-      Alerta({ mensaje: `${InterpreteMensajes(e)}`, variant: 'error' })
+      Alerta({ mensaje: InterpreteMensajes(error), variant: 'error' })
     } finally {
       setLoading(false)
     }
   }
-  const obtenerDatosGraficosEntidadB = async (
-    idSector: string,
-    idEntidad: string
-  ) => {
+  const obtenerDatosComparativa = async (idSubvariable: string) => {
     try {
-      setLoading(true)
       const respuesta = await Servicios.get({
-        url: `${Constantes.baseUrl}/sector2/${idSector}/${idEntidad}`,
+        url: `${Constantes.baseUrl}/subvariable2/${idSubvariable}/${nivelSeleccionado}/comparativa`,
       })
       setEntidadSeleccionadaB(respuesta.datos)
     } catch (e) {
-      imprimir('Error al obtener datos para los graficos')
+      imprimir('Error al obtner sectores', e)
       Alerta({ mensaje: `${InterpreteMensajes(e)}`, variant: 'error' })
-    } finally {
-      setLoading(false)
     }
   }
-  const inicioEstadoSwitches = () => {
-    const iniciarEstadoSwitches: {
-      [key: string]: { codigoGrafica: string; estado: boolean }
-    } = {}
-    const inicioEstadoGraficos: { [key: string]: Set<GraficoSeleccionado> } = {}
-    let activados = 0
-    sectorSeleccionado?.subsectores.forEach((subsector) => {
-      subsector.variables.forEach((variable) => {
-        const seActiva = activados < 2
-        iniciarEstadoSwitches[variable.nombre] = {
-          codigoGrafica: variable.codigoGrafica,
-          estado: seActiva,
-        }
-        const datosA = entidadSeleccionadaA?.find(
-          (valor) =>
-            valor.codigoGrafica === variable.codigoGrafica &&
-            valor.titulo === variable.nombre
-        )
-        const datosB = entidadSeleccionadaB?.find(
-          (valor) =>
-            valor.codigoGrafica === variable.codigoGrafica &&
-            valor.titulo === variable.nombre
-        )
-        if (datosA && datosB && seActiva) {
-          const conjuntoDeGtraficos = new Set<GraficoSeleccionado>()
-          conjuntoDeGtraficos.add({
-            codigoGrafica: variable.codigoGrafica,
-            titulo: nombreEntidadSeleccionadaA,
-            subTitulo: datosA?.subTitulo,
-            datos: datosA?.datos,
-          })
-          conjuntoDeGtraficos.add({
-            codigoGrafica: variable.codigoGrafica,
-            titulo: nombreEntidadSeleccionadaB,
-            subTitulo: datosB?.subTitulo,
-            datos: datosB?.datos,
-          })
-          inicioEstadoGraficos[variable.nombre] = conjuntoDeGtraficos
-        } else {
-          iniciarEstadoSwitches[variable.nombre].estado = false
-          return
-        }
-        if (seActiva) activados++
+  const obtenerDatosComparativaPorCategoria = async (idSubvariable: string) => {
+    try {
+      const respuesta = await Servicios.get({
+        url: `${Constantes.baseUrl}/subvariable2/${idSubvariable}/comparativa-por-categorias`,
       })
+      setEntidadSeleccionadaB(respuesta.datos)
+    } catch (e) {
+      imprimir('Error al obtner sectores', e)
+      Alerta({ mensaje: `${InterpreteMensajes(e)}`, variant: 'error' })
+    }
+  }
+  const obtenerDatosComparativaPorDepartamento = async (
+    idSubvariable: string
+  ) => {
+    try {
+      const respuesta = await Servicios.get({
+        url: `${Constantes.baseUrl}/subvariable2/${idSubvariable}/comparativa-gam-por-departamentos`,
+      })
+      setEntidadSeleccionadaB(respuesta.datos)
+    } catch (e) {
+      imprimir('Error al obtner sectores', e)
+      Alerta({ mensaje: `${InterpreteMensajes(e)}`, variant: 'error' })
+    }
+  }
+  const graficoParaVisualizar: GraficoSeleccionado[] = Object.values(
+    estadoGraficos
+  ).flatMap((graficosArray) => graficosArray)
+
+  const accionEliminar = (nombre: string) => {
+    setEstadoGraficos((datosAnteriores) => {
+      // eslint-disable-next-line @typescript-eslint/no-unused-vars
+      const { [nombre]: _, ...graficosRescatados } = datosAnteriores
+      return graficosRescatados
     })
-    setEstadoGraficos(inicioEstadoGraficos)
-    setEstadoSwitches(iniciarEstadoSwitches)
   }
-  const controlEstadoSwitches = (id: string) => {
-    const estaActivo = estadoSwitches[id].estado === true
-    const activos = Object.values(estadoSwitches).filter(
-      (estado) => estado.estado === true
-    ).length
-    if (!estaActivo && activos >= 2) {
-      Alerta({
-        mensaje: 'Solo se puede activar hasta 2 variables',
-        variant: 'warning',
-      })
-      return
-    }
-    const graficoEncontrado = actualizarGraficos(id, estaActivo)
-    if (graficoEncontrado) {
-      setEstadoSwitches((prevEstado) => ({
-        ...prevEstado,
-        [id]: { ...prevEstado[id], estado: !estaActivo },
-      }))
-    }
+  const accionAgregar = (nombre: string, codigoGrafica: string) => {
+    setEstadoGraficos((prevestados: any) => {
+      const graficosParaEsteNombre = agregarGraficos(nombre, codigoGrafica)
+      return {
+        ...prevestados,
+        [nombre]: graficosParaEsteNombre,
+      }
+    })
   }
-  const actualizarGraficos = (id: string, estaActivo: boolean): boolean => {
-    const codigoGrafica = estadoSwitches[id].codigoGrafica
+  const agregarGraficos = (
+    nombre: string,
+    codigoGrafica: string
+  ): GraficoSeleccionado[] => {
     const datosA = entidadSeleccionadaA?.find(
-      (valor) => valor.codigoGrafica === codigoGrafica && valor.titulo === id
+      (valor) =>
+        valor.codigoGrafica === codigoGrafica && valor.titulo === nombre
     )
     const datosB = entidadSeleccionadaB?.find(
-      (valor) => valor.codigoGrafica === codigoGrafica && valor.titulo === id
+      (valor) =>
+        valor.codigoGrafica === codigoGrafica && valor.titulo === nombre
     )
-    if (!datosA || !datosB) {
-      Alerta({
-        mensaje: 'No hay datos para mostrar en los gráfico',
-        variant: 'warning',
+    const conjuntoDeGraficos = [
+      {
+        id: datosA?.id ? datosA?.id : '1',
+        codigoGrafica: codigoGrafica,
+        titulo: nombreEntidadSeleccionadaA,
+        subTitulo: datosA ? datosA.subTitulo : 'graficoA',
+        datos: datosA ? datosA.datos : [],
+      },
+      {
+        id: datosB?.id ? datosB?.id : '2',
+        codigoGrafica: codigoGrafica,
+        titulo: nombreEntidadSeleccionadaB,
+        subTitulo: datosB ? datosB.subTitulo : 'graficoB',
+        datos: datosB ? datosB.datos : [],
+      },
+    ]
+    return conjuntoDeGraficos
+  }
+  const eleccionComparativaCorrecta = (
+    nombre: string,
+    idSubvariable: string,
+    codigoGrafica: string
+  ) => {
+    if (!bandera) {
+      obtenerDatosComparativa(idSubvariable).then(() => {
+        const entidadEntrante = entidadSeleccionadaB?.[0]
+        const valorNuevo: GraficoSeleccionado = {
+          id: entidadEntrante?.id ? entidadEntrante?.id : '1',
+          codigoGrafica: codigoGrafica,
+          titulo: nombre,
+          subTitulo: entidadEntrante?.subTitulo
+            ? entidadEntrante?.subTitulo
+            : 'graficoUnico',
+          datos: entidadEntrante?.datos ? entidadEntrante?.datos : [],
+        }
+        setEstadoGraficos({ [nombre]: [valorNuevo] })
       })
-      return false
-    }
-    const conjuntoDeGraficos = new Set<GraficoSeleccionado>()
-    conjuntoDeGraficos.add({
-      codigoGrafica: codigoGrafica,
-      titulo: nombreEntidadSeleccionadaA,
-      subTitulo: datosA.subTitulo,
-      datos: datosA.datos,
-    })
-    conjuntoDeGraficos.add({
-      codigoGrafica: codigoGrafica,
-      titulo: nombreEntidadSeleccionadaB,
-      subTitulo: datosB.subTitulo,
-      datos: datosB.datos,
-    })
-    if (!estaActivo) {
-      setEstadoGraficos((graficosAnteriores) => ({
-        ...graficosAnteriores,
-        [id]: conjuntoDeGraficos,
-      }))
     } else {
-      setEstadoGraficos((graficosAnteriores) => {
-        const nuevosEstadosGrafico = { ...graficosAnteriores }
-        delete nuevosEstadosGrafico[id]
-        return nuevosEstadosGrafico
-      })
+      if (peticionEspecial) {
+        obtenerDatosComparativaPorCategoria(idSubvariable).then(() => {
+          const entidadEntrante = entidadSeleccionadaB?.[0]
+          const valorNuevo: GraficoSeleccionado = {
+            id: entidadEntrante?.id ? entidadEntrante?.id : '1',
+            codigoGrafica: 'GBH',
+            titulo: nombre,
+            subTitulo: entidadEntrante?.subTitulo
+              ? entidadEntrante?.subTitulo
+              : 'graficoUnico',
+            datos: entidadEntrante?.datos ? entidadEntrante?.datos : [],
+          }
+          setEstadoGraficos({ [nombre]: [valorNuevo] })
+        })
+      } else {
+        obtenerDatosComparativaPorDepartamento(idSubvariable).then(() => {
+          const entidadEntrante = entidadSeleccionadaB?.[0]
+          const valorNuevo: GraficoSeleccionado = {
+            id: entidadEntrante?.id ? entidadEntrante?.id : '1',
+            codigoGrafica: 'GBH',
+            titulo: nombre,
+            subTitulo: entidadEntrante?.subTitulo
+              ? entidadEntrante?.subTitulo
+              : 'graficoUnico',
+            datos: entidadEntrante?.datos ? entidadEntrante?.datos : [],
+          }
+          setEstadoGraficos({ [nombre]: [valorNuevo] })
+        })
+      }
     }
-    return true
+  }
+  const eliminar = () => {
+    setEstadoGraficos({})
   }
 
   useEffect(() => {
-    obtenerEntidadesPeticion()
-      .then(() => obtenerSectoresPeticion())
-      .catch((e) => {
-        imprimir('Error al obtener entidades', e)
-        Alerta({ mensaje: `${InterpreteMensajes(e)}`, variant: 'error' })
-      })
+    obtenerEntidadesPeticion().then(() => obtenerSectoresPeticion())
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
   useEffect(() => {
+    setEstadoGraficos({})
     if (sectorSeleccionado) {
-      obtenerDatosGraficosEntidadA(idSectorSeleccionada, idEntidadSeleccionadaA)
-        .then(() => {
-          obtenerDatosGraficosEntidadB(
-            idSectorSeleccionada,
-            idEntidadSeleccionadaB
-          )
-            .then(() => inicioEstadoSwitches())
-            .catch((e) => {
-              imprimir('Error al obtener los datos de los graficos')
-              Alerta({ mensaje: InterpreteMensajes(e), variant: 'error' })
-            })
-        })
-        .catch((e) => {
-          imprimir('Error al obtener los datos de los graficos')
-          Alerta({ mensaje: InterpreteMensajes(e), variant: 'error' })
-        })
+      if (!bandera) {
+        obtenerDatosGraficosEntidad()
+      }
+      setEntidadSeleccionadaA([])
+      setEntidadSeleccionadaB([])
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [sectorSeleccionado])
@@ -266,59 +299,47 @@ const ComparativaGGAA = () => {
       {datosEntidades && (
         <FiltroComparativa
           nivelesDisponibles={datosEntidades}
-          sectoresDisponibles={datosSectores}
+          sectoresDisponibles={datosSectoresComparativa}
           accionCorrecta={seleccionarSector}
+          accionEspecial={peticionesEspeciales}
         />
       )}
       {sectorSeleccionado && (
         <Grid container justifyContent="space-around" spacing={3}>
-          <Grid item md={4} xs={12}>
-            <Paper elevation={10} sx={{ padding: 2, overflowY: 'auto' }}>
-              {sectorSeleccionado.subsectores.map(
-                (subsectorData, indexSubsector) => {
-                  return (
-                    <Box key={subsectorData.id}>
-                      <Typography
-                        key={`${subsectorData.id}-${indexSubsector}-nombre`}
-                        sx={{
-                          background: 'rgb(80, 192, 178)',
-                          padding: '5px',
-                          color: 'white',
-                        }}
-                        textAlign="center"
-                      >
-                        {subsectorData.nombre}
-                      </Typography>
-                      {subsectorData.variables.map(
-                        (variable, indexVariable) => (
-                          <Box
-                            key={`${variable.nombre}-${indexVariable}-variable`}
-                            display="flex"
-                            justifyContent="space-between"
-                          >
-                            <Typography>{variable.nombre}</Typography>
-                            <CustomSwitch
-                              id="id"
-                              titulo=""
-                              marcado={
-                                estadoSwitches[variable.nombre]?.estado || false
-                              }
-                              accion={() =>
-                                controlEstadoSwitches(variable.nombre)
-                              }
-                              name="boton"
-                              color="success"
-                            />
-                          </Box>
-                        )
-                      )}
-                    </Box>
-                  )
+          <Grid item md={3} xs={12}>
+            {bandera ? (
+              <ListaSuvbvariablesPaper
+                limite={1}
+                subsectores={
+                  sectorSeleccionado?.subsectores
+                    ? sectorSeleccionado?.subsectores
+                    : []
                 }
-              )}
-            </Paper>
+                eleccionCorrecta={eleccionComparativaCorrecta}
+                eliminarEleccion={eliminar}
+              />
+            ) : (
+              <ListaVariablesPaper
+                limite={2}
+                subsectores={
+                  sectorSeleccionado?.subsectores
+                    ? sectorSeleccionado?.subsectores
+                    : []
+                }
+                entidadSeleccionadaA={{
+                  nombre: nombreEntidadSeleccionadaA,
+                  datos: entidadSeleccionadaA ?? [],
+                }}
+                entidadSeleccionadaB={{
+                  nombre: nombreEntidadSeleccionadaB,
+                  datos: entidadSeleccionadaB ?? [],
+                }}
+                eleccionCorrecta={accionAgregar}
+                eliminarEleccion={accionEliminar}
+              />
+            )}
           </Grid>
-          <Grid item md={8} xs={12}>
+          <Grid item md={9} xs={12}>
             <Box
               sx={{
                 display: 'flex',
@@ -328,22 +349,24 @@ const ComparativaGGAA = () => {
                 alignContent: 'flex-start',
               }}
             >
-              {Object.keys(estadoGraficos).map((key) =>
-                Array.from(estadoGraficos[key]).map((grafico, index) => (
-                  <Box
-                    key={`${key}-${index}`}
-                    sx={{ width: { md: '50%', xs: '100%' }, height: 'auto' }}
-                  >
-                    <VistaGraficaSelecionada
-                      id={`${grafico.titulo}-${index}-comparativa`}
-                      codigoGrafica={grafico.codigoGrafica}
-                      titulo={grafico.titulo}
-                      subTitulo={grafico.subTitulo}
-                      datos={grafico.datos}
-                    />
-                  </Box>
-                ))
-              )}
+              {graficoParaVisualizar.map((grafico) => (
+                <Box
+                  key={`${grafico.codigoGrafica}-${grafico.titulo}-${grafico.subTitulo}`}
+                  sx={{
+                    width: { md: '50%', xs: '100%' },
+                    height: 'auto',
+                    padding: '10px',
+                  }}
+                >
+                  <VistaGraficaSelecionada
+                    id={`${grafico.codigoGrafica}-${grafico.titulo}-${grafico.subTitulo}-comparativa`}
+                    codigoGrafica={grafico.codigoGrafica}
+                    titulo={grafico.titulo}
+                    subTitulo={grafico.subTitulo}
+                    datos={grafico.datos}
+                  />
+                </Box>
+              ))}
             </Box>
           </Grid>
         </Grid>
