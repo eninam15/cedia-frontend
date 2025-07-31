@@ -94,11 +94,7 @@ const InformacionGeneral = ({
             colorSecundario="darkcyan"
             colorTerciario="#9a99"
           />
-          <BloqueAutoridades
-            datos={datosAutoridades}
-            colorTerciario="#9a99"
-            muestra
-          />
+          <BloqueAutoridades datos={datosAutoridades} colorTerciario="#9a99" />
         </Box>
       </Box>
     </Box>

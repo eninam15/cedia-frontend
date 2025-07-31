@@ -22,7 +22,6 @@ export interface TablaAutoridadesType {
 
 export const BloqueAutoridades = ({
   datos,
-
   colorTerciario,
 }: TablaAutoridadesType) => {
   return (
